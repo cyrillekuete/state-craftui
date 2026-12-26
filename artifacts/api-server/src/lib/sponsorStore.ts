@@ -1,5 +1,5 @@
 import { db, sponsorshipsTable, type SponsorshipRow } from "@workspace/db";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 export type NewSponsorship = typeof sponsorshipsTable.$inferInsert;
 export type { SponsorshipRow };
@@ -8,6 +8,8 @@ interface Store {
   list(): Promise<SponsorshipRow[]>;
   insert(row: NewSponsorship): Promise<SponsorshipRow>;
   update(id: string, patch: Partial<NewSponsorship>): Promise<SponsorshipRow>;
+  /** Moves a pending row to paid. Returns it only to the one caller that made the change. */
+  claimPaid(id: string): Promise<SponsorshipRow | undefined>;
 }
 
 const databaseStore: Store = {
@@ -15,6 +17,14 @@ const databaseStore: Store = {
   insert: async (row) => (await db.insert(sponsorshipsTable).values(row).returning())[0]!,
   update: async (id, patch) =>
     (await db.update(sponsorshipsTable).set(patch).where(eq(sponsorshipsTable.id, id)).returning())[0]!,
+  claimPaid: async (id) =>
+    (
+      await db
+        .update(sponsorshipsTable)
+        .set({ status: "paid" })
+        .where(and(eq(sponsorshipsTable.id, id), eq(sponsorshipsTable.status, "pending")))
+        .returning()
+    )[0],
 };
 
 const toSnake = (row: object) =>
@@ -49,6 +59,13 @@ function supabaseStore(url: string, key: string): Store {
     insert: async (row) => (await request("", { method: "POST", body: JSON.stringify(toSnake(row)) }))[0]!,
     update: async (id, patch) =>
       (await request(`?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(toSnake(patch)) }))[0]!,
+    claimPaid: async (id) =>
+      (
+        await request(`?id=eq.${encodeURIComponent(id)}&status=eq.pending`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: "paid" }),
+        })
+      )[0],
   };
 }
 

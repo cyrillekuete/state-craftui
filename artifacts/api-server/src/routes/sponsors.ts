@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { Router, type IRouter, type Request, type Response } from "express";
 import { CreateSponsorCheckoutBody, ModerateSponsorshipBody } from "@workspace/api-zod";
 import { demoSponsors } from "../lib/demoSponsors";
+import { notifyOwner } from "../lib/notifyOwner";
 import { TIERS, holdsSlot, isExpired, isSoldOut, remaining, type Tier } from "../lib/sponsorRules";
 import { store, type SponsorshipRow } from "../lib/sponsorStore";
 import { stripeKey, stripeRequest, verifyStripeSignature } from "../lib/stripe";
@@ -80,6 +81,8 @@ router.post("/sponsor/checkout", async (req, res) => {
   const row = await store.insert({ ...data, logoDarkUrl, categorySlug, status: "pending" });
 
   if (!stripeKey()) {
+    // No payment step, so the booking is ready for approval now.
+    await notifyOwner(row);
     res.status(201).json({
       mode: "dev",
       sponsorshipId: row.id,
@@ -110,7 +113,11 @@ async function markPaid(sessionId: string) {
   const row = (await store.list()).find((r) => r.stripeSessionId === sessionId);
   if (!row) return undefined;
   if (row.status !== "pending") return row;
-  return store.update(row.id, { status: "paid" });
+  // The webhook and the success page can both get here; only one of them notifies.
+  const paid = await store.claimPaid(row.id);
+  if (!paid) return (await store.list()).find((r) => r.id === row.id);
+  await notifyOwner(paid);
+  return paid;
 }
 
 router.get("/sponsor/session/:sessionId", async (req, res) => {

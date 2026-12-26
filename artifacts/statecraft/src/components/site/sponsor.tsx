@@ -161,7 +161,7 @@ export function PlacementMap({ tier, className }: { tier: Tier; className?: stri
       </div>
       <div className="grid grid-cols-3 gap-1.5">
         {Array.from({ length: 21 }, (_, i) => (
-          <span key={i} className={cn("aspect-[5/3] rounded-[4px]", cell, (i === 5 && tier !== "category") || (i === 14 && featured) ? on : off)} />
+          <span key={i} className={cn("aspect-[5/3] rounded-[4px]", cell, (i === 5 && tier !== "category") || ([9, 14, 18].includes(i) && featured) ? on : off)} />
         ))}
       </div>
     </div>

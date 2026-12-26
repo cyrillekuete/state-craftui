@@ -15,8 +15,6 @@ export function useSponsors() {
       overview: data,
       isLoading,
       strip,
-      gridFirst: strip[0],
-      gridSecond: strip[1],
       forCategory: (slug: string) => sponsors.find((s) => s.tier === "category" && s.categorySlug === slug),
     };
   }, [data, isLoading]);

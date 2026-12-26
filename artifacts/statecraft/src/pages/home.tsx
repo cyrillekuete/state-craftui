@@ -1,4 +1,4 @@
-import { Fragment, useRef } from "react";
+import { useRef } from "react";
 import { ArrowDown, ArrowRight, Terminal } from "lucide-react";
 import { motion } from "motion/react";
 import { Link, useLocation, useSearch } from "wouter";
@@ -14,6 +14,11 @@ import { asset, btn, scrollToId } from "@/lib/site";
 import { categories, installCommand, patterns, SITE_URL } from "@/registry/meta";
 
 const container = "mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8";
+
+// Grid positions for sponsor cards, in booking priority: headline first, then featured.
+const SPONSOR_POSITIONS = [6, 15, 10, 19];
+// Desktop width of the closing tile, so it always fills the last row of the three columns.
+const CLOSING_SPAN = ["lg:col-span-3", "lg:col-span-2", "lg:col-span-1"];
 
 const registryConfig = `{
   "registries": {
@@ -42,7 +47,16 @@ export default function Home() {
     if (top < 0) requestAnimationFrame(() => scrollToId("patterns", false));
   };
 
-  const firstSlot = <GridSponsorSlot sponsor={sponsors.gridFirst} loading={sponsors.isLoading} position={6} />;
+  // Every paying sponsor gets a card; the first two spots stay visible as open slots when unbooked.
+  const slotCount = Math.max(2, sponsors.strip.length);
+  const cells = shown.map((pattern) => <PatternCard key={pattern.slug} pattern={pattern} />);
+  if (!active) {
+    Array.from({ length: slotCount }, (_, i) => ({ sponsor: sponsors.strip[i], position: SPONSOR_POSITIONS[i] ?? patterns.length + i + 1 }))
+      .sort((a, b) => a.position - b.position)
+      .forEach(({ sponsor, position }) => {
+        cells.splice(position - 1, 0, <GridSponsorSlot key={`sponsor-${position}`} sponsor={sponsor} loading={sponsors.isLoading} position={position} />);
+      });
+  }
   const pills = [{ slug: null, label: `All (${patterns.length})` }, ...categories.map((category) => ({ slug: category.slug, label: category.name }))];
 
   return (
@@ -112,22 +126,15 @@ export default function Home() {
         </div>
 
         <div className={`${container} grid gap-4 pb-24 pt-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-5`}>
-          {shown.map((pattern, index) => (
-            <Fragment key={pattern.slug}>
-              {/* Sponsor cards take positions 6 and 15 of the finished grid. */}
-              {!active && index === 5 && firstSlot}
-              {!active && index === 13 && <GridSponsorSlot sponsor={sponsors.gridSecond} loading={sponsors.isLoading} position={15} />}
-              <PatternCard pattern={pattern} />
-            </Fragment>
-          ))}
-          {active && firstSlot}
+          {cells}
+          {active && <GridSponsorSlot sponsor={sponsors.strip[0]} loading={sponsors.isLoading} position={6} />}
           {!active && (
             <a
               href="https://x.com/cyrillekuete"
               target="_blank"
               rel="noopener noreferrer"
               data-testid="link-request-pattern"
-              className="group/req hidden flex-col justify-end rounded-[20px] border border-dashed border-input p-8 lg:col-span-2 lg:flex"
+              className={`group/req hidden flex-col justify-end rounded-[20px] border border-dashed border-input p-8 lg:flex ${CLOSING_SPAN[cells.length % 3]}`}
             >
               <span className="max-w-[18ch] text-[28px] font-medium leading-tight tracking-[-0.02em]">Missing a state your agent needs?</span>
               <span className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground transition-colors group-hover/req:text-foreground">

@@ -290,6 +290,20 @@
   }
 }
 
+/* Squircle corners. Browsers without corner-shape keep ordinary rounded corners. */
+*,
+*::before,
+*::after {
+  corner-shape: superellipse(1.4);
+}
+
+/* Pills, dots and spinners stay truly round. */
+[class*='rounded-full'],
+[class*='rounded-full']::before,
+[class*='rounded-full']::after {
+  corner-shape: round;
+}
+
 /* Theme switches are instant: no cross-fading of half the page. */
 .theme-switching *,
 .theme-switching *::before,

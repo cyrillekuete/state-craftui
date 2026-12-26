@@ -1,0 +1,155 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /sponsors:
+    get:
+      operationId: getSponsors
+      responses:
+        "200": { description: Active sponsors and slot availability, content: { application/json: { schema: { $ref: "#/components/schemas/SponsorOverview" } } } }
+  /sponsor/checkout:
+    post:
+      operationId: createSponsorCheckout
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SponsorBooking" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/CheckoutResult" } } } }
+        "400": { description: Invalid, content: { application/json: { schema: { $ref: "#/components/schemas/ApiMessage" } } } }
+        "409": { description: Sold out, content: { application/json: { schema: { $ref: "#/components/schemas/ApiMessage" } } } }
+  /sponsor/session/{sessionId}:
+    get:
+      operationId: getCheckoutSession
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Payment status, content: { application/json: { schema: { $ref: "#/components/schemas/CheckoutStatus" } } } }
+  /admin/sponsorships:
+    get:
+      operationId: listSponsorships
+      description: Requires the x-admin-secret request header
+      responses:
+        "200": { description: All sponsorships, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Sponsorship" } } } } }
+        "401": { description: Unauthorized, content: { application/json: { schema: { $ref: "#/components/schemas/ApiMessage" } } } }
+  /admin/sponsorships/{id}:
+    patch:
+      operationId: moderateSponsorship
+      description: Requires the x-admin-secret request header
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ModerationAction" } } } }
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/Sponsorship" } } } }
+        "401": { description: Unauthorized, content: { application/json: { schema: { $ref: "#/components/schemas/ApiMessage" } } } }
+components:
+  schemas:
+    Tier: { type: string, enum: [category, featured, headline, quarterly] }
+    CategorySlug: { type: string, enum: [prompt-input, streaming-reasoning, tool-calls-citations, approvals-control, multi-agent-artifacts] }
+    PublicSponsor:
+      type: object
+      required: [id, companyName, websiteUrl, tagline, logoLightUrl, tier, placeholder]
+      properties:
+        id: { type: string }
+        companyName: { type: string }
+        websiteUrl: { type: string }
+        tagline: { type: string }
+        logoLightUrl: { type: string }
+        logoDarkUrl: { type: ["string", "null"] }
+        tier: { $ref: "#/components/schemas/Tier" }
+        categorySlug: { type: ["string", "null"] }
+        placeholder: { type: boolean, description: true for fictional demo sponsors }
+    TierAvailability:
+      type: object
+      required: [tier, total, remaining]
+      properties:
+        tier: { $ref: "#/components/schemas/Tier" }
+        total: { type: integer }
+        remaining: { type: integer }
+    SponsorOverview:
+      type: object
+      required: [sponsors, availability, takenCategories, paymentsEnabled]
+      properties:
+        sponsors: { type: array, items: { $ref: "#/components/schemas/PublicSponsor" } }
+        availability: { type: array, items: { $ref: "#/components/schemas/TierAvailability" } }
+        takenCategories: { type: array, items: { type: string } }
+        paymentsEnabled: { type: boolean }
+    SponsorBooking:
+      type: object
+      required: [tier, companyName, websiteUrl, tagline, logoLightUrl, contactEmail]
+      properties:
+        tier: { $ref: "#/components/schemas/Tier" }
+        categorySlug: { $ref: "#/components/schemas/CategorySlug" }
+        companyName: { type: string, minLength: 1, maxLength: 60 }
+        websiteUrl: { type: string, maxLength: 500 }
+        tagline: { type: string, minLength: 1, maxLength: 90 }
+        logoLightUrl: { type: string, maxLength: 500 }
+        logoDarkUrl: { type: string, maxLength: 500 }
+        contactEmail: { type: string, format: email, maxLength: 200 }
+    CheckoutResult:
+      type: object
+      required: [mode, sponsorshipId, message]
+      properties:
+        mode: { type: string, enum: [stripe, dev] }
+        sponsorshipId: { type: string }
+        checkoutUrl: { type: ["string", "null"] }
+        message: { type: string }
+    CheckoutStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+    ApiMessage:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    ModerationAction:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string, enum: [approve, pause] }
+    Sponsorship:
+      type: object
+      required: [id, companyName, websiteUrl, tagline, logoLightUrl, tier, contactEmail, status, createdAt]
+      properties:
+        id: { type: string }
+        companyName: { type: string }
+        websiteUrl: { type: string }
+        tagline: { type: string }
+        logoLightUrl: { type: string }
+        logoDarkUrl: { type: ["string", "null"] }
+        tier: { $ref: "#/components/schemas/Tier" }
+        categorySlug: { type: ["string", "null"] }
+        contactEmail: { type: string }
+        status: { type: string, enum: [pending, paid, approved, expired] }
+        startsAt: { type: ["string", "null"] }
+        endsAt: { type: ["string", "null"] }
+        createdAt: { type: string }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

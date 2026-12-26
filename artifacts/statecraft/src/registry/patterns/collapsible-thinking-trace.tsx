@@ -1,0 +1,180 @@
+"use client";
+
+import { useEffect, useId, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ChevronDown, FileText, GitCompare, Lightbulb, Play, Search } from "lucide-react";
+
+type Phase = "idle" | "running" | "done";
+type Run = { phase: Phase; hold: boolean };
+
+const STEPS = [
+  { at: 0, Icon: Search, title: "Find where sessions expire", detail: "3 matches in auth/session.ts" },
+  { at: 1500, Icon: FileText, title: "Read the refresh handler", detail: "Expiry is stored in seconds" },
+  { at: 3100, Icon: GitCompare, title: "Compare with the caller", detail: "The caller passes milliseconds" },
+  { at: 4700, Icon: Lightbulb, title: "Settle on a cause", detail: "A unit mismatch, not a race" },
+];
+const TOTAL = 6400;
+
+const FOCUS =
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]";
+
+export default function CollapsibleThinkingTrace({
+  state,
+}: {
+  state?: "idle" | "running" | "done" | "error";
+}) {
+  const reduce = useReducedMotion();
+  const id = useId();
+  const [run, setRun] = useState<Run>({ phase: "idle", hold: false });
+  const [elapsed, setElapsed] = useState(0);
+  const [open, setOpen] = useState(true);
+
+  const spring = reduce
+    ? { duration: 0 }
+    : { type: "spring" as const, duration: 0.28, bounce: 0.08 };
+
+  useEffect(() => {
+    if (state === "idle" || state === "done") {
+      setElapsed(state === "done" ? TOTAL : 0);
+      setOpen(false);
+      setRun({ phase: state, hold: false });
+    } else {
+      setElapsed(0);
+      setOpen(true);
+      setRun({ phase: "running", hold: state === "running" });
+    }
+  }, [state]);
+
+  useEffect(() => {
+    if (run.phase !== "running") return;
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      const next = performance.now() - start;
+      if (next >= TOTAL && !run.hold) {
+        setElapsed(TOTAL);
+        setOpen(false);
+        setRun({ phase: "done", hold: false });
+      } else {
+        setElapsed(next);
+      }
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [run]);
+
+  function start() {
+    setElapsed(0);
+    setOpen(true);
+    setRun({ phase: "running", hold: false });
+  }
+
+  const { phase } = run;
+  const visible = STEPS.filter((step) => elapsed >= step.at);
+  const seconds = `${(elapsed / 1000).toFixed(1)}s`;
+
+  return (
+    <div className="mx-auto flex h-[230px] w-full max-w-md flex-col rounded-[18px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+      {phase === "idle" ? (
+        <button
+          type="button"
+          onClick={start}
+          className={`flex h-8 shrink-0 items-center gap-2 self-start rounded-full border border-zinc-200 px-3 text-xs font-medium transition-colors hover:bg-zinc-50 dark:border-white/10 dark:hover:bg-white/5 ${FOCUS}`}
+        >
+          <Play className="size-3 fill-current" />
+          Start thinking
+        </button>
+      ) : (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${id}-trace`}
+          onClick={() => setOpen((value) => !value)}
+          className={`flex h-8 shrink-0 items-center gap-2 self-start rounded-full border px-3 text-xs font-medium transition-colors ${FOCUS} ${
+            phase === "running"
+              ? "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100/70 dark:border-blue-400/20 dark:bg-blue-500/10 dark:text-blue-200 dark:hover:bg-blue-500/15"
+              : "border-zinc-200 hover:bg-zinc-50 dark:border-white/10 dark:hover:bg-white/5"
+          }`}
+        >
+          <span
+            className={`size-2 rounded-full ${
+              phase === "running"
+                ? "animate-pulse bg-blue-500 motion-reduce:animate-none"
+                : "bg-emerald-500"
+            }`}
+          />
+          <span>{phase === "running" ? "Thinking" : "Thought for"}</span>
+          <span className="font-mono tabular-nums">{seconds}</span>
+          <ChevronDown
+            className={`size-3.5 opacity-60 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+      )}
+
+      <div id={`${id}-trace`} className="relative mt-3 min-h-0 flex-1">
+        <AnimatePresence initial={false}>
+          {open && phase !== "idle" ? (
+            <motion.ol
+              key="trace"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={spring}
+              className="absolute inset-0 overflow-y-auto px-1 [scrollbar-width:none]"
+            >
+              {visible.map((step, index) => {
+                const working = phase === "running" && index === visible.length - 1;
+                return (
+                  <motion.li
+                    key={step.title}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={spring}
+                    className="relative flex h-[39px] gap-2.5"
+                  >
+                    {index < visible.length - 1 && (
+                      <span className="absolute top-5 bottom-0.5 left-[7px] w-px bg-zinc-200 dark:bg-white/12" />
+                    )}
+                    <step.Icon
+                      className={`mt-px size-[15px] shrink-0 ${
+                        working ? "text-blue-500" : "text-zinc-500 dark:text-zinc-400"
+                      }`}
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13px] leading-[17px] font-medium">{step.title}</span>
+                      <span className="block truncate text-xs leading-4 text-zinc-500 dark:text-zinc-400">
+                        {step.detail}
+                      </span>
+                    </span>
+                  </motion.li>
+                );
+              })}
+            </motion.ol>
+          ) : (
+            <motion.div
+              key={phase}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={spring}
+              className="absolute inset-0 overflow-y-auto px-1 text-[13px] leading-5 text-zinc-700 dark:text-zinc-300"
+            >
+              {phase === "done" && (
+                <p>
+                  Sessions end early because the refresh handler expects seconds and gets milliseconds.
+                  Convert the value once, in{" "}
+                  <code className="rounded-[5px] bg-zinc-100 px-1 py-px font-mono text-xs dark:bg-white/8">
+                    refresh()
+                  </code>
+                  , and the early sign-outs stop.
+                </p>
+              )}
+              {phase === "idle" && <p>Why are people being signed out after a few seconds?</p>}
+              {phase === "running" && (
+                <p className="text-zinc-500 dark:text-zinc-400">{visible[visible.length - 1]?.title}</p>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}

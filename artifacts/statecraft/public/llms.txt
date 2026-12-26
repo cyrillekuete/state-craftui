@@ -1,0 +1,58 @@
+# Statecraft
+
+> Live React UI patterns for AI agents: streaming, tool calls, reasoning and approvals. Free to copy, light and dark.
+
+## Prompt & Input
+
+- [Smart Agent Composer](https://statecraft.dev/patterns/smart-agent-composer): Auto-growing prompt bar with @context file chips, attachment pills, and a Cmd+Enter submit that animates into a sent state.
+  Install: npx shadcn@latest add https://statecraft.dev/r/smart-agent-composer.json
+- [Model & Reasoning Picker](https://statecraft.dev/patterns/model-reasoning-picker): Compact model dropdown with latency and cost badges and a Low / Med / High reasoning-effort toggle.
+  Install: npx shadcn@latest add https://statecraft.dev/r/model-reasoning-picker.json
+- [Slash Command & Skill Menu](https://statecraft.dev/patterns/slash-command-menu): Floating /command palette with arrow-key navigation and live filtering.
+  Install: npx shadcn@latest add https://statecraft.dev/r/slash-command-menu.json
+- [Context Window Meter](https://statecraft.dev/patterns/context-window-meter): Segmented token bar for system, files and messages with a percentage readout and an animated Compact button.
+  Install: npx shadcn@latest add https://statecraft.dev/r/context-window-meter.json
+
+## Streaming & Reasoning
+
+- [Zero-Shift Streaming Reply](https://statecraft.dev/patterns/zero-shift-streaming-reply): Token-by-token markdown streaming at a stable height, with Copy and Regenerate actions on completion.
+  Install: npx shadcn@latest add https://statecraft.dev/r/zero-shift-streaming-reply.json
+- [Collapsible Thinking Trace](https://statecraft.dev/patterns/collapsible-thinking-trace): Pulsing Thinking pill with a live timer that unfolds into structured reasoning steps.
+  Install: npx shadcn@latest add https://statecraft.dev/r/collapsible-thinking-trace.json
+- [Live Plan Checklist](https://statecraft.dev/patterns/live-plan-checklist): Four-step plan moving through queued, running and done with per-step durations.
+  Install: npx shadcn@latest add https://statecraft.dev/r/live-plan-checklist.json
+- [Streaming Activity Bar](https://statecraft.dev/patterns/streaming-activity-bar): Single-line status strip with pulsing dot, live timer, rotating step label and a Stop button.
+  Install: npx shadcn@latest add https://statecraft.dev/r/streaming-activity-bar.json
+
+## Tool Calls & Citations
+
+- [Tool Call Accordion](https://statecraft.dev/patterns/tool-call-accordion): One-line tool row that turns from spinner to check and expands to JSON arguments and output.
+  Install: npx shadcn@latest add https://statecraft.dev/r/tool-call-accordion.json
+- [Inline Citation Popover](https://statecraft.dev/patterns/inline-citation-popover): Streamed paragraph with numbered citation pills that reveal source cards on hover or focus.
+  Install: npx shadcn@latest add https://statecraft.dev/r/inline-citation-popover.json
+- [Source Shelf](https://statecraft.dev/patterns/source-shelf): Horizontal rail of fetched web and doc cards sliding in as the agent reads them, with a count badge.
+  Install: npx shadcn@latest add https://statecraft.dev/r/source-shelf.json
+- [Tool Error & Retry Card](https://statecraft.dev/patterns/tool-error-retry-card): Failure state showing a 429 rate limit with a Retry button that transitions to success.
+  Install: npx shadcn@latest add https://statecraft.dev/r/tool-error-retry-card.json
+
+## Approvals & Control
+
+- [Action Approval Card](https://statecraft.dev/patterns/action-approval-card): Human-in-the-loop gate showing exact tool parameters with Approve, Edit and Deny.
+  Install: npx shadcn@latest add https://statecraft.dev/r/action-approval-card.json
+- [Batch Permission Queue](https://statecraft.dev/patterns/batch-permission-queue): Stacked deck of three pending agent actions to approve or reject one by one, or all at once.
+  Install: npx shadcn@latest add https://statecraft.dev/r/batch-permission-queue.json
+- [Autonomy Level Switcher](https://statecraft.dev/patterns/autonomy-level-switcher): Segmented control for Ask every time, Safe auto and Full auto with risk-level helper text.
+  Install: npx shadcn@latest add https://statecraft.dev/r/autonomy-level-switcher.json
+- [Diff & Rollback Card](https://statecraft.dev/patterns/diff-rollback-card): Compact before-and-after diff with Accept and Undo.
+  Install: npx shadcn@latest add https://statecraft.dev/r/diff-rollback-card.json
+
+## Multi-Agent & Artifacts
+
+- [Subagent Run Tree](https://statecraft.dev/patterns/subagent-run-tree): Orchestrator spawning Researcher, Coder and Reviewer subagents with live status, duration and rolled-up spend.
+  Install: npx shadcn@latest add https://statecraft.dev/r/subagent-run-tree.json
+- [Trace Waterfall Mini-View](https://statecraft.dev/patterns/trace-waterfall-mini): Timeline bars showing latency and cost per LLM or tool call, highlighting the slowest step.
+  Install: npx shadcn@latest add https://statecraft.dev/r/trace-waterfall-mini.json
+- [Split Artifact Drawer](https://statecraft.dev/patterns/split-artifact-drawer): Side-by-side chat and artifact preview or code panel with a v1 / v2 switcher.
+  Install: npx shadcn@latest add https://statecraft.dev/r/split-artifact-drawer.json
+- [Agent Spend & Health Pill](https://statecraft.dev/patterns/agent-spend-health-pill): Header telemetry pill with run cost, success rate and active runs that expands into a breakdown.
+  Install: npx shadcn@latest add https://statecraft.dev/r/agent-spend-health-pill.json

@@ -1,0 +1,184 @@
+import { Fragment, useRef } from "react";
+import { ArrowDown, ArrowRight, Terminal } from "lucide-react";
+import { motion } from "motion/react";
+import { Link, useLocation, useSearch } from "wouter";
+import { CodeBlock } from "@/components/site/code-block";
+import { CommandLine, CopyButton } from "@/components/site/controls";
+import { StateExhibit } from "@/components/site/mark";
+import { PatternCard } from "@/components/site/pattern-card";
+import { GridSponsorSlot, PlacementMap, SponsorLink, SponsorLogo, SponsorStrip } from "@/components/site/sponsor";
+import { usePageMeta } from "@/hooks/use-page-meta";
+import { useSponsors } from "@/hooks/use-sponsors";
+import { track } from "@/lib/analytics";
+import { asset, btn, scrollToId } from "@/lib/site";
+import { categories, installCommand, patterns, SITE_URL } from "@/registry/meta";
+
+const container = "mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8";
+
+const registryConfig = `{
+  "registries": {
+    "@statecraft": "${SITE_URL}/r/{name}.json"
+  }
+}`;
+
+export default function Home() {
+  usePageMeta({
+    title: "Statecraft: live UI patterns for AI agents",
+    description: "Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.",
+    path: "/",
+  });
+  const sponsors = useSponsors();
+  const [, navigate] = useLocation();
+  const search = useSearch();
+  const requested = new URLSearchParams(search).get("category");
+  const active = categories.find((category) => category.slug === requested);
+  const shown = active ? patterns.filter((pattern) => pattern.category === active.slug) : patterns;
+  const categorySponsor = active && sponsors.forCategory(active.slug);
+  const section = useRef<HTMLElement>(null);
+
+  const choose = (slug: string | null) => {
+    navigate(slug ? `/?category=${slug}` : "/", { replace: true });
+    const top = section.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) requestAnimationFrame(() => scrollToId("patterns", false));
+  };
+
+  const firstSlot = <GridSponsorSlot sponsor={sponsors.gridFirst} loading={sponsors.isLoading} position={6} />;
+  const pills = [{ slug: null, label: `All (${patterns.length})` }, ...categories.map((category) => ({ slug: category.slug, label: category.name }))];
+
+  return (
+    <>
+      <section className={container}>
+        <div className="grid items-center gap-10 pb-12 pt-14 md:grid-cols-[1.35fr_1fr] md:pt-12 lg:pb-14">
+          <div>
+            <h1 className="max-w-[11ch] text-[clamp(2.75rem,6.6vw,5.5rem)] font-semibold leading-[0.98]">Live UI patterns for AI agents.</h1>
+            <p className="mt-6 max-w-[54ch] text-pretty text-base leading-7 text-muted-foreground sm:text-lg">
+              Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button type="button" onClick={() => scrollToId("patterns")} className={btn({ variant: "primary" })} data-testid="button-browse">
+                Browse patterns <ArrowDown aria-hidden="true" className="size-4" />
+              </button>
+              <button type="button" onClick={() => scrollToId("cli")} className={btn()} data-testid="button-install-cli">
+                <Terminal aria-hidden="true" className="size-4" /> Install via CLI
+              </button>
+            </div>
+          </div>
+          <div className="hidden justify-center md:flex lg:justify-end">
+            <StateExhibit />
+          </div>
+        </div>
+        <SponsorStrip sponsors={sponsors.strip} loading={sponsors.isLoading} />
+      </section>
+
+      <section id="patterns" ref={section} className="scroll-mt-16 pt-6" aria-label="Patterns">
+        <div className="sticky top-16 z-30 border-b bg-background">
+          <div className={`${container} flex flex-col gap-x-6 lg:h-16 lg:flex-row lg:items-center lg:justify-between`}>
+            <div className="scrollbar-none -mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-1" role="group" aria-label="Filter by category">
+              {pills.map((pill) => {
+                const selected = (active?.slug ?? null) === pill.slug;
+                return (
+                  <button
+                    key={pill.label}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={(event) => {
+                      choose(pill.slug);
+                      event.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
+                    }}
+                    data-testid={`button-filter-${pill.slug ?? "all"}`}
+                    className="relative h-9 shrink-0 rounded-[10px] px-3.5 text-[13px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground aria-pressed:text-primary-foreground"
+                  >
+                    {selected && <motion.span layoutId="filter-pill" transition={{ type: "spring", duration: 0.28, bounce: 0.12 }} className="absolute inset-0 rounded-[10px] bg-primary" />}
+                    <span className="relative tabular-nums">{pill.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {active && (
+              <div key={active.slug} className="shrink-0 pb-3 animate-in fade-in duration-200 lg:py-0">
+                {categorySponsor ? (
+                  <SponsorLink sponsor={categorySponsor} placement={`category-${active.slug}`} testId="link-category-sponsor" className="flex h-9 w-fit items-center gap-2 rounded-[10px] border bg-card px-3 text-[13px] transition-colors hover:bg-well">
+                    <span className="text-faint">{categorySponsor.placeholder ? "Demo" : "Sponsored by"}</span>
+                    <SponsorLogo sponsor={categorySponsor} className="max-h-4 max-w-24" />
+                  </SponsorLink>
+                ) : (
+                  <Link href={`/sponsor?tier=category&category=${active.slug}`} data-testid="link-category-open" className="flex h-9 w-fit items-center gap-1.5 rounded-[10px] border border-dashed border-input px-3 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
+                    Sponsor this category <ArrowRight aria-hidden="true" className="size-3.5" />
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className={`${container} grid gap-4 pb-24 pt-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-5`}>
+          {shown.map((pattern, index) => (
+            <Fragment key={pattern.slug}>
+              {/* Sponsor cards take positions 6 and 15 of the finished grid. */}
+              {!active && index === 5 && firstSlot}
+              {!active && index === 13 && <GridSponsorSlot sponsor={sponsors.gridSecond} loading={sponsors.isLoading} position={15} />}
+              <PatternCard pattern={pattern} />
+            </Fragment>
+          ))}
+          {active && firstSlot}
+          {!active && (
+            <a
+              href="https://x.com/cyrillekuete"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="link-request-pattern"
+              className="group/req hidden flex-col justify-end rounded-[20px] border border-dashed border-input p-8 lg:col-span-2 lg:flex"
+            >
+              <span className="max-w-[18ch] text-[28px] font-medium leading-tight tracking-[-0.02em]">Missing a state your agent needs?</span>
+              <span className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground transition-colors group-hover/req:text-foreground">
+                Ask @cyrillekuete on X <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-200 group-hover/req:translate-x-0.5" />
+              </span>
+            </a>
+          )}
+        </div>
+      </section>
+
+      <section id="cli" className="scroll-mt-16 border-t">
+        <div className={`${container} grid gap-12 py-20 lg:grid-cols-[1fr_1.35fr] lg:gap-20 lg:py-28`}>
+          <div>
+            <h2 className="max-w-[13ch] text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.05]">One command, one file, all yours.</h2>
+            <p className="mt-5 max-w-[46ch] leading-7 text-muted-foreground">
+              Every pattern is a single React and Tailwind file in the shadcn registry format. It lands in your repo, and you edit it like anything else there.
+            </p>
+            <a href={asset("llms.txt")} className={`${btn()} mt-8`} data-testid="link-llms">Read llms.txt</a>
+            <p className="mt-3 max-w-[40ch] text-sm leading-6 text-muted-foreground">A plain index of all 20 patterns and their install commands, for your agent to read.</p>
+          </div>
+          <div className="min-w-0 space-y-10">
+            <div>
+              <h3 className="mb-3 font-medium">From the terminal</h3>
+              <CommandLine command={installCommand("action-approval-card")} testId="button-copy-cli-example" onCopy={() => track("pattern_copy_cli", { pattern: "action-approval-card" })} />
+            </div>
+            <div>
+              <h3 className="mb-3 font-medium">From your coding agent, over MCP</h3>
+              <CommandLine command="npx shadcn@latest mcp init" testId="button-copy-mcp" />
+              <p className="my-4 text-sm leading-6 text-muted-foreground">
+                Add the registry to <code className="font-mono text-foreground">components.json</code>, then ask for a pattern by name, like <code className="font-mono text-foreground">@statecraft/live-plan-checklist</code>.
+              </p>
+              <div className="relative">
+                <CodeBlock code={registryConfig} language="json" />
+                <CopyButton text={registryConfig} label="Copy" testId="button-copy-registry" className="absolute right-2 top-2" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={`${container} pb-20`}>
+        <div className="grid items-center gap-10 overflow-hidden rounded-[20px] bg-well px-6 pt-12 sm:px-12 md:grid-cols-[1.5fr_1fr] md:pt-0">
+          <div className="md:py-20">
+            <h2 className="max-w-[18ch] text-[clamp(2rem,4vw,3.5rem)] font-semibold leading-[1.04]">Put your product in front of engineers shipping AI apps.</h2>
+            <Link href="/sponsor" className={`${btn({ variant: "primary" })} mt-8`} data-testid="link-view-spots">
+              View sponsor spots <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
+          <PlacementMap tier="featured" className="mx-auto max-h-[300px] translate-y-6 self-end overflow-hidden rounded-b-none md:mr-0" />
+        </div>
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,166 @@
+import { useState } from "react";
+import * as Tabs from "@radix-ui/react-tabs";
+import { ArrowUpRight } from "lucide-react";
+import { Link, useParams } from "wouter";
+import { CodeBlock } from "@/components/site/code-block";
+import { CommandLine, CopyButton, ReplayButton, Segmented, ThemeSegment } from "@/components/site/controls";
+import { PatternCard, PatternDemo } from "@/components/site/pattern-card";
+import { SponsorLink } from "@/components/site/sponsor";
+import { usePageMeta } from "@/hooks/use-page-meta";
+import { useSponsors } from "@/hooks/use-sponsors";
+import { useTheme, type Theme } from "@/hooks/use-theme";
+import { track } from "@/lib/analytics";
+import { asset } from "@/lib/site";
+import { wireSnippet } from "@/lib/snippets";
+import { cn } from "@/lib/utils";
+import NotFound from "@/pages/not-found";
+import { getPatternSource } from "@/registry";
+import { categories, installCommand, patterns, type PatternMeta, type PatternState } from "@/registry/meta";
+
+const container = "mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8";
+const stateLabels: Record<PatternState, string> = { idle: "Idle", running: "Running", done: "Done", error: "Error" };
+const tabClass =
+  "relative -mb-px shrink-0 border-b border-transparent py-3.5 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground data-[state=active]:border-foreground data-[state=active]:text-foreground";
+
+function Stage({ pattern }: { pattern: PatternMeta }) {
+  const { theme: siteTheme } = useTheme();
+  const [override, setOverride] = useState<Theme | null>(null);
+  const [state, setState] = useState<PatternState | "auto">("auto");
+  const [run, setRun] = useState(0);
+  const theme = override ?? siteTheme;
+
+  return (
+    <div className="surface p-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-2 pb-3">
+        {pattern.states.length > 1 ? (
+          <Segmented
+            label="Pattern state"
+            value={state}
+            testId="button-state"
+            onChange={(next) => {
+              setState(next);
+              setRun((value) => value + 1);
+            }}
+            options={[{ value: "auto", label: "Autoplay" }, ...pattern.states.map((item) => ({ value: item, label: stateLabels[item] }))]}
+          />
+        ) : (
+          <p className="px-2 text-[13px] text-muted-foreground">Try it: every control works.</p>
+        )}
+        <div className="flex items-center gap-2">
+          <ReplayButton
+            className="h-9 px-3 text-[13px]"
+            testId="button-replay-stage"
+            onClick={() => {
+              setState("auto");
+              setRun((value) => value + 1);
+              track("pattern_replay", { pattern: pattern.slug });
+            }}
+          />
+          <ThemeSegment value={theme} onChange={setOverride} testId="button-stage-theme" />
+        </div>
+      </div>
+      <div className={cn(theme, "flex min-h-[440px] items-center justify-center rounded-[12px] bg-well px-4 py-12 text-foreground sm:min-h-[520px] sm:px-10")} data-testid="stage-pattern">
+        <div className="grid w-full max-w-[560px] justify-items-center [&>*]:max-w-full">
+          <PatternDemo slug={pattern.slug} state={state === "auto" ? undefined : state} runKey={run} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PatternPage({ pattern }: { pattern: PatternMeta }) {
+  const category = categories.find((item) => item.slug === pattern.category)!;
+  const { forCategory } = useSponsors();
+  const sponsor = forCategory(pattern.category);
+  const source = getPatternSource(pattern.slug);
+  const snippet = wireSnippet(pattern);
+  const related = patterns.filter((item) => item.category === pattern.category && item.slug !== pattern.slug);
+
+  usePageMeta({
+    title: `${pattern.name}: React UI for AI agents | Statecraft`,
+    description: `${pattern.description} Free single-file React and Tailwind component with a shadcn install command.`,
+    path: `/patterns/${pattern.slug}`,
+  });
+
+  return (
+    <div className={container}>
+      <nav aria-label="Breadcrumb" className="pt-8">
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
+          <li><Link href="/#patterns" className="hover:text-foreground" data-testid="link-breadcrumb-patterns">Patterns</Link></li>
+          <li aria-hidden="true" className="text-faint">/</li>
+          <li><Link href={`/?category=${category.slug}#patterns`} className="hover:text-foreground" data-testid="link-breadcrumb-category">{category.name}</Link></li>
+          <li aria-hidden="true" className="text-faint">/</li>
+          <li aria-current="page" className="text-foreground">{pattern.name}</li>
+        </ol>
+      </nav>
+
+      <header className="grid gap-4 pb-8 pt-8 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-12">
+        <h1 className="text-[clamp(2.25rem,4.6vw,3.75rem)] font-semibold leading-[1.02]">{pattern.name}</h1>
+        <p className="max-w-[56ch] text-pretty leading-7 text-muted-foreground lg:pb-1.5" data-testid="text-description">{pattern.description}</p>
+      </header>
+
+      <Stage pattern={pattern} />
+
+      <Tabs.Root defaultValue="cli" className="mt-12">
+        <Tabs.List aria-label="Install and code" className="scrollbar-none flex gap-7 overflow-x-auto overflow-y-hidden border-b">
+          <Tabs.Trigger value="cli" className={tabClass} data-testid="tab-cli">CLI</Tabs.Trigger>
+          <Tabs.Trigger value="code" className={tabClass} data-testid="tab-code">Code</Tabs.Trigger>
+          <Tabs.Trigger value="wire" className={tabClass} data-testid="tab-wire">
+            {sponsor ? `Wire it live with ${sponsor.companyName}` : "Wire it live"}
+          </Tabs.Trigger>
+        </Tabs.List>
+        <div className="min-h-[220px] pt-6">
+          <Tabs.Content value="cli" className="space-y-4">
+            <CommandLine command={installCommand(pattern.slug)} testId="button-copy-cli" onCopy={() => track("pattern_copy_cli", { pattern: pattern.slug })} />
+            <p className="text-sm leading-6 text-muted-foreground">
+              Adds one file to your project. You can also read the <a href={asset(`r/${pattern.slug}.json`)} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground" data-testid="link-registry-json">registry JSON</a> it installs from.
+            </p>
+          </Tabs.Content>
+          <Tabs.Content value="code">
+            {source ? (
+              <div>
+                <div className="mb-3 flex items-center justify-between gap-4">
+                  <span className="truncate font-mono text-[13px] text-muted-foreground">{pattern.slug}.tsx</span>
+                  <CopyButton text={source} label="Copy code" testId="button-copy-code" onCopy={() => track("pattern_copy_code", { pattern: pattern.slug })} />
+                </div>
+                <CodeBlock code={source} numbered />
+              </div>
+            ) : (
+              <p className="rounded-[12px] bg-well px-6 py-14 text-center text-sm text-muted-foreground">The source for this pattern is not available right now.</p>
+            )}
+          </Tabs.Content>
+          <Tabs.Content value="wire">
+            {sponsor && (
+              <SponsorLink sponsor={sponsor} placement={`wire-${pattern.category}`} testId="link-wire-sponsor" className="group/w mb-5 flex items-center gap-4 rounded-[12px] border bg-card px-5 py-4 transition-colors hover:bg-well">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">{sponsor.companyName}</p>
+                  <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">{sponsor.tagline}</p>
+                </div>
+                <span className="font-mono text-[10px] tracking-[0.06em] text-faint">{sponsor.placeholder ? "DEMO" : "SPONSORED"}</span>
+                <ArrowUpRight aria-hidden="true" className="size-4 text-faint transition-transform duration-200 group-hover/w:-translate-y-0.5 group-hover/w:translate-x-0.5" />
+              </SponsorLink>
+            )}
+            <div className="mb-3 flex items-center justify-between gap-4">
+              <p className="text-sm text-muted-foreground">A starting point with the AI SDK. Works with any provider it supports.</p>
+              <CopyButton text={snippet} label="Copy" testId="button-copy-wire" onCopy={() => track("pattern_copy_code", { pattern: pattern.slug, tab: "wire" })} />
+            </div>
+            <CodeBlock code={snippet} />
+          </Tabs.Content>
+        </div>
+      </Tabs.Root>
+
+      <section className="pb-24 pt-20">
+        <h2 className="mb-6 text-2xl font-semibold">More in {category.name}</h2>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          {related.map((item) => <PatternCard key={item.slug} pattern={item} />)}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default function PatternDetail() {
+  const { slug } = useParams<{ slug: string }>();
+  const pattern = patterns.find((item) => item.slug === slug);
+  return pattern ? <PatternPage key={pattern.slug} pattern={pattern} /> : <NotFound />;
+}

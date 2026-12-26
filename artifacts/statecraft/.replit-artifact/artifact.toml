@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Statecraft"
+description = "A free gallery and shadcn-compatible registry of live React UI patterns for AI agents, with self-serve sponsorships, for designers and engineers building AI apps."
+version = "1.0.0"
+id = "artifacts/statecraft"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19039
+
+[services.development]
+run = "pnpm --filter @workspace/statecraft run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/statecraft", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/statecraft/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19039"
+BASE_PATH = "/"

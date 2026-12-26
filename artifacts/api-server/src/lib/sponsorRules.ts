@@ -1,4 +1,5 @@
 import type { SponsorshipRow } from "./sponsorStore";
+import { stripeKey } from "./stripe";
 
 export type Tier = SponsorshipRow["tier"];
 
@@ -15,15 +16,27 @@ export const isExpired = (row: SponsorshipRow) => !!row.endsAt && row.endsAt.get
 export const holdsSlot = (row: SponsorshipRow) =>
   (row.status === "paid" || row.status === "approved") && !isExpired(row);
 
+export const STRIPE_SESSION_MINUTES = 31; // Stripe's minimum is 30.
+// Longer than the Stripe session, so nobody can still pay once the hold has lapsed.
+const HOLD_MINUTES = 35;
+
+/** An unpaid Stripe checkout that is still recent. Without Stripe there is no checkout to wait for. */
+const isCheckingOut = (row: SponsorshipRow) =>
+  row.status === "pending" && !!stripeKey() && Date.now() - row.createdAt.getTime() < HOLD_MINUTES * 60_000;
+
+/** What a new buyer cannot have: paid slots, plus ones someone else is paying for right now. */
+export const isUnavailable = (row: SponsorshipRow) => holdsSlot(row) || isCheckingOut(row);
+
 // Featured and quarterly bookings share the same three grid slots.
 const pool = (tier: Tier) => (tier === "quarterly" ? "featured" : tier);
 
-export function remaining(rows: SponsorshipRow[], tier: Tier) {
-  const used = rows.filter((r) => holdsSlot(r) && pool(r.tier) === pool(tier)).length;
+// `counts` decides which rows occupy a slot: admin approval ignores unpaid checkouts, buyers do not.
+export function remaining(rows: SponsorshipRow[], tier: Tier, counts = holdsSlot) {
+  const used = rows.filter((r) => counts(r) && pool(r.tier) === pool(tier)).length;
   return Math.max(0, TIERS[tier].slots - used);
 }
 
-export function isSoldOut(rows: SponsorshipRow[], tier: Tier, categorySlug?: string | null) {
-  if (remaining(rows, tier) === 0) return true;
-  return tier === "category" && rows.some((r) => holdsSlot(r) && r.tier === "category" && r.categorySlug === categorySlug);
+export function isSoldOut(rows: SponsorshipRow[], tier: Tier, categorySlug?: string | null, counts = holdsSlot) {
+  if (remaining(rows, tier, counts) === 0) return true;
+  return tier === "category" && rows.some((r) => counts(r) && r.tier === "category" && r.categorySlug === categorySlug);
 }

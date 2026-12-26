@@ -6,6 +6,7 @@ export interface CheckoutSession {
   id: string;
   url: string | null;
   payment_status: string;
+  status?: "open" | "complete" | "expired";
 }
 
 export async function stripeRequest(path: string, form?: Record<string, string>): Promise<CheckoutSession> {
@@ -13,6 +14,8 @@ export async function stripeRequest(path: string, form?: Record<string, string>)
     method: form ? "POST" : "GET",
     headers: { Authorization: `Bearer ${stripeKey()}` },
     body: form ? new URLSearchParams(form) : undefined,
+    // A slow session creation must not outlive the checkout hold.
+    signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) throw new Error(`Stripe request failed: ${res.status}`);
   return (await res.json()) as CheckoutSession;

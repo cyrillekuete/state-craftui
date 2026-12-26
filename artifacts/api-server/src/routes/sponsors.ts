@@ -3,8 +3,17 @@ import { Router, type IRouter, type Request, type Response } from "express";
 import { CreateSponsorCheckoutBody, ModerateSponsorshipBody } from "@workspace/api-zod";
 import { demoSponsors } from "../lib/demoSponsors";
 import { notifyOwner } from "../lib/notifyOwner";
-import { TIERS, holdsSlot, isExpired, isSoldOut, remaining, type Tier } from "../lib/sponsorRules";
-import { store, type SponsorshipRow } from "../lib/sponsorStore";
+import {
+  STRIPE_SESSION_MINUTES,
+  TIERS,
+  holdsSlot,
+  isExpired,
+  isSoldOut,
+  isUnavailable,
+  remaining,
+  type Tier,
+} from "../lib/sponsorRules";
+import { store, type NewSponsorship, type SponsorshipRow } from "../lib/sponsorStore";
 import { stripeKey, stripeRequest, verifyStripeSignature } from "../lib/stripe";
 
 const router: IRouter = Router();
@@ -48,12 +57,41 @@ router.get("/sponsors", async (_req, res) => {
     availability: (Object.keys(TIERS) as Tier[]).map((tier) => ({
       tier,
       total: TIERS[tier].slots,
-      remaining: remaining(rows, tier),
+      remaining: remaining(rows, tier, isUnavailable),
     })),
-    takenCategories: rows.filter((r) => holdsSlot(r) && r.tier === "category").map((r) => r.categorySlug),
+    takenCategories: rows.filter((r) => isUnavailable(r) && r.tier === "category").map((r) => r.categorySlug),
     paymentsEnabled: !!stripeKey(),
   });
 });
+
+// Checkouts on one server instance take turns between checking for a spot and holding it.
+let queue: Promise<unknown> = Promise.resolve();
+function oneAtATime<T>(task: () => Promise<T>): Promise<T> {
+  const result = queue.then(task);
+  queue = result.catch(() => undefined);
+  return result;
+}
+
+/** Saves a pending booking if its spot is free. Returns why not otherwise. */
+function reserve(booking: NewSponsorship & { tier: Tier }) {
+  const { tier, categorySlug } = booking;
+  const unavailable = (rows: SponsorshipRow[]) => ({
+    error: isSoldOut(rows, tier, categorySlug)
+      ? "That spot is currently sold out."
+      : "Another buyer is checking out that spot. Nothing was charged. Please try again in about 30 minutes.",
+  });
+  return oneAtATime(async () => {
+    const before = await store.list();
+    if (isSoldOut(before, tier, categorySlug, isUnavailable)) return unavailable(before);
+    const row = await store.insert(booking);
+    // Another server instance may have taken the spot meanwhile. Both sides save before
+    // looking again, so at least one of them sees the other and backs off.
+    const others = (await store.list()).filter((r) => r.id !== row.id);
+    if (!isSoldOut(others, tier, categorySlug, isUnavailable)) return { row };
+    await store.update(row.id, { status: "expired" });
+    return unavailable(others);
+  });
+}
 
 router.post("/sponsor/checkout", async (req, res) => {
   const parsed = CreateSponsorCheckoutBody.safeParse(req.body);
@@ -73,12 +111,12 @@ router.post("/sponsor/checkout", async (req, res) => {
     return;
   }
   const categorySlug = data.tier === "category" ? data.categorySlug! : null;
-  if (isSoldOut(await store.list(), data.tier, categorySlug)) {
-    res.status(409).json({ error: "That spot is currently sold out." });
+  const reserved = await reserve({ ...data, logoDarkUrl, categorySlug, status: "pending" });
+  if (!("row" in reserved)) {
+    res.status(409).json({ error: reserved.error });
     return;
   }
-
-  const row = await store.insert({ ...data, logoDarkUrl, categorySlug, status: "pending" });
+  const { row } = reserved;
 
   if (!stripeKey()) {
     // No payment step, so the booking is ready for approval now.
@@ -94,19 +132,46 @@ router.post("/sponsor/checkout", async (req, res) => {
 
   const origin = (process.env.PUBLIC_SITE_URL || req.get("origin") || "https://statecraft.dev").replace(/\/$/, "");
   const tier = TIERS[data.tier];
-  const session = await stripeRequest("checkout/sessions", {
-    mode: "payment",
-    customer_email: data.contactEmail,
-    success_url: `${origin}/sponsor/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/sponsor?tier=${data.tier}`,
-    "line_items[0][quantity]": "1",
-    "line_items[0][price_data][currency]": "usd",
-    "line_items[0][price_data][unit_amount]": String(tier.cents),
-    "line_items[0][price_data][product_data][name]": `Statecraft ${tier.name} (${tier.days} days)`,
-    "metadata[sponsorship_id]": row.id,
-  });
-  await store.update(row.id, { stripeSessionId: session.id });
+  let session;
+  try {
+    session = await stripeRequest("checkout/sessions", {
+      mode: "payment",
+      customer_email: data.contactEmail,
+      success_url: `${origin}/sponsor/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/sponsor?tier=${data.tier}&cancelled=${row.id}`,
+      expires_at: String(Math.floor(Date.now() / 1000) + STRIPE_SESSION_MINUTES * 60),
+      // Delayed methods such as bank debits could clear after the hold has lapsed.
+      "payment_method_types[0]": "card",
+      "line_items[0][quantity]": "1",
+      "line_items[0][price_data][currency]": "usd",
+      "line_items[0][price_data][unit_amount]": String(tier.cents),
+      "line_items[0][price_data][product_data][name]": `Statecraft ${tier.name} (${tier.days} days)`,
+      "metadata[sponsorship_id]": row.id,
+    });
+    await store.update(row.id, { stripeSessionId: session.id });
+  } catch (error) {
+    // The buyer never reached checkout, so free the spot straight away.
+    await store.update(row.id, { status: "expired" });
+    throw error;
+  }
   res.status(201).json({ mode: "stripe", sponsorshipId: row.id, checkoutUrl: session.url, message: "Redirecting to checkout." });
+});
+
+// Stripe sends a buyer who backs out here, so their own hold does not lock them out.
+router.post("/sponsor/checkout/:sponsorshipId/cancel", async (req, res) => {
+  const row = (await store.list()).find((r) => r.id === req.params.sponsorshipId);
+  if (row?.status !== "pending" || !row.stripeSessionId || !stripeKey()) {
+    res.json({ status: row ? serialize(row).status : "unknown" });
+    return;
+  }
+  // Close the Stripe session first: a spot is only freed once it can no longer be paid for.
+  const path = `checkout/sessions/${encodeURIComponent(row.stripeSessionId)}`;
+  const session = await stripeRequest(`${path}/expire`, {}).catch(() => stripeRequest(path));
+  if (session.status !== "expired") {
+    res.json({ status: row.status });
+    return;
+  }
+  res.json({ status: (await store.update(row.id, { status: "expired" })).status });
 });
 
 async function markPaid(sessionId: string) {
@@ -183,6 +248,10 @@ router.patch("/admin/sponsorships/:id", async (req, res) => {
       return;
     }
     res.json(serialize(await store.update(row.id, { status: "paid" })));
+    return;
+  }
+  if (row.status === "expired") {
+    res.status(400).json({ error: "This checkout was closed without payment." });
     return;
   }
   if (isExpired(row)) {

@@ -74,6 +74,18 @@ export const CreateSponsorCheckoutResponse = zod.object({
 })
 
 
+/**
+ * Releases the spot held by an unpaid checkout
+ */
+export const CancelSponsorCheckoutParams = zod.object({
+  "sponsorshipId": zod.coerce.string()
+})
+
+export const CancelSponsorCheckoutResponse = zod.object({
+  "status": zod.string()
+})
+
+
 export const GetCheckoutSessionParams = zod.object({
   "sessionId": zod.coerce.string()
 })

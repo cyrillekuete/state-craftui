@@ -37,6 +37,14 @@ paths:
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/CheckoutResult" } } } }
         "400": { description: Invalid, content: { application/json: { schema: { $ref: "#/components/schemas/ApiMessage" } } } }
         "409": { description: Sold out, content: { application/json: { schema: { $ref: "#/components/schemas/ApiMessage" } } } }
+  /sponsor/checkout/{sponsorshipId}/cancel:
+    post:
+      operationId: cancelSponsorCheckout
+      description: Releases the spot held by an unpaid checkout
+      parameters:
+        - { name: sponsorshipId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Booking status, content: { application/json: { schema: { $ref: "#/components/schemas/CheckoutStatus" } } } }
   /sponsor/session/{sessionId}:
     get:
       operationId: getCheckoutSession

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useSearch } from "wouter";
 import { z } from "zod";
-import { CategorySlug, useCreateSponsorCheckout, type Tier } from "@workspace/api-client-react";
+import { CategorySlug, getGetSponsorsQueryKey, useCancelSponsorCheckout, useCreateSponsorCheckout, type Tier } from "@workspace/api-client-react";
 import { ThemeSegment } from "@/components/site/controls";
 import { StateGlyph } from "@/components/site/mark";
 import { PlacementMap, SponsorCardPreview } from "@/components/site/sponsor";
@@ -68,6 +69,15 @@ export default function Sponsor() {
   });
   const { setValue } = form;
 
+  // Back from Stripe without paying: release the spot this buyer was holding.
+  const queryClient = useQueryClient();
+  const refreshSpots = () => void queryClient.invalidateQueries({ queryKey: getGetSponsorsQueryKey() });
+  const { mutate: cancelCheckout } = useCancelSponsorCheckout({ mutation: { onSuccess: refreshSpots } });
+  const cancelled = new URLSearchParams(search).get("cancelled");
+  useEffect(() => {
+    if (cancelled) cancelCheckout({ sponsorshipId: cancelled });
+  }, [cancelled, cancelCheckout]);
+
   useEffect(() => {
     const next = fromSearch(search);
     setValue("tier", next.tier);
@@ -113,6 +123,8 @@ export default function Sponsor() {
           setConfirmation(result.message);
           requestAnimationFrame(() => scrollToId("book"));
         },
+        // The spot may have just been taken, so show current availability.
+        onError: refreshSpots,
       },
     );
   });

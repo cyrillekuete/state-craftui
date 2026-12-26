@@ -29,6 +29,7 @@ A free gallery and shadcn registry of 20 live React UI patterns for AI agents, w
 ## Architecture decisions
 
 - Sponsorships use the built-in database unless SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set
+- With Stripe on, an unpaid checkout holds its spot for 35 minutes (the Stripe session closes at 31)
 - Optional env: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, ADMIN_SECRET, PUBLIC_SITE_URL, SHOW_DEMO_SPONSORS, VITE_SITE_URL, VITE_UMAMI_WEBSITE_ID
 - Set NOTIFY_WEBHOOK_URL (secret; Slack or Discord incoming webhook) to get a message when a booking is waiting for approval
 

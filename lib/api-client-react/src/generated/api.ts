@@ -358,6 +358,78 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getCreateSponsorCheckoutMutationOptions(options), queryClient);
     }
 
+export const getCancelSponsorCheckoutUrl = (sponsorshipId: string,) => {
+
+
+
+
+  return `/api/sponsor/checkout/${sponsorshipId}/cancel`
+}
+
+/**
+ * Releases the spot held by an unpaid checkout
+ */
+export const cancelSponsorCheckout = async (sponsorshipId: string, options?: Parameters<typeof customFetch>[1]): Promise<CheckoutStatus> => {
+
+  return customFetch<CheckoutStatus>(getCancelSponsorCheckoutUrl(sponsorshipId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelSponsorCheckoutMutationKey = () => ['cancelSponsorCheckout'] as const;
+
+export const getCancelSponsorCheckoutMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelSponsorCheckout>>, TError,CancelSponsorCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelSponsorCheckout>>, TError,CancelSponsorCheckoutMutationVariables, TContext> => {
+
+const mutationKey = getCancelSponsorCheckoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelSponsorCheckout>>, CancelSponsorCheckoutMutationVariables> = (props) => {
+          const {sponsorshipId} = props ?? {};
+
+          return  cancelSponsorCheckout(sponsorshipId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelSponsorCheckoutMutationResult = NonNullable<Awaited<ReturnType<typeof cancelSponsorCheckout>>>
+
+    export type CancelSponsorCheckoutMutationError = ErrorType<unknown>
+    export type CancelSponsorCheckoutMutationVariables = {sponsorshipId: string}
+
+    /** Releases the spot held by an unpaid checkout */
+export const useCancelSponsorCheckout = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelSponsorCheckout>>, TError,CancelSponsorCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelSponsorCheckout>>,
+        TError,
+        CancelSponsorCheckoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelSponsorCheckoutMutationOptions(options), queryClient);
+    }
+
 export const getGetCheckoutSessionUrl = (sessionId: string,) => {
 
 

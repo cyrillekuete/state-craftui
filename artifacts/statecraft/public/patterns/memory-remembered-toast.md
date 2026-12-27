@@ -54,7 +54,7 @@ type State = "idle" | "running" | "done" | "error";
 type Phase = "idle" | "saving" | "saved" | "forgotten";
 
 const FACT = "Prefers concise replies and metric units.";
-const FOCUS = "outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]";
+const FOCUS = "outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#FA243E]";
 
 export default function MemoryRememberedToast({ state }: { state?: State }) {
   const reduce = useReducedMotion();
@@ -99,7 +99,7 @@ export default function MemoryRememberedToast({ state }: { state?: State }) {
   const spring = reduce ? { duration: 0 } : { type: "spring" as const, duration: 0.28, bounce: 0.12 };
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Memory toast demo">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Memory toast demo">
       <p className="rounded-2xl rounded-br-md bg-zinc-900 px-3 py-2 text-[13px] leading-5 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900">
         Remember that I like short answers and metric units.
       </p>
@@ -117,12 +117,12 @@ export default function MemoryRememberedToast({ state }: { state?: State }) {
               <button
                 type="button"
                 onClick={() => phase === "saved" && setOpen((value) => !value)}
-                className={`flex h-9 w-full items-center gap-2 px-3 text-xs font-medium ${FOCUS}`}
+                className={`flex h-9 w-full items-center gap-2 px-3 text-xs font-medium ${FOCUS} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}
               >
                 {phase === "saving" ? (
-                  <span className="size-3.5 animate-spin rounded-full border-2 border-blue-500/25 border-t-blue-500 motion-reduce:animate-none" />
+                  <span className="size-3.5 animate-spin rounded-full border-2 border-rose-500/25 border-t-rose-500 motion-reduce:animate-none" />
                 ) : (
-                  <Bookmark className="size-3.5 text-[#2563EB]" />
+                  <Bookmark className="size-3.5 text-[#FA243E]" />
                 )}
                 {phase === "saving" ? "Saving to memory" : "Saved to memory"}
                 {phase === "saved" && <span className="ml-auto text-[11px] text-zinc-500 dark:text-zinc-400">{open ? "Hide" : "Show"}</span>}
@@ -148,16 +148,16 @@ export default function MemoryRememberedToast({ state }: { state?: State }) {
                             setFact(draft.trim() || FACT);
                             setEditing(false);
                           }}
-                          className={`inline-flex h-7 items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white ${FOCUS}`}
+                          className={`inline-flex h-7 items-center gap-1 rounded-lg bg-[#FA243E] px-2.5 text-xs font-medium text-white ${FOCUS} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}
                         >
                           <Check className="size-3" /> Save
                         </button>
                       ) : (
-                        <button type="button" onClick={() => { setDraft(fact); setEditing(true); }} className={`inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 text-xs font-medium dark:border-white/[0.1] ${FOCUS}`}>
+                        <button type="button" onClick={() => { setDraft(fact); setEditing(true); }} className={`inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 text-xs font-medium dark:border-white/[0.1] ${FOCUS} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}>
                           <Pencil className="size-3" /> Edit
                         </button>
                       )}
-                      <button type="button" onClick={() => { setPhase("forgotten"); setOpen(false); setEditing(false); }} className={`inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 ${FOCUS}`}>
+                      <button type="button" onClick={() => { setPhase("forgotten"); setOpen(false); setEditing(false); }} className={`inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 ${FOCUS} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}>
                         <Trash2 className="size-3" /> Forget
                       </button>
                     </div>
@@ -169,7 +169,7 @@ export default function MemoryRememberedToast({ state }: { state?: State }) {
         </AnimatePresence>
         {phase === "forgotten" && <p className="text-xs text-zinc-500 dark:text-zinc-400">Fact removed from memory.</p>}
         {phase === "idle" && (
-          <button type="button" onClick={() => { setPhase("saving"); window.setTimeout(() => { setPhase("saved"); setOpen(true); }, 900); }} className={`mt-1 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white ${FOCUS}`}>
+          <button type="button" onClick={() => { setPhase("saving"); window.setTimeout(() => { setPhase("saved"); setOpen(true); }, 900); }} className={`mt-1 h-8 rounded-lg bg-[#FA243E] px-3 text-xs font-medium text-white ${FOCUS} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}>
             Send turn
           </button>
         )}

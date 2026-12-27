@@ -93,9 +93,9 @@ export default function MidRunSteeringBar({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Mid-run steering">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Mid-run steering">
       <div className="flex h-9 items-center gap-2">
-        <span className={`size-2 rounded-full ${running ? "animate-pulse bg-blue-500 motion-reduce:animate-none" : "bg-emerald-500"}`} />
+        <span className={`size-2 rounded-full ${running ? "animate-pulse bg-rose-500 motion-reduce:animate-none" : "bg-emerald-500"}`} />
         <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{note ? `Redirected: ${STEPS[step]}` : STEPS[step]}</span>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{(ms / 1000).toFixed(1)}s</span>
       </div>
@@ -108,7 +108,7 @@ export default function MidRunSteeringBar({ state }: { state?: State }) {
           aria-label="Redirect agent"
           className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-zinc-400"
         />
-        <button type="submit" aria-label="Send redirect" className="grid size-7 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/8">
+        <button type="submit" aria-label="Send redirect" className="grid size-7 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/8 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
           <CornerDownLeft className="size-3.5" />
         </button>
       </form>

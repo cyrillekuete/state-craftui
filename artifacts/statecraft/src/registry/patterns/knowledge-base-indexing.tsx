@@ -47,7 +47,7 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Knowledge base indexing">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Knowledge base indexing">
       <header className="mb-3 flex items-center justify-between">
         <div>
           <p className="text-[13px] font-semibold">Knowledge base</p>
@@ -65,12 +65,12 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
               ? "text-emerald-600 dark:text-emerald-400"
               : stage === "Queued"
                 ? "text-zinc-500 dark:text-zinc-400"
-                : "text-blue-600 dark:text-blue-400";
+                : "text-rose-600 dark:text-rose-400";
           return (
             <li key={file.name} className="flex h-11 items-center gap-2.5 rounded-xl border border-zinc-200 px-2.5 dark:border-white/[0.08]">
               <FileText className="size-3.5 shrink-0 text-zinc-500" />
               <span className="min-w-0 flex-1 truncate text-[13px]">{file.name}</span>
-              <span className={`font-mono text-[11px] tabular-nums ${tone}`}>
+              <span className={`font-mono text-[11px] tabular-nums transition-colors duration-200 motion-reduce:transition-none ${tone}`}>
                 {stage === "Synced" ? `${file.chunks} chunks` : stage}
               </span>
             </li>
@@ -78,7 +78,7 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
         })}
       </ul>
       {tick === 0 && (
-        <button type="button" onClick={() => setTick(1)} className="mt-3 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]">
+        <button type="button" onClick={() => setTick(1)} className="mt-3 h-8 rounded-lg bg-[#FA243E] px-3 text-xs font-medium text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#FA243E] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100">
           Start indexing
         </button>
       )}

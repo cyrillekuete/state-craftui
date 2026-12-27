@@ -464,7 +464,7 @@
       "name": "call-summary-action-card",
       "type": "registry:component",
       "title": "Call Summary & Action-Item Card",
-      "description": "Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions.",
+      "description": "Live call capture with a simulated waveform, progressive transcript, timestamped decisions, and one-click task and recap actions.",
       "dependencies": [
         "lucide-react"
       ],
@@ -476,6 +476,26 @@
           "path": "registry/statecraft/call-summary-action-card.tsx",
           "type": "registry:component",
           "target": "components/statecraft/call-summary-action-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "voice-dictation-card",
+      "type": "registry:component",
+      "title": "Voice Dictation Card",
+      "description": "Hands-free dictation card with a live waveform, word-by-word transcript that resolves as you speak, Pause, and a morphing result view with Retry, Copy and Insert.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "voice-realtime"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/voice-dictation-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/voice-dictation-card.tsx"
         }
       ]
     },

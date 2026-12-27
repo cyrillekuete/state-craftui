@@ -88,7 +88,7 @@ export default function McpToolConnectorPill({ state }: { state?: State }) {
   const connected = tools.filter((tool) => tool.on).length;
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="MCP tool connectors">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="MCP tool connectors">
       <header className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-semibold">MCP tools</p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
@@ -117,7 +117,7 @@ export default function McpToolConnectorPill({ state }: { state?: State }) {
                   ),
                 )
               }
-              className={`relative h-5 w-9 rounded-full transition-colors outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${tool.on ? "bg-[#2563EB]" : "bg-zinc-200 dark:bg-white/15"}`}
+              className={`relative h-5 w-9 rounded-full transition-colors outline-none focus-visible:outline-2 focus-visible:outline-[#FA243E] ${tool.on ? "bg-[#FA243E]" : "bg-zinc-200 dark:bg-white/15"} active:scale-[.98] motion-reduce:active:scale-100`}
             >
               <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-transform ${tool.on ? "left-4" : "left-0.5"}`} />
             </button>

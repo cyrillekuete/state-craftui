@@ -100,14 +100,14 @@ export default function LiveSqlCodeSandbox({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="SQL sandbox">
+    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="SQL sandbox">
       <header className="flex h-9 items-center justify-between border-b border-zinc-200 px-3 dark:border-white/[0.08]">
         <span className="font-mono text-[12px]">query.sql</span>
-        <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${phase === "done" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300" : "bg-blue-50 text-blue-700 dark:bg-blue-500/12 dark:text-blue-300"}`}>
+        <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${phase === "done" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300" : "bg-rose-50 text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"}`}>
           {phase === "idle" ? "Idle" : phase === "running" ? `Running · ${ms}ms` : `Done · ${ms}ms`}
         </span>
       </header>
-      <pre className="min-h-[72px] px-3 py-2 font-mono text-[11.5px] leading-[17px] text-zinc-700 dark:text-zinc-300">{SQL.slice(0, chars)}{phase === "running" && chars < SQL.length ? <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-blue-500 align-middle motion-reduce:animate-none" /> : null}</pre>
+      <pre className="min-h-[72px] px-3 py-2 font-mono text-[11.5px] leading-[17px] text-zinc-700 dark:text-zinc-300">{SQL.slice(0, chars)}{phase === "running" && chars < SQL.length ? <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-rose-500 align-middle motion-reduce:animate-none" /> : null}</pre>
       <div className="min-h-[92px] border-t border-zinc-200 dark:border-white/[0.08]">
         <table className="w-full text-left text-xs">
           <thead className="text-zinc-500 dark:text-zinc-400">

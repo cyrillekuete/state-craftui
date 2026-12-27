@@ -14,7 +14,7 @@ This file is generated from `src/registry/meta.ts` and the pattern sources. It l
 
 ### What is Statecraft?
 
-Statecraft is a free gallery and shadcn-compatible registry of 50 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
+Statecraft is a free gallery and shadcn-compatible registry of 51 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 
 ### Are Statecraft patterns free?
 
@@ -5305,7 +5305,7 @@ export default function VoiceModeSwitcher({ state }: { state?: "idle" | "running
 
 # Call Summary & Action-Item Card
 
-> Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions.
+> Live call capture with a simulated waveform, progressive transcript, timestamped decisions, and one-click task and recap actions.
 
 - **Slug:** `call-summary-action-card`
 - **Category:** Voice & Realtime (`voice-realtime`)
@@ -5319,7 +5319,7 @@ export default function VoiceModeSwitcher({ state }: { state?: "idle" | "running
 
 ## What is Call Summary & Action-Item Card?
 
-Call Summary & Action-Item Card is a free Statecraft pattern in Voice & Realtime. Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions.
+Call Summary & Action-Item Card is a free Statecraft pattern in Voice & Realtime. Live call capture with a simulated waveform, progressive transcript, timestamped decisions, and one-click task and recap actions.
 
 ## When to use it
 
@@ -5352,16 +5352,17 @@ Install Call Summary & Action-Item Card with the shadcn CLI: npx shadcn@latest a
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ListPlus, LoaderCircle, Pause, Play, Send } from "lucide-react";
+import { AudioLines, Check, ListPlus, LoaderCircle, Pause, Play, Send } from "lucide-react";
 
-const LENGTH = 138;
-const BARS = 44;
+const LENGTH = 60;
+const BARS = 36;
 const time = (n: number) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, "0")}`;
 const decisions = [
-  { at: 24, text: "Launch the refreshed onboarding flow on Friday." },
-  { at: 67, text: "Keep the first-run checklist to three steps." },
-  { at: 109, text: "Review activation metrics after the first week." },
+  { at: 14, text: "Schedule the design review for Thursday morning." },
+  { at: 32, text: "Confirm the voice feedback states." },
+  { at: 48, text: "Finalize the release checklist before Friday." },
 ];
+const transcript = "Schedule a design review for Thursday morning to walk through the updated onboarding flow, confirm the voice feedback states, and finalize the release checklist before Friday.".split(" ");
 const actions = [
   { idle: "Create task", done: "Task created", Icon: ListPlus },
   { idle: "Send recap", done: "Recap sent", Icon: Send },
@@ -5388,27 +5389,521 @@ export default function CallSummaryActionCard({ state }: { state?: "idle" | "run
     const id = window.setTimeout(() => setStatus((s) => s.map((v) => (v === "busy" ? "done" : v))), 900);
     return () => window.clearTimeout(id);
   }, [status]);
-  const active = decisions.reduce((found, d, i) => (position >= d.at ? i : found), -1);
 
-  return <section className="w-full max-w-none rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6 h-[440px]" aria-label="Call summary">
+  const active = decisions.reduce((found, d, i) => (position >= d.at ? i : found), -1);
+  const complete = position >= LENGTH;
+  const transcriptLength = Math.ceil((position / LENGTH) * transcript.length);
+  const transcriptStatus = playing ? "Listening" : complete ? "Captured" : position > 0 ? "Paused" : "Ready";
+
+  return <section className="flex min-h-[440px] w-full max-w-none flex-col rounded-3xl border bg-card p-4 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-5" aria-label="Call summary">
     <header><p className="text-sm font-semibold">Product sync</p><p className="mt-1 text-xs text-muted-foreground">Today at 10:32, 2 participants</p></header>
-    <div className="mt-4 flex items-center gap-3 rounded-2xl bg-well p-3">
-      <button type="button" onClick={() => { if (position >= LENGTH) setPosition(0); setPlaying(!playing); }} aria-label={playing ? "Pause recording" : "Play recording"} className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground text-background transition hover:scale-105 active:scale-90 motion-reduce:transform-none"><span key={String(playing)} className="animate-in zoom-in-50 duration-200 motion-reduce:animate-none">{playing ? <Pause className="size-4" /> : <Play className="size-4" />}</span></button>
-      <label className="relative flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-between rounded-lg focus-within:ring-2 focus-within:ring-ring">
-        {Array.from({ length: BARS }, (_, i) => <span key={i} aria-hidden className={`w-0.5 rounded-full transition-all duration-200 ${(i / BARS) * LENGTH < position ? "bg-foreground" : "bg-foreground/20"}`} style={{ height: 6 + Math.abs(Math.sin(i * 1.3) * Math.cos(i * 0.37)) * 26 }} />)}
-        <input type="range" min={0} max={LENGTH} step={1} value={position} onChange={(e) => setPosition(Number(e.target.value))} aria-label="Call audio position" aria-valuetext={time(position)} className="absolute inset-0 w-full cursor-pointer opacity-0" />
-      </label>
-      <span className="w-16 text-right font-mono text-[11px] tabular-nums text-muted-foreground">{time(position)} / 2:18</span>
+    <div className="mt-3 rounded-2xl border bg-well p-3">
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={() => { if (complete) setPosition(0); setPlaying(!playing); }} aria-label={playing ? "Pause recording" : "Play recording"} className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition hover:scale-105 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none"><span key={String(playing)} className="animate-in zoom-in-50 duration-200 motion-reduce:animate-none">{playing ? <Pause className="size-4" /> : <Play className="size-4" />}</span></button>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="flex items-center gap-1.5 font-medium"><span className={`size-1.5 rounded-full ${playing ? "animate-pulse bg-primary motion-reduce:animate-none" : complete ? "bg-emerald-500" : "bg-muted-foreground"}`} />{playing ? "Listening" : complete ? "Recording saved" : "Call recording"}</span>
+            <span className="shrink-0 font-mono tabular-nums text-muted-foreground">{time(position)} / 1:00</span>
+          </div>
+          <label className="relative mt-2 flex h-8 min-w-0 cursor-pointer items-center justify-between gap-[3px] rounded-md focus-within:ring-2 focus-within:ring-ring">
+            {Array.from({ length: BARS }, (_, i) => <span key={i} aria-hidden className={`w-0.5 rounded-full transition-colors duration-200 ${(i / BARS) * LENGTH < position ? "bg-primary" : "bg-foreground/20"} ${playing ? "animate-pulse motion-reduce:animate-none" : ""}`} style={{ height: 5 + Math.abs(Math.sin(i * 1.3) * Math.cos(i * 0.37)) * 22, animationDelay: `${(i % 8) * 70}ms` }} />)}
+            <input type="range" min={0} max={LENGTH} step={1} value={position} onChange={(e) => setPosition(Number(e.target.value))} aria-label="Call audio position" aria-valuetext={time(position)} className="absolute inset-0 w-full cursor-pointer opacity-0" />
+          </label>
+        </div>
+        <button type="button" onClick={() => { setPlaying(false); setPosition(LENGTH); }} aria-label={complete ? "Recording complete" : "Finish recording"} disabled={complete} className={`grid size-9 shrink-0 place-items-center rounded-full transition active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-default disabled:hover:scale-100 motion-reduce:transform-none motion-reduce:transition-none ${complete ? "bg-emerald-500 text-white" : "bg-primary text-primary-foreground hover:scale-105"}`}><Check className="size-4" /></button>
+      </div>
     </div>
-    <h3 className="mt-5 text-sm font-semibold">Key decisions</h3>
-    <ul className="mt-2 space-y-1">{decisions.map((d, i) => <li key={d.at}><button type="button" onClick={() => { setPosition(d.at); setPlaying(true); }} className={`flex w-full items-start gap-3 rounded-xl px-2 py-2 text-left text-sm leading-5 transition-all duration-300 hover:bg-well active:scale-[.98] ${i === active ? "bg-well" : ""}`}><span className={`mt-px rounded-md px-1.5 font-mono text-[11px] tabular-nums transition-colors duration-300 ${i === active ? "bg-foreground text-background" : "text-muted-foreground"}`}>{time(d.at)}</span>{d.text}</button></li>)}</ul>
-    <div className="mt-4 grid grid-cols-2 gap-2 border-t pt-4">{actions.map(({ idle, done, Icon }, i) => {
+    <div className="mt-3 rounded-2xl border bg-background p-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-2 text-xs font-semibold"><span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary"><AudioLines className="size-3.5" /></span>Transcript</span>
+        <span aria-live="polite" className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className={`size-1.5 rounded-full ${playing ? "bg-primary" : complete ? "bg-emerald-500" : "bg-border"}`} />{transcriptStatus}</span>
+      </div>
+      <p className="mt-2 min-h-[2.5rem] text-sm leading-5">
+        {transcriptLength > 0
+          ? transcript.slice(0, transcriptLength).map((word, i) => <span key={i} className="animate-in fade-in duration-300 motion-reduce:animate-none">{word}{i < transcriptLength - 1 ? " " : ""}</span>)
+          : <span className="text-muted-foreground">Play the call to follow the conversation.</span>}
+        {playing && <span aria-hidden className="ml-1 inline-block h-4 w-px animate-pulse bg-primary align-middle motion-reduce:animate-none" />}
+      </p>
+    </div>
+    <h3 className="mt-3 text-sm font-semibold">Key decisions</h3>
+    <ul className="mt-1 space-y-0.5">{decisions.map((d, i) => <li key={d.at}><button type="button" onClick={() => { setPosition(d.at); setPlaying(true); }} className={`flex w-full items-start gap-2.5 rounded-xl px-2 py-1.5 text-left text-xs leading-4 transition-colors hover:bg-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[.99] motion-reduce:transition-none ${i === active ? "bg-well" : ""}`}><span className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] tabular-nums transition-colors ${i === active ? "bg-foreground text-background" : "text-muted-foreground"}`}>{time(d.at)}</span>{d.text}</button></li>)}</ul>
+    <div className="mt-auto grid grid-cols-2 gap-2 border-t pt-3">{actions.map(({ idle, done, Icon }, i) => {
       const s = status[i];
-      return <button key={idle} type="button" disabled={s !== "idle"} onClick={() => setStatus((all) => all.map((v, j) => (j === i ? "busy" : v)))} className={`inline-flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-medium transition-all duration-300 active:scale-95 ${s === "done" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 shadow-[0_0_16px_rgb(16_185_129/.2)] dark:text-emerald-400" : "hover:bg-well"}`}>
-        <span key={s} className="animate-in zoom-in-50 fade-in duration-300 motion-reduce:animate-none">{s === "busy" ? <LoaderCircle className="size-3.5 animate-spin" /> : s === "done" ? <Check className="size-3.5" /> : <Icon className="size-3.5" />}</span><span aria-live="polite">{s === "done" ? done : idle}</span>
+      return <button key={idle} type="button" disabled={s !== "idle"} onClick={() => setStatus((all) => all.map((v, j) => (j === i ? "busy" : v)))} className={`inline-flex items-center justify-center gap-2 rounded-xl border py-2 text-xs font-medium transition-all duration-300 hover:bg-well active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-default disabled:opacity-70 motion-reduce:transform-none motion-reduce:transition-none ${s === "done" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : ""}`}>
+        <span key={s} className="animate-in zoom-in-50 fade-in duration-300 motion-reduce:animate-none">{s === "busy" ? <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" /> : s === "done" ? <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" /> : <Icon className="size-3.5" />}</span><span aria-live="polite">{s === "done" ? done : idle}</span>
       </button>;
     })}</div>
   </section>;
+}
+```
+
+---
+
+# Voice Dictation Card
+
+> Hands-free dictation card with a live waveform, word-by-word transcript that resolves as you speak, Pause, and a morphing result view with Retry, Copy and Insert.
+
+- **Slug:** `voice-dictation-card`
+- **Category:** Voice & Realtime (`voice-realtime`)
+- **Docs:** https://statecraft.dev/patterns/voice-dictation-card
+- **Markdown:** https://statecraft.dev/patterns/voice-dictation-card.md
+- **Registry JSON:** https://statecraft.dev/r/voice-dictation-card.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/voice-dictation-card.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** motion, lucide-react
+
+## What is Voice Dictation Card?
+
+Voice Dictation Card is a free Statecraft pattern in Voice & Realtime. Hands-free dictation card with a live waveform, word-by-word transcript that resolves as you speak, Pause, and a morphing result view with Retry, Copy and Insert.
+
+## When to use it
+
+Use Voice Dictation Card when a voice or realtime agent needs a clear turn, transcript, or call summary.
+
+## How to install it with shadcn/CLI
+
+Install Voice Dictation Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/voice-dictation-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/voice-dictation-card.md or call https://statecraft.dev/api/patterns/voice-dictation-card.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/voice-dictation-card`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Check, Copy, Mic, Pause, Play, RotateCcw, X } from "lucide-react";
+
+const PHRASE =
+  "Schedule a design review for Thursday morning to walk through the updated onboarding flow, confirm the voice feedback states, and finalize the release checklist before Friday.";
+const WORDS = PHRASE.split(" ");
+const BARS = 32;
+const LIMIT = 60; // seconds, the 1:00 cap shown beside the capture timer
+const SPOKEN_MS = 8000; // simulated time needed to speak the phrase
+const TRANSCRIBE_MS = 600;
+const HOLD_MS = 4200; // autoplay pause on the finished transcript
+const COPY_MS = 1600;
+const INSERT_MS = 1100;
+
+type Phase = "listening" | "paused" | "transcribing" | "result";
+type State = "idle" | "running" | "done";
+
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]";
+const press = "transition-[background-color,color,transform,opacity] duration-150 active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100";
+const pill = "inline-flex h-6 items-center justify-center gap-1 rounded-full px-2.5 text-[11px] leading-none font-medium transition-[background-color,color,transform,opacity] duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100";
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+export default function VoiceDictationCard({ state }: { state?: State }) {
+  const reduce = useReducedMotion();
+  const [phase, setPhase] = useState<Phase>(state === "done" ? "result" : "listening");
+  const [elapsed, setElapsed] = useState(state === "done" ? SPOKEN_MS : 0);
+  const [running, setRunning] = useState(state === undefined || state === "running");
+  const [manual, setManual] = useState(false); // user took over; stop auto-looping
+  const [copied, setCopied] = useState(false);
+  const [inserted, setInserted] = useState(false);
+  const bars = useRef<(HTMLSpanElement | null)[]>([]);
+
+  const spring = reduce ? { duration: 0 } : { type: "spring" as const, duration: 0.34, bounce: 0.16 };
+
+  function resetBars() {
+    for (const bar of bars.current) if (bar) bar.style.height = "3px";
+  }
+
+  function restart(start: boolean) {
+    setElapsed(0);
+    setCopied(false);
+    setInserted(false);
+    setPhase("listening");
+    setRunning(start);
+    resetBars();
+  }
+
+  // Pin the demo to the state prop whenever it changes (or on first mount).
+  useEffect(() => {
+    setManual(false);
+    setCopied(false);
+    setInserted(false);
+    if (state === "done") {
+      setPhase("result");
+      setElapsed(SPOKEN_MS);
+      setRunning(false);
+    } else {
+      setPhase("listening");
+      setElapsed(0);
+      setRunning(state !== "idle");
+      resetBars();
+    }
+  }, [state]);
+
+  // Capture clock: ticks only while listening.
+  useEffect(() => {
+    if (phase !== "listening" || !running) return;
+    const id = window.setInterval(() => setElapsed((ms) => Math.min(SPOKEN_MS, ms + 100)), 100);
+    return () => window.clearInterval(id);
+  }, [phase, running]);
+
+  // The phrase is fully spoken -> transcribe.
+  useEffect(() => {
+    if (phase !== "listening" || elapsed < SPOKEN_MS) return;
+    setRunning(false);
+    setPhase("transcribing");
+  }, [phase, elapsed]);
+
+  // Transcribing finishes into the result card.
+  useEffect(() => {
+    if (phase !== "transcribing") return;
+    const id = window.setTimeout(() => setPhase("result"), TRANSCRIBE_MS);
+    return () => window.clearTimeout(id);
+  }, [phase]);
+
+  // Autoplay loops back into a fresh recording; a manual Retry stays on the result.
+  const loops = state === undefined || state === "running";
+  useEffect(() => {
+    if (phase !== "result" || manual || !loops) return;
+    const id = window.setTimeout(() => restart(true), HOLD_MS);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, manual, loops]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), COPY_MS);
+    return () => window.clearTimeout(id);
+  }, [copied]);
+
+  useEffect(() => {
+    if (!inserted) return;
+    const id = window.setTimeout(() => {
+      setManual(true);
+      restart(false);
+    }, INSERT_MS);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inserted]);
+
+  // One frame loop drives the waveform: speech bursts while listening, a travelling ripple while transcribing. Paused heights freeze in place.
+  useEffect(() => {
+    const nodes = bars.current;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const active = (phase === "listening" && running) || phase === "transcribing";
+    if (!active) return;
+    let frame = 0;
+    const start = performance.now();
+    const levels = nodes.map((node) => Number.parseFloat(node?.style.height || "3"));
+    const draw = (now: number) => {
+      const t = still ? 0 : (now - start) / 1000;
+      for (let i = 0; i < nodes.length; i++) {
+        const centre = Math.sin((Math.PI * (i + 0.5)) / nodes.length);
+        let target: number;
+        if (still) {
+          target =
+            phase === "transcribing"
+              ? 3 + ((i * 7) % 5 === 0 ? 6 : (i * 3) % 7 === 0 ? 3 : 1)
+              : 4 + 18 * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.37)) * (0.6 + 0.4 * centre);
+        } else if (phase === "transcribing") {
+          target = 3 + 12 * Math.max(0, Math.sin(t * 4.8 - i * 0.52)) ** 5 * (0.45 + 0.55 * centre);
+        } else {
+          const breath = 0.5 + 0.5 * Math.sin(t * 1.9 - 0.7);
+          const syllable = Math.abs(Math.sin(t * 7.4 + i * 0.42) * Math.cos(t * 2.6 - i * 0.19));
+          target = breath < 0.22 ? 3 : 3 + 20 * (0.22 + 0.78 * syllable) * (0.55 + 0.45 * centre) * Math.min(1, (breath - 0.22) * 4);
+        }
+        levels[i] += (target - levels[i]) * (still ? 1 : 0.2);
+        const node = nodes[i];
+        if (node) node.style.height = `${levels[i].toFixed(2)}px`;
+      }
+      if (!still) frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [phase, running]);
+
+  const seconds = Math.floor(elapsed / 1000);
+  const progress = Math.min(1, elapsed / SPOKEN_MS);
+  const revealed = phase === "result" ? WORDS.length : elapsed > 0 ? Math.min(WORDS.length, Math.floor(progress * WORDS.length) + 1) : 0;
+  const faded = progress < 1 && revealed > 0 ? revealed - 1 : -1; // the word still being recognised
+  const speaking = phase === "listening" && running;
+  const paused = phase === "paused";
+  const transcribing = phase === "transcribing";
+  const result = phase === "result";
+
+  const label = result ? "Transcript" : transcribing ? "Transcribing" : paused ? "Paused" : "Listening";
+  const showRipple = !paused && !result; // the animated 3x3 "voice" mark
+  const timeText = result ? clock(SPOKEN_MS / 1000) : `${clock(seconds)} / ${clock(LIMIT)}`;
+  const status = inserted
+    ? "Transcript inserted"
+    : copied
+      ? "Transcript copied"
+      : result
+        ? "Transcript ready"
+        : transcribing
+          ? "Transcribing audio"
+          : paused
+            ? "Recording paused"
+            : speaking
+              ? "Listening"
+              : "Ready to record";
+
+  const togglePause = () => {
+    setManual(true);
+    if (phase === "paused") {
+      setRunning(true);
+      setPhase("listening");
+    } else if (phase === "listening") {
+      if (running) {
+        setRunning(false);
+        setPhase("paused");
+      } else {
+        setRunning(true); // ready -> begin capturing
+      }
+    }
+  };
+
+  const finish = () => {
+    if (phase === "transcribing" || phase === "result") return;
+    setManual(true);
+    if (elapsed === 0) {
+      // Nothing captured yet: start the take instead of transcribing silence.
+      setPhase("listening");
+      setRunning(true);
+      return;
+    }
+    setRunning(false);
+    setPhase("transcribing");
+  };
+
+  const discard = () => {
+    if (manual) restart(false);
+    else restart(true);
+  };
+
+  const retry = () => {
+    setManual(true);
+    restart(true);
+  };
+
+  const copy = () => {
+    setManual(true);
+    void navigator.clipboard?.writeText(PHRASE).catch(() => {});
+    setCopied(true);
+  };
+
+  const insert = () => {
+    if (inserted) return;
+    setManual(true);
+    setInserted(true);
+  };
+
+  const barTone = paused ? "text-zinc-400 dark:text-zinc-500" : transcribing ? "text-zinc-500 dark:text-zinc-400" : "text-zinc-900 dark:text-zinc-100";
+  const mutedTone = paused || transcribing ? "text-zinc-500 dark:text-zinc-400" : "text-zinc-600 dark:text-zinc-300";
+
+  return (
+    <section
+      aria-label="Voice dictation"
+      className="relative flex h-[440px] w-full max-w-none items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-white px-4 text-zinc-900 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+    >
+      <span className="sr-only" role="status">{status}</span>
+
+      <div className="relative w-full max-w-[372px]">
+        {/* Floating record-again button above the result card */}
+        <div className="pointer-events-none absolute inset-x-0 -top-[42px] z-10 flex justify-center">
+          <AnimatePresence>
+            {result && (
+              <motion.button
+                key="mic"
+                type="button"
+                onClick={retry}
+                aria-label="Record again"
+                initial={{ opacity: 0, scale: 0.55, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.55, y: 6 }}
+                transition={spring}
+                className={`pointer-events-auto grid size-9 place-items-center rounded-full bg-white text-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.08),0_8px_18px_-8px_rgba(0,0,0,0.28)] ring-1 ring-black/[0.05] hover:bg-zinc-50 dark:bg-[#232327] dark:text-zinc-100 dark:ring-white/10 dark:hover:bg-[#2a2a30] ${press} ${focus}`}
+              >
+                <Mic className="size-4" strokeWidth={2} />
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* The voice card */}
+        <div className="rounded-[20px] bg-[#f4f4f4] p-1 text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.05),0_14px_30px_-20px_rgba(0,0,0,0.28)] ring-1 ring-black/[0.03] dark:bg-[#1c1c20] dark:text-zinc-50 dark:shadow-none dark:ring-white/[0.06]">
+          {/* Capture bar: discard, live waveform, pause, finish */}
+          <AnimatePresence initial={false}>
+            {!result && (
+              <motion.div
+                key="bar"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 38, opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={spring}
+                className="overflow-hidden"
+              >
+                <div className="flex h-[38px] items-center px-0.5">
+                  <button
+                    type="button"
+                    onClick={discard}
+                    aria-label="Discard recording"
+                    className={`grid size-7 shrink-0 place-items-center rounded-full text-zinc-500 hover:bg-black/[0.06] hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100 ${press} ${focus}`}
+                  >
+                    <X className="size-3.5" strokeWidth={2.4} />
+                  </button>
+
+                  <span className="relative ml-[3px] mr-1 flex size-[7px] shrink-0 items-center justify-center" aria-hidden="true">
+                    {speaking && <span className="absolute inset-[-2px] animate-ping rounded-full bg-[#ff222e]/50 [animation-duration:1.6s] motion-reduce:hidden" />}
+                    <span className={`relative size-[7px] rounded-full transition-colors duration-300 ${paused || transcribing ? "bg-zinc-400 dark:bg-zinc-500" : "bg-[#ff222e]"}`} />
+                  </span>
+
+                  <span className={`text-[11px] leading-none font-medium tabular-nums ${mutedTone}`}>{clock(seconds)}</span>
+
+                  <div aria-hidden="true" className={`ml-2.5 flex h-7 min-w-0 flex-1 items-center justify-between ${barTone}`}>
+                    {Array.from({ length: BARS }, (_, i) => (
+                      <span
+                        key={i}
+                        ref={(node) => {
+                          bars.current[i] = node;
+                        }}
+                        className="w-[2.5px] shrink-0 rounded-full bg-current transition-colors duration-300"
+                        style={{ height: 3 }}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={togglePause}
+                    disabled={transcribing}
+                    aria-label={paused ? "Resume recording" : running ? "Pause recording" : "Start recording"}
+                    className={`ml-1 grid size-7 shrink-0 place-items-center rounded-full text-zinc-700 hover:bg-black/[0.06] dark:text-zinc-200 dark:hover:bg-white/10 ${transcribing ? "invisible" : ""} ${press} ${focus}`}
+                  >
+                    {paused ? <Play className="size-3.5 translate-x-px fill-current" strokeWidth={0} /> : <Pause className="size-3.5 fill-current" strokeWidth={0} />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={finish}
+                    disabled={transcribing}
+                    aria-label={transcribing ? "Transcribing" : elapsed === 0 ? "Start recording" : "Finish recording and transcribe"}
+                    className={`ml-0.5 grid size-[26px] shrink-0 place-items-center rounded-full text-white ${focus} ${
+                      transcribing
+                        ? "cursor-default bg-[#3b82f6]/45"
+                        : "bg-[#3b82f6] shadow-[0_1px_2px_rgba(37,99,235,0.35)] hover:bg-[#2d74ec] active:scale-90 motion-reduce:active:scale-100"
+                    } transition-[background-color,transform] duration-150 motion-reduce:transition-none`}
+                  >
+                    <Check className="size-3.5" strokeWidth={3} />
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* White panel: phase label, timer and transcript */}
+          <div className="rounded-[16px] bg-white px-3.5 pt-3 pb-4 dark:bg-[#232327]">
+            <div className="flex items-center justify-between gap-2 text-[11px] leading-none">
+              <span className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
+                {showRipple && (
+                  <span aria-hidden="true" className="grid grid-cols-3 gap-[1.5px]">
+                    {Array.from({ length: 9 }, (_, i) => (
+                      <span
+                        key={i}
+                        className={`size-[3px] animate-pulse rounded-full motion-reduce:animate-none ${i % 3 === 1 ? "bg-[#6366f1]" : i % 2 ? "bg-[#60a5fa]" : "bg-[#3b82f6]"}`}
+                        style={{ animationDelay: `${((i % 3) + Math.floor(i / 3)) * 140}ms`, animationDuration: "1.15s" }}
+                      />
+                    ))}
+                  </span>
+                )}
+                <span className="font-medium">{label}</span>
+              </span>
+              <span className="tabular-nums text-zinc-500 dark:text-zinc-400">{timeText}</span>
+            </div>
+
+            <p
+              className={`mt-1.5 min-h-9 text-[13px] leading-[18px] tracking-[-0.005em] ${
+                transcribing
+                  ? "animate-pulse text-zinc-400 motion-reduce:animate-none dark:text-zinc-500"
+                  : revealed === 0
+                    ? "text-zinc-400 dark:text-zinc-500"
+                    : "text-zinc-900 dark:text-zinc-100"
+              }`}
+            >
+              {result || transcribing ? (
+                PHRASE
+              ) : revealed === 0 ? (
+                "Start speaking..."
+              ) : (
+                WORDS.slice(0, revealed).map((word, i) => (
+                  <span key={i} className={`transition-colors duration-300 ${i === faded ? "text-zinc-300 dark:text-zinc-600" : "text-zinc-900 dark:text-zinc-100"}`}>
+                    {word}
+                    {i < revealed - 1 ? " " : ""}
+                  </span>
+                ))
+              )}
+            </p>
+          </div>
+
+          {/* Result actions */}
+          <AnimatePresence initial={false}>
+            {result && (
+              <motion.div
+                key="actions"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={spring}
+                className="overflow-hidden"
+              >
+                <div className="flex items-center justify-end gap-2 px-1.5 pt-2 pb-1.5">
+                  <button type="button" onClick={retry} className={`${pill} bg-white px-2.5 text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.03] hover:bg-zinc-50 dark:bg-white/[0.07] dark:text-zinc-100 dark:ring-0 dark:hover:bg-white/[0.12] ${focus}`}>
+                    <RotateCcw className="size-3" strokeWidth={2.4} />
+                    Retry
+                  </button>
+                  <button
+                    type="button"
+                    onClick={copy}
+                    aria-label={copied ? "Transcript copied" : "Copy transcript"}
+                    className={`${pill} min-w-[58px] bg-white px-2.5 text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.03] hover:bg-zinc-50 dark:bg-white/[0.07] dark:text-zinc-100 dark:ring-0 dark:hover:bg-white/[0.12] ${focus}`}
+                  >
+                    {copied ? (
+                      <Check key="copied-icon" className="size-3 animate-in zoom-in-50 text-emerald-600 duration-200 motion-reduce:animate-none dark:text-emerald-400" strokeWidth={2.6} />
+                    ) : (
+                      <Copy key="copy-icon" className="size-3 animate-in zoom-in-50 duration-200 motion-reduce:animate-none" strokeWidth={2.2} />
+                    )}
+                    <span key={copied ? "copied" : "copy"} className="animate-in fade-in duration-200 motion-reduce:animate-none">{copied ? "Copied" : "Copy"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={insert}
+                    disabled={inserted}
+                    aria-label={inserted ? "Transcript inserted" : "Insert transcript"}
+                    className={`${pill} min-w-[52px] bg-[#3b82f6] px-3 text-white shadow-[0_1px_2px_rgba(37,99,235,0.35)] enabled:hover:bg-[#2d74ec] disabled:cursor-default ${focus}`}
+                  >
+                    {inserted && <Check className="size-3 animate-in zoom-in-50 duration-200 motion-reduce:animate-none" strokeWidth={2.6} />}
+                    <span key={inserted ? "inserted" : "insert"} className="animate-in fade-in duration-200 motion-reduce:animate-none">{inserted ? "Inserted" : "Insert"}</span>
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+    </section>
+  );
 }
 ```
 
@@ -5470,7 +5965,7 @@ type State = "idle" | "running" | "done" | "error";
 type Phase = "idle" | "saving" | "saved" | "forgotten";
 
 const FACT = "Prefers concise replies and metric units.";
-const FOCUS = "outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]";
+const FOCUS = "outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#FA243E]";
 
 export default function MemoryRememberedToast({ state }: { state?: State }) {
   const reduce = useReducedMotion();
@@ -5515,7 +6010,7 @@ export default function MemoryRememberedToast({ state }: { state?: State }) {
   const spring = reduce ? { duration: 0 } : { type: "spring" as const, duration: 0.28, bounce: 0.12 };
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Memory toast demo">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Memory toast demo">
       <p className="rounded-2xl rounded-br-md bg-zinc-900 px-3 py-2 text-[13px] leading-5 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900">
         Remember that I like short answers and metric units.
       </p>
@@ -5533,12 +6028,12 @@ export default function MemoryRememberedToast({ state }: { state?: State }) {
               <button
                 type="button"
                 onClick={() => phase === "saved" && setOpen((value) => !value)}
-                className={`flex h-9 w-full items-center gap-2 px-3 text-xs font-medium ${FOCUS}`}
+                className={`flex h-9 w-full items-center gap-2 px-3 text-xs font-medium ${FOCUS} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}
               >
                 {phase === "saving" ? (
-                  <span className="size-3.5 animate-spin rounded-full border-2 border-blue-500/25 border-t-blue-500 motion-reduce:animate-none" />
+                  <span className="size-3.5 animate-spin rounded-full border-2 border-rose-500/25 border-t-rose-500 motion-reduce:animate-none" />
                 ) : (
-                  <Bookmark className="size-3.5 text-[#2563EB]" />
+                  <Bookmark className="size-3.5 text-[#FA243E]" />
                 )}
                 {phase === "saving" ? "Saving to memory" : "Saved to memory"}
                 {phase === "saved" && <span className="ml-auto text-[11px] text-zinc-500 dark:text-zinc-400">{open ? "Hide" : "Show"}</span>}
@@ -5564,16 +6059,16 @@ export default function MemoryRememberedToast({ state }: { state?: State }) {
                             setFact(draft.trim() || FACT);
                             setEditing(false);
                           }}
-                          className={`inline-flex h-7 items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white ${FOCUS}`}
+                          className={`inline-flex h-7 items-center gap-1 rounded-lg bg-[#FA243E] px-2.5 text-xs font-medium text-white ${FOCUS} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}
                         >
                           <Check className="size-3" /> Save
                         </button>
                       ) : (
-                        <button type="button" onClick={() => { setDraft(fact); setEditing(true); }} className={`inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 text-xs font-medium dark:border-white/[0.1] ${FOCUS}`}>
+                        <button type="button" onClick={() => { setDraft(fact); setEditing(true); }} className={`inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 text-xs font-medium dark:border-white/[0.1] ${FOCUS} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}>
                           <Pencil className="size-3" /> Edit
                         </button>
                       )}
-                      <button type="button" onClick={() => { setPhase("forgotten"); setOpen(false); setEditing(false); }} className={`inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 ${FOCUS}`}>
+                      <button type="button" onClick={() => { setPhase("forgotten"); setOpen(false); setEditing(false); }} className={`inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 ${FOCUS} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}>
                         <Trash2 className="size-3" /> Forget
                       </button>
                     </div>
@@ -5585,7 +6080,7 @@ export default function MemoryRememberedToast({ state }: { state?: State }) {
         </AnimatePresence>
         {phase === "forgotten" && <p className="text-xs text-zinc-500 dark:text-zinc-400">Fact removed from memory.</p>}
         {phase === "idle" && (
-          <button type="button" onClick={() => { setPhase("saving"); window.setTimeout(() => { setPhase("saved"); setOpen(true); }, 900); }} className={`mt-1 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white ${FOCUS}`}>
+          <button type="button" onClick={() => { setPhase("saving"); window.setTimeout(() => { setPhase("saved"); setOpen(true); }, 900); }} className={`mt-1 h-8 rounded-lg bg-[#FA243E] px-3 text-xs font-medium text-white ${FOCUS} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}>
             Send turn
           </button>
         )}
@@ -5692,7 +6187,7 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Knowledge base indexing">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Knowledge base indexing">
       <header className="mb-3 flex items-center justify-between">
         <div>
           <p className="text-[13px] font-semibold">Knowledge base</p>
@@ -5710,12 +6205,12 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
               ? "text-emerald-600 dark:text-emerald-400"
               : stage === "Queued"
                 ? "text-zinc-500 dark:text-zinc-400"
-                : "text-blue-600 dark:text-blue-400";
+                : "text-rose-600 dark:text-rose-400";
           return (
             <li key={file.name} className="flex h-11 items-center gap-2.5 rounded-xl border border-zinc-200 px-2.5 dark:border-white/[0.08]">
               <FileText className="size-3.5 shrink-0 text-zinc-500" />
               <span className="min-w-0 flex-1 truncate text-[13px]">{file.name}</span>
-              <span className={`font-mono text-[11px] tabular-nums ${tone}`}>
+              <span className={`font-mono text-[11px] tabular-nums transition-colors duration-200 motion-reduce:transition-none ${tone}`}>
                 {stage === "Synced" ? `${file.chunks} chunks` : stage}
               </span>
             </li>
@@ -5723,7 +6218,7 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
         })}
       </ul>
       {tick === 0 && (
-        <button type="button" onClick={() => setTick(1)} className="mt-3 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]">
+        <button type="button" onClick={() => setTick(1)} className="mt-3 h-8 rounded-lg bg-[#FA243E] px-3 text-xs font-medium text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#FA243E] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100">
           Start indexing
         </button>
       )}
@@ -5796,7 +6291,7 @@ export default function PersonaInstructionSwitcher({ state: _state }: { state?: 
   const current = PERSONAS[persona];
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Persona switcher">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Persona switcher">
       <div className="grid grid-cols-3 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-white/[0.08] dark:bg-[#18181B]" role="group" aria-label="Persona">
         {(Object.keys(PERSONAS) as Persona[]).map((item) => (
           <button
@@ -5804,7 +6299,7 @@ export default function PersonaInstructionSwitcher({ state: _state }: { state?: 
             type="button"
             aria-pressed={persona === item}
             onClick={() => setPersona(item)}
-            className="rounded-lg px-1.5 py-2 text-[11px] font-medium text-zinc-500 outline-none transition-colors aria-pressed:bg-white aria-pressed:text-zinc-950 aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:text-zinc-400 dark:aria-pressed:bg-[#111113] dark:aria-pressed:text-zinc-50"
+            className="rounded-lg px-1.5 py-2 text-[11px] font-medium text-zinc-500 outline-none transition-colors aria-pressed:bg-white aria-pressed:text-zinc-950 aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-[#FA243E] dark:text-zinc-400 dark:aria-pressed:bg-[#111113] dark:aria-pressed:text-zinc-50 active:scale-[.98] motion-reduce:active:scale-100"
           >
             {item}
           </button>
@@ -5813,7 +6308,7 @@ export default function PersonaInstructionSwitcher({ state: _state }: { state?: 
       <div className="mt-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-white/[0.08] dark:bg-[#18181B]">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">System rules</p>
-          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-500/12 dark:text-blue-300">{persona}</span>
+          <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-medium text-rose-700 dark:bg-rose-500/12 dark:text-rose-300">{persona}</span>
         </div>
         <p className="mt-2 min-h-10 text-[13px] leading-5">{current.rules}</p>
       </div>
@@ -5889,10 +6384,10 @@ export default function ContextPinningRail({ state }: { state?: State }) {
   const [hover, setHover] = useState<string | null>(null);
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Pinned context rail">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Pinned context rail">
       <div className="mb-2 flex items-center justify-between">
         <p className="flex items-center gap-1.5 text-[13px] font-semibold">
-          <Pin className="size-3.5 text-[#2563EB]" /> Session pins
+          <Pin className="size-3.5 text-[#FA243E]" /> Session pins
         </p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{pins.length} pinned</span>
       </div>
@@ -5902,7 +6397,7 @@ export default function ContextPinningRail({ state }: { state?: State }) {
             key={pin.id}
             onMouseEnter={() => setHover(pin.id)}
             onMouseLeave={() => setHover(null)}
-            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 dark:border-white/[0.08] dark:bg-[#18181B]"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 animate-in fade-in zoom-in-95 duration-150 motion-reduce:animate-none dark:border-white/[0.08] dark:bg-[#18181B]"
           >
             {pin.kind === "file" ? <FileCode2 className="size-3.5" /> : pin.kind === "url" ? <Globe className="size-3.5" /> : <span className="grid size-3.5 place-items-center rounded-full bg-zinc-300 text-[8px] dark:bg-zinc-600">E</span>}
             <span className="text-xs font-medium">{pin.label}</span>
@@ -5913,7 +6408,7 @@ export default function ContextPinningRail({ state }: { state?: State }) {
               type="button"
               aria-label={`Unpin ${pin.label}`}
               onClick={() => setPins((list) => list.filter((item) => item.id !== pin.id))}
-              className="grid size-6 place-items-center rounded-md text-zinc-500 outline-none hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:hover:bg-white/10"
+              className="grid size-6 place-items-center rounded-md text-zinc-500 outline-none hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-[#FA243E] dark:hover:bg-white/10 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100"
             >
               <X className="size-3" />
             </button>
@@ -5922,7 +6417,7 @@ export default function ContextPinningRail({ state }: { state?: State }) {
         {pins.length === 0 && <p className="flex h-10 items-center text-xs text-zinc-500">No pins attached.</p>}
       </div>
       {pins.length < INITIAL.length && (
-        <button type="button" onClick={() => setPins(INITIAL)} className="mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.1] dark:hover:bg-white/[0.06]">
+        <button type="button" onClick={() => setPins(INITIAL)} className="mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#FA243E] dark:border-white/[0.1] dark:hover:bg-white/[0.06] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100">
           Restore pins
         </button>
       )}
@@ -6023,7 +6518,7 @@ export default function McpToolConnectorPill({ state }: { state?: State }) {
   const connected = tools.filter((tool) => tool.on).length;
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="MCP tool connectors">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="MCP tool connectors">
       <header className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-semibold">MCP tools</p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
@@ -6052,7 +6547,7 @@ export default function McpToolConnectorPill({ state }: { state?: State }) {
                   ),
                 )
               }
-              className={`relative h-5 w-9 rounded-full transition-colors outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${tool.on ? "bg-[#2563EB]" : "bg-zinc-200 dark:bg-white/15"}`}
+              className={`relative h-5 w-9 rounded-full transition-colors outline-none focus-visible:outline-2 focus-visible:outline-[#FA243E] ${tool.on ? "bg-[#FA243E]" : "bg-zinc-200 dark:bg-white/15"} active:scale-[.98] motion-reduce:active:scale-100`}
             >
               <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-transform ${tool.on ? "left-4" : "left-0.5"}`} />
             </button>
@@ -6157,7 +6652,7 @@ export default function ComputerUsePeekCard({ state }: { state?: State }) {
   const current = STEPS[Math.max(step, 0)] ?? STEPS[0];
 
   return (
-    <section className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Computer use preview">
+    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Computer use preview">
       <header className="flex h-9 items-center gap-2 border-b border-zinc-200 px-3 dark:border-white/[0.08]">
         <span className="flex gap-1">
           <span className="size-2 rounded-full bg-rose-400" />
@@ -6170,7 +6665,7 @@ export default function ComputerUsePeekCard({ state }: { state?: State }) {
       <div className="relative h-[148px] bg-zinc-50 dark:bg-[#18181B]">
         <div className="absolute inset-x-4 top-4 h-8 rounded-lg border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]" />
         <div className="absolute inset-x-4 top-16 h-8 rounded-lg border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]" />
-        <div className="absolute right-4 bottom-4 h-7 w-20 rounded-lg bg-[#2563EB]" />
+        <div className="absolute right-4 bottom-4 h-7 w-20 rounded-lg bg-[#FA243E]" />
         {step >= 0 && (
           <motion.span
             aria-hidden
@@ -6183,7 +6678,7 @@ export default function ComputerUsePeekCard({ state }: { state?: State }) {
       <footer className="flex h-10 items-center justify-between px-3 text-xs">
         <span>{step < 0 ? "Ready to browse" : current.label}</span>
         {step < 0 && (
-          <button type="button" onClick={() => setStep(0)} className="h-7 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white">
+          <button type="button" onClick={() => setStep(0)} className="h-7 rounded-lg bg-[#FA243E] px-2.5 text-xs font-medium text-white transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
             Run
           </button>
         )}
@@ -6297,14 +6792,14 @@ export default function LiveSqlCodeSandbox({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="SQL sandbox">
+    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="SQL sandbox">
       <header className="flex h-9 items-center justify-between border-b border-zinc-200 px-3 dark:border-white/[0.08]">
         <span className="font-mono text-[12px]">query.sql</span>
-        <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${phase === "done" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300" : "bg-blue-50 text-blue-700 dark:bg-blue-500/12 dark:text-blue-300"}`}>
+        <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${phase === "done" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300" : "bg-rose-50 text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"}`}>
           {phase === "idle" ? "Idle" : phase === "running" ? `Running · ${ms}ms` : `Done · ${ms}ms`}
         </span>
       </header>
-      <pre className="min-h-[72px] px-3 py-2 font-mono text-[11.5px] leading-[17px] text-zinc-700 dark:text-zinc-300">{SQL.slice(0, chars)}{phase === "running" && chars < SQL.length ? <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-blue-500 align-middle motion-reduce:animate-none" /> : null}</pre>
+      <pre className="min-h-[72px] px-3 py-2 font-mono text-[11.5px] leading-[17px] text-zinc-700 dark:text-zinc-300">{SQL.slice(0, chars)}{phase === "running" && chars < SQL.length ? <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-rose-500 align-middle motion-reduce:animate-none" /> : null}</pre>
       <div className="min-h-[92px] border-t border-zinc-200 dark:border-white/[0.08]">
         <table className="w-full text-left text-xs">
           <thead className="text-zinc-500 dark:text-zinc-400">
@@ -6397,29 +6892,29 @@ export default function ClarifyingQuestionCard({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Clarifying question">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Clarifying question">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-semibold">Need a detail</p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.min(step + 1, 2)} / 2</span>
       </div>
       {step < 2 ? (
         <>
-          <p className="min-h-10 text-[13px] leading-5">{STEPS[step]?.q}</p>
+          <p key={step} className="min-h-10 text-[13px] leading-5 animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none">{STEPS[step]?.q}</p>
           <div className="mt-3 grid gap-2">
             {STEPS[step]?.options.map((option) => (
-              <button key={option} type="button" onClick={() => choose(option)} className="h-9 rounded-xl border border-zinc-200 px-3 text-left text-xs font-medium outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.1] dark:hover:bg-white/[0.06]">
+              <button key={option} type="button" onClick={() => choose(option)} className="h-9 rounded-xl border border-zinc-200 px-3 text-left text-xs font-medium outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#FA243E] dark:border-white/[0.1] dark:hover:bg-white/[0.06] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100">
                 {option}
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => setStep(2)} className="mt-3 text-xs text-zinc-500 outline-none hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:hover:text-zinc-50">
+          <button type="button" onClick={() => setStep(2)} className="mt-3 text-xs text-zinc-500 outline-none hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-[#FA243E] dark:hover:text-zinc-50 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100">
             Skip
           </button>
         </>
       ) : (
         <div>
-          <p className="text-[13px] leading-5">Thanks. I’ll apply {answers[0] ?? "the default"} and {answers[1] ? answers[1].toLowerCase() : "continue"}.</p>
-          <button type="button" onClick={() => { setStep(0); setAnswers([]); }} className="mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1]">
+          <p className="text-[13px] leading-5 animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none">Thanks. I’ll apply {answers[0] ?? "the default"} and {answers[1] ? answers[1].toLowerCase() : "continue"}.</p>
+          <button type="button" onClick={() => { setStep(0); setAnswers([]); }} className="mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
             Ask again
           </button>
         </div>
@@ -6526,9 +7021,9 @@ export default function MidRunSteeringBar({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Mid-run steering">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Mid-run steering">
       <div className="flex h-9 items-center gap-2">
-        <span className={`size-2 rounded-full ${running ? "animate-pulse bg-blue-500 motion-reduce:animate-none" : "bg-emerald-500"}`} />
+        <span className={`size-2 rounded-full ${running ? "animate-pulse bg-rose-500 motion-reduce:animate-none" : "bg-emerald-500"}`} />
         <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{note ? `Redirected: ${STEPS[step]}` : STEPS[step]}</span>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{(ms / 1000).toFixed(1)}s</span>
       </div>
@@ -6541,7 +7036,7 @@ export default function MidRunSteeringBar({ state }: { state?: State }) {
           aria-label="Redirect agent"
           className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-zinc-400"
         />
-        <button type="submit" aria-label="Send redirect" className="grid size-7 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/8">
+        <button type="submit" aria-label="Send redirect" className="grid size-7 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/8 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
           <CornerDownLeft className="size-3.5" />
         </button>
       </form>
@@ -6635,7 +7130,7 @@ export default function AgentSwimlaneTimeline({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Agent swimlanes">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Agent swimlanes">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-semibold">Run lanes</p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.round(progress * 100)}%</span>
@@ -6651,7 +7146,7 @@ export default function AgentSwimlaneTimeline({ state }: { state?: State }) {
                   initial={false}
                   animate={{ width: `${lane.width * local}%`, left: `${lane.start}%` }}
                   transition={reduce ? { duration: 0 } : { duration: 0.12 }}
-                  className={`absolute top-1 h-5 rounded-md ${index === 2 ? "bg-emerald-500" : "bg-[#2563EB]"}`}
+                  className={`absolute top-1 h-5 rounded-md ${index === 2 ? "bg-emerald-500" : "bg-[#FA243E]"}`}
                 />
                 {index < LANES.length - 1 && progress * 100 > lane.start + lane.width - 4 && (
                   <span className="absolute top-7 left-[68%] h-2 w-px bg-zinc-300 dark:bg-white/20" />
@@ -6732,7 +7227,7 @@ export default function AgentInboxTriage({ state }: { state?: State }) {
   const groups = ["Needs review", "Running", "Done"] as const;
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Agent inbox">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Agent inbox">
       {groups.map((group) => (
         <div key={group} className="mb-2 last:mb-0">
           <p className="px-1.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{group}</p>
@@ -6741,13 +7236,13 @@ export default function AgentInboxTriage({ state }: { state?: State }) {
               key={item.id}
               type="button"
               onClick={() => setOpen(item.id)}
-              className={`mb-1 flex w-full flex-col rounded-xl px-2.5 py-2 text-left outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${open === item.id ? "bg-zinc-100 dark:bg-white/[0.08]" : "hover:bg-zinc-50 dark:hover:bg-white/[0.04]"}`}
+              className={`mb-1 flex w-full flex-col rounded-xl px-2.5 py-2 text-left outline-none focus-visible:outline-2 focus-visible:outline-[#FA243E] ${open === item.id ? "bg-zinc-100 dark:bg-white/[0.08]" : "hover:bg-zinc-50 dark:hover:bg-white/[0.04]"} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}
             >
               <span className="flex items-center gap-2 text-[13px] font-medium">
-                <span className={`size-1.5 rounded-full ${group === "Needs review" ? "bg-amber-500" : group === "Running" ? "bg-blue-500" : "bg-emerald-500"}`} />
+                <span className={`size-1.5 rounded-full ${group === "Needs review" ? "bg-amber-500" : group === "Running" ? "bg-rose-500" : "bg-emerald-500"}`} />
                 {item.title}
               </span>
-              {open === item.id && <span className="mt-1 pl-3.5 text-xs text-zinc-500 dark:text-zinc-400">{item.detail}</span>}
+              {open === item.id && <span className="mt-1 pl-3.5 text-xs text-zinc-500 animate-in fade-in slide-in-from-top-1 duration-150 motion-reduce:animate-none dark:text-zinc-400">{item.detail}</span>}
             </button>
           ))}
         </div>
@@ -6826,9 +7321,9 @@ export default function InlineSelectionAiToolbar({ state }: { state?: State }) {
   const text = applied && action ? DIFF[action] : ORIGINAL;
 
   return (
-    <section className="relative w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Selection toolbar">
+    <section className="relative w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Selection toolbar">
       <p className="text-[13px] leading-6">
-        <mark className="rounded bg-blue-100 px-0.5 text-inherit dark:bg-blue-500/20">{text}</mark>
+        <mark className="rounded bg-rose-100 px-0.5 text-inherit dark:bg-rose-500/20">{text}</mark>
       </p>
       <div className="mt-3 flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-white/[0.08] dark:bg-[#18181B]">
         {(Object.keys(DIFF) as Action[]).map((item) => (
@@ -6839,19 +7334,19 @@ export default function InlineSelectionAiToolbar({ state }: { state?: State }) {
               setAction(item);
               setApplied(false);
             }}
-            className={`h-7 rounded-lg px-2 text-[11px] font-medium outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${action === item ? "bg-white shadow-sm dark:bg-[#111113]" : "text-zinc-500"}`}
+            className={`h-7 rounded-lg px-2 text-[11px] font-medium outline-none focus-visible:outline-2 focus-visible:outline-[#FA243E] ${action === item ? "bg-white shadow-sm dark:bg-[#111113]" : "text-zinc-500"} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}
           >
             {item}
           </button>
         ))}
       </div>
       {action && !applied && (
-        <div className="mt-3 rounded-xl border border-zinc-200 p-2.5 dark:border-white/[0.08]">
+        <div className="mt-3 rounded-xl border border-zinc-200 p-2.5 animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none dark:border-white/[0.08]">
           <p className="text-[11px] text-zinc-500">Preview</p>
           <p className="mt-1 text-[13px] leading-5">{DIFF[action]}</p>
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={() => setApplied(true)} className="h-7 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white">Replace</button>
-            <button type="button" onClick={() => setAction(null)} className="h-7 rounded-lg px-2.5 text-xs font-medium text-zinc-500">Discard</button>
+            <button type="button" onClick={() => setApplied(true)} className="h-7 rounded-lg bg-[#FA243E] px-2.5 text-xs font-medium text-white transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">Replace</button>
+            <button type="button" onClick={() => setAction(null)} className="h-7 rounded-lg px-2.5 text-xs font-medium text-zinc-500 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">Discard</button>
           </div>
         </div>
       )}
@@ -6922,7 +7417,7 @@ export default function ScheduledRoutineCard({ state }: { state?: State }) {
   const status = !on ? "Paused" : state === "running" ? "Running" : "Last run ok";
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Scheduled routine">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Scheduled routine">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold">Weekly digest</p>
@@ -6934,18 +7429,18 @@ export default function ScheduledRoutineCard({ state }: { state?: State }) {
           aria-checked={on}
           aria-label="Toggle routine"
           onClick={() => setOn((value) => !value)}
-          className={`relative h-5 w-9 rounded-full outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${on ? "bg-[#2563EB]" : "bg-zinc-200 dark:bg-white/15"}`}
+          className={`relative h-5 w-9 rounded-full outline-none focus-visible:outline-2 focus-visible:outline-[#FA243E] ${on ? "bg-[#FA243E]" : "bg-zinc-200 dark:bg-white/15"} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}
         >
-          <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-transform ${on ? "left-4" : "left-0.5"}`} />
+          <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-transform duration-200 motion-reduce:transition-none ${on ? "left-4" : "left-0.5"}`} />
         </button>
       </div>
-      <button type="button" onClick={() => setOpen((value) => !value)} className="mt-3 flex w-full items-center gap-2 text-xs text-zinc-500">
-        <span className={`size-1.5 rounded-full ${!on ? "bg-zinc-400" : state === "running" ? "bg-blue-500" : "bg-emerald-500"}`} />
+      <button type="button" onClick={() => setOpen((value) => !value)} className="mt-3 flex w-full items-center gap-2 text-xs text-zinc-500 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
+        <span className={`size-1.5 rounded-full ${!on ? "bg-zinc-400" : state === "running" ? "bg-rose-500" : "bg-emerald-500"}`} />
         {status}
         <span className="ml-auto">{open ? "Hide log" : "Show log"}</span>
       </button>
       {open && (
-        <ul className="mt-2 space-y-1 rounded-xl bg-zinc-50 p-2.5 font-mono text-[11px] tabular-nums text-zinc-600 dark:bg-[#18181B] dark:text-zinc-300">
+        <ul className="mt-2 space-y-1 rounded-xl bg-zinc-50 p-2.5 font-mono text-[11px] tabular-nums text-zinc-600 animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none dark:bg-[#18181B] dark:text-zinc-300">
           {LOG.map((line) => (
             <li key={line}>{line}</li>
           ))}
@@ -7029,30 +7524,30 @@ export default function GenerativeFormCard({ state }: { state?: State }) {
 
   if (sent) {
     return (
-      <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Booking submitted">
+      <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 animate-in fade-in zoom-in-95 duration-200 motion-reduce:animate-none dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Booking submitted">
         <p className="text-[13px] font-semibold">Booking held</p>
         <p className="mt-2 text-[13px] leading-5">{name} · {slot}</p>
-        <button type="button" onClick={() => setSent(false)} className="mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1]">Edit</button>
+        <button type="button" onClick={() => setSent(false)} className="mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">Edit</button>
       </section>
     );
   }
 
   return (
-    <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Generative booking form">
+    <form onSubmit={submit} className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Generative booking form">
       <p className="text-[13px] font-semibold">Book a review</p>
       <label className="mt-3 block text-[11px] text-zinc-500">
         Name
-        <input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-8 w-full rounded-lg border border-zinc-200 bg-transparent px-2 text-xs outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.1]" />
+        <input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-8 w-full rounded-lg border border-zinc-200 bg-transparent px-2 text-xs outline-none focus-visible:outline-2 focus-visible:outline-[#FA243E] dark:border-white/[0.1]" />
       </label>
       <div className="mt-2 flex gap-2">
         {["Thu 14:00", "Fri 10:30"].map((item) => (
-          <button key={item} type="button" onClick={() => setSlot(item)} aria-pressed={slot === item} className="h-8 flex-1 rounded-lg border border-zinc-200 font-mono text-[11px] tabular-nums aria-pressed:border-[#2563EB] aria-pressed:bg-blue-50 dark:border-white/[0.1] dark:aria-pressed:bg-blue-500/12">
+          <button key={item} type="button" onClick={() => setSlot(item)} aria-pressed={slot === item} className="h-8 flex-1 rounded-lg border border-zinc-200 font-mono text-[11px] tabular-nums aria-pressed:border-[#FA243E] aria-pressed:bg-rose-50 dark:border-white/[0.1] dark:aria-pressed:bg-rose-500/12 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
             {item}
           </button>
         ))}
       </div>
-      {error && <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{error}</p>}
-      <button type="submit" className="mt-3 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white">Confirm</button>
+      {error && <p className="mt-2 text-xs text-rose-600 animate-in fade-in slide-in-from-top-1 duration-150 motion-reduce:animate-none dark:text-rose-400">{error}</p>}
+      <button type="submit" className="mt-3 h-8 rounded-lg bg-[#FA243E] px-3 text-xs font-medium text-white transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">Confirm</button>
     </form>
   );
 }
@@ -7143,20 +7638,20 @@ export default function ModelEvalArena({ state }: { state?: State }) {
   }, [state]);
 
   const pane = (label: "A" | "B", text: string, shown: number, latency: string, cost: string) => (
-    <div className={`rounded-xl border p-2.5 ${winner === label ? "border-[#2563EB]" : "border-zinc-200 dark:border-white/[0.08]"}`}>
+    <div className={`rounded-xl border p-2.5 ${winner === label ? "border-[#FA243E]" : "border-zinc-200 dark:border-white/[0.08]"} rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]`}>
       <div className="mb-2 flex items-center justify-between text-[11px]">
         <span className="font-medium">Model {label}</span>
         <span className="font-mono tabular-nums text-zinc-500">{latency} · {cost}</span>
       </div>
       <p className="min-h-12 text-[12px] leading-5">{text.slice(0, shown) || "Waiting…"}</p>
-      <button type="button" onClick={() => setWinner(label)} className="mt-2 h-7 rounded-lg border border-zinc-200 px-2 text-[11px] font-medium dark:border-white/[0.1]">
+      <button type="button" onClick={() => setWinner(label)} className="mt-2 h-7 rounded-lg border border-zinc-200 px-2 text-[11px] font-medium dark:border-white/[0.1] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
         Pick winner
       </button>
     </div>
   );
 
   return (
-    <section className="grid w-full max-w-md grid-cols-2 gap-2 text-left text-zinc-950 dark:text-zinc-50" aria-label="Model eval arena">
+    <section className="grid w-full max-w-none grid-cols-2 gap-2 text-left text-zinc-950 dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Model eval arena">
       {pane("A", LEFT, left, "0.8s", "$0.01")}
       {pane("B", RIGHT, right, "1.9s", "$0.03")}
     </section>
@@ -7229,12 +7724,12 @@ export default function CanvasHistoryScrubber({ state }: { state?: State }) {
   const current = VERSIONS[version - 1] ?? VERSIONS[0];
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Canvas history">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Canvas history">
       <div className="flex items-center justify-between">
-        <p className="text-[13px] font-semibold">{current.title}</p>
+        <p key={`title-${version}`} className="text-[13px] font-semibold animate-in fade-in duration-150 motion-reduce:animate-none">{current.title}</p>
         <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium dark:bg-white/8">{current.badge}</span>
       </div>
-      <p className="mt-3 min-h-12 text-[13px] leading-5">{current.body}</p>
+      <p key={version} className="mt-3 min-h-12 text-[13px] leading-5 animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none">{current.body}</p>
       <label className="mt-3 block text-[11px] text-zinc-500">
         Version v{version}
         <input
@@ -7244,7 +7739,7 @@ export default function CanvasHistoryScrubber({ state }: { state?: State }) {
           value={version}
           onChange={(event) => setVersion(Number(event.target.value))}
           aria-label="Scrub document versions"
-          className="mt-2 w-full accent-[#2563EB]"
+          className="mt-2 w-full accent-[#FA243E] transition-[accent-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FA243E] motion-reduce:transition-none"
         />
       </label>
       <div className="mt-1 flex justify-between font-mono text-[10px] tabular-nums text-zinc-500">
@@ -7321,22 +7816,24 @@ export default function AiOnboardingSuggestions({ state }: { state?: State }) {
   const [value, setValue] = useState(state === "done" ? PROMPTS[0].text : "");
 
   return (
-    <section className="w-full max-w-md text-left text-zinc-950 dark:text-zinc-50" aria-label="Onboarding suggestions">
+    <section className="w-full max-w-none text-left text-zinc-950 dark:text-zinc-50 h-[440px] [corner-shape:squircle] rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]" aria-label="Onboarding suggestions">
       <div className="grid grid-cols-2 gap-2">
         {PROMPTS.map((item) => (
           <button
             key={item.label}
             type="button"
             onClick={() => setValue(item.text)}
-            className="flex h-[72px] flex-col items-start justify-between rounded-xl border border-zinc-200 bg-white p-2.5 text-left outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.08] dark:bg-[#111113] dark:hover:bg-[#18181B]"
+            className="flex h-[72px] flex-col items-start justify-between rounded-xl border border-zinc-200 bg-white p-2.5 text-left outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#FA243E] dark:border-white/[0.08] dark:bg-[#111113] dark:hover:bg-[#18181B] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100"
           >
-            <item.icon className="size-3.5 text-[#2563EB]" />
+            <item.icon className="size-3.5 text-[#FA243E]" />
             <span className="text-[12px] font-medium">{item.label}</span>
           </button>
         ))}
       </div>
       <div className="mt-2 min-h-10 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-[13px] dark:border-white/[0.08] dark:bg-[#111113]">
-        {value || <span className="text-zinc-400">Pick a starter prompt</span>}
+        <span key={value || "empty"} className="animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none">
+          {value || <span className="text-zinc-400">Pick a starter prompt</span>}
+        </span>
       </div>
     </section>
   );
@@ -7404,31 +7901,31 @@ export default function FeedbackEvalDrawer({ state }: { state?: State }) {
   const [reason, setReason] = useState<string | null>(state === "done" ? "Too long" : null);
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Feedback drawer">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Feedback drawer">
       <p className="text-[13px] leading-5">The rollout can start Friday if QA signs off Thursday afternoon.</p>
       <div className="mt-3 flex gap-2">
-        <button type="button" aria-pressed={vote === "up"} onClick={() => { setVote("up"); setReason(null); }} className="grid size-8 place-items-center rounded-lg border border-zinc-200 aria-pressed:border-emerald-500 dark:border-white/[0.1]">
+        <button type="button" aria-pressed={vote === "up"} onClick={() => { setVote("up"); setReason(null); }} className="grid size-8 place-items-center rounded-lg border border-zinc-200 aria-pressed:border-emerald-500 dark:border-white/[0.1] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
           <ThumbsUp className="size-3.5" />
         </button>
-        <button type="button" aria-pressed={vote === "down"} onClick={() => { setVote("down"); setReason(null); }} className="grid size-8 place-items-center rounded-lg border border-zinc-200 aria-pressed:border-rose-500 dark:border-white/[0.1]">
+        <button type="button" aria-pressed={vote === "down"} onClick={() => { setVote("down"); setReason(null); }} className="grid size-8 place-items-center rounded-lg border border-zinc-200 aria-pressed:border-rose-500 dark:border-white/[0.1] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
           <ThumbsDown className="size-3.5" />
         </button>
       </div>
       {vote && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-1.5 animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none">
           {REASONS.map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => setReason(item)}
-              className={`h-7 rounded-full border px-2.5 text-[11px] ${reason === item ? "border-[#2563EB] bg-blue-50 dark:bg-blue-500/12" : "border-zinc-200 dark:border-white/[0.1]"}`}
+              className={`h-7 rounded-full border px-2.5 text-[11px] ${reason === item ? "border-[#FA243E] bg-rose-50 dark:bg-rose-500/12" : "border-zinc-200 dark:border-white/[0.1]"} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]`}
             >
               {item}
             </button>
           ))}
         </div>
       )}
-      {reason && <p className="mt-2 text-xs text-zinc-500">Saved · {reason}</p>}
+      {reason && <p className="mt-2 text-xs text-zinc-500 animate-in fade-in duration-150 motion-reduce:animate-none">Saved · {reason}</p>}
     </section>
   );
 }
@@ -7502,16 +7999,16 @@ export default function PromptVariableChips({ state }: { state?: State }) {
         onBlur={() => setEditing(null)}
         onKeyDown={(event) => event.key === "Enter" && setEditing(null)}
         aria-label={`Edit ${key}`}
-        className="mx-0.5 inline-block h-6 w-24 rounded-md border border-[#2563EB] bg-white px-1.5 text-[12px] outline-none dark:bg-[#111113]"
+        className="mx-0.5 inline-block h-6 w-24 rounded-md border border-[#FA243E] bg-white px-1.5 text-[12px] outline-none animate-in fade-in zoom-in-95 duration-150 motion-reduce:animate-none focus-visible:ring-2 focus-visible:ring-[#FA243E]/20 dark:bg-[#111113]"
       />
     ) : (
-      <button type="button" onClick={() => setEditing(key)} className="mx-0.5 inline-flex h-6 items-center rounded-md bg-blue-50 px-1.5 text-[12px] font-medium text-blue-700 dark:bg-blue-500/12 dark:text-blue-300">
+      <button type="button" onClick={() => setEditing(key)} className="mx-0.5 inline-flex h-6 items-center rounded-md bg-rose-50 px-1.5 text-[12px] font-medium text-rose-700 dark:bg-rose-500/12 dark:text-rose-300 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
         {value}
       </button>
     );
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Prompt variables">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Prompt variables">
       <p className="text-[13px] leading-7">
         Summarize {chip("doc", doc, setDoc)} for {chip("audience", audience, setAudience)} in {chip("count", count, setCount)}.
       </p>
@@ -7613,11 +8110,11 @@ export default function MultimodalAttachmentStrip({ state }: { state?: State }) 
   const icon = (kind: Item["kind"]) => (kind === "image" ? FileImage : kind === "pdf" ? FileText : FileAudio);
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-dashed border-zinc-300 bg-white p-3.5 text-left text-zinc-950 dark:border-white/15 dark:bg-[#111113] dark:text-zinc-50" aria-label="Attachment strip">
+    <section className="w-full max-w-none rounded-2xl border border-dashed border-zinc-300 bg-white p-3.5 text-left text-zinc-950 dark:border-white/15 dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Attachment strip">
       <button
         type="button"
         onClick={() => setItems(SEED.map((item) => ({ ...item, status: "Uploading" })))}
-        className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-50 text-xs text-zinc-500 dark:bg-[#18181B]"
+        className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-50 text-xs text-zinc-500 dark:bg-[#18181B] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]"
       >
         <Paperclip className="size-3.5" /> Drop image, PDF, or audio
       </button>
@@ -7625,7 +8122,7 @@ export default function MultimodalAttachmentStrip({ state }: { state?: State }) 
         {items.map((item) => {
           const Icon = icon(item.kind);
           return (
-            <span key={item.id} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 px-2 text-[11px] dark:border-white/[0.08]">
+            <span key={item.id} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 px-2 text-[11px] animate-in fade-in zoom-in-95 duration-200 motion-reduce:animate-none dark:border-white/[0.08]">
               <Icon className="size-3.5" />
               {item.name}
               <span className="font-mono tabular-nums text-zinc-500">{item.status}</span>
@@ -7735,14 +8232,14 @@ export default function PromptEnhancerToggle({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Prompt enhancer">
-      <p className="min-h-12 text-[13px] leading-5">{busy ? "Enhancing prompt…" : text}</p>
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Prompt enhancer">
+      <p key={busy ? "busy" : text} className="min-h-12 text-[13px] leading-5 animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none">{busy ? "Enhancing prompt…" : text}</p>
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={enhance} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white disabled:opacity-60">
-          <Sparkles className="size-3.5" /> Enhance
+        <button type="button" onClick={enhance} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#FA243E] px-3 text-xs font-medium text-white disabled:opacity-60 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
+          <Sparkles className={`size-3.5 ${busy ? "animate-pulse motion-reduce:animate-none" : ""}`} /> Enhance
         </button>
         {prev && (
-          <button type="button" onClick={() => { setText(prev); setPrev(null); }} className="h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1]">
+          <button type="button" onClick={() => { setText(prev); setPrev(null); }} className="h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
             Undo
           </button>
         )}
@@ -7836,7 +8333,7 @@ export default function StreamingStructuredTable({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Streaming table">
+    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Streaming table">
       <table className="w-full text-left text-xs">
         <thead className="text-zinc-500 dark:text-zinc-400">
           <tr>
@@ -7926,7 +8423,7 @@ export default function ConfidenceUncertaintyBadge({ state }: { state?: State })
   const [mode, setMode] = useState<"high" | "low">(state === "done" ? "high" : "high");
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Confidence badge">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Confidence badge">
       <p className="text-[13px] leading-5">Friday is the safest launch window given QA timing and support coverage.</p>
       <div className="mt-3 flex gap-2">
         <button
@@ -7935,7 +8432,7 @@ export default function ConfidenceUncertaintyBadge({ state }: { state?: State })
             setMode("high");
             setOpen((value) => !value);
           }}
-          className="h-7 rounded-full bg-emerald-50 px-2.5 font-mono text-[11px] tabular-nums text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300"
+          className="h-7 rounded-full bg-emerald-50 px-2.5 font-mono text-[11px] tabular-nums text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]"
         >
           High · 94%
         </button>
@@ -7945,13 +8442,13 @@ export default function ConfidenceUncertaintyBadge({ state }: { state?: State })
             setMode("low");
             setOpen(true);
           }}
-          className="h-7 rounded-full bg-amber-50 px-2.5 text-[11px] font-medium text-amber-700 dark:bg-amber-500/12 dark:text-amber-300"
+          className="h-7 rounded-full bg-amber-50 px-2.5 text-[11px] font-medium text-amber-700 dark:bg-amber-500/12 dark:text-amber-300 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]"
         >
           Uncertain
         </button>
       </div>
       {open && (
-        <ul className="mt-3 space-y-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-300">
+        <ul className="mt-3 space-y-1.5 text-xs leading-5 text-zinc-600 animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none dark:text-zinc-300">
           {mode === "high" ? (
             <>
               <li>QA sign-off is scheduled for Thursday.</li>
@@ -8034,13 +8531,13 @@ export default function BranchingReplyNavigator({ state }: { state?: State }) {
   const [index, setIndex] = useState(state === "done" ? 1 : 0);
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Reply variants">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Reply variants">
       <div className="mb-2 flex items-center justify-end gap-1">
-        <button type="button" aria-label="Previous variant" onClick={() => setIndex((value) => (value + VARIANTS.length - 1) % VARIANTS.length)} className="grid size-7 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-white/8">
+        <button type="button" aria-label="Previous variant" onClick={() => setIndex((value) => (value + VARIANTS.length - 1) % VARIANTS.length)} className="grid size-7 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-white/8 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
           <ChevronLeft className="size-3.5" />
         </button>
         <span className="min-w-10 text-center font-mono text-xs tabular-nums">{index + 1} / {VARIANTS.length}</span>
-        <button type="button" aria-label="Next variant" onClick={() => setIndex((value) => (value + 1) % VARIANTS.length)} className="grid size-7 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-white/8">
+        <button type="button" aria-label="Next variant" onClick={() => setIndex((value) => (value + 1) % VARIANTS.length)} className="grid size-7 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-white/8 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
           <ChevronRight className="size-3.5" />
         </button>
       </div>
@@ -8110,7 +8607,7 @@ export default function GuardrailPolicyNotice({ state }: { state?: State }) {
   const blocked = state !== "done" || !requested;
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-left text-zinc-950 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-zinc-50" aria-label="Guardrail notice">
+    <section className="w-full max-w-none rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-left text-zinc-950 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Guardrail notice">
       <div className="flex items-start gap-2.5">
         <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <div>
@@ -8121,13 +8618,13 @@ export default function GuardrailPolicyNotice({ state }: { state?: State }) {
         </div>
       </div>
       {requested ? (
-        <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-300">Override requested · waiting on an admin.</p>
+        <p className="mt-3 text-xs text-zinc-600 animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none dark:text-zinc-300">Override requested · waiting on an admin.</p>
       ) : (
-        <button type="button" onClick={() => setRequested(true)} className="mt-3 h-8 rounded-lg bg-zinc-950 px-3 text-xs font-medium text-white dark:bg-zinc-50 dark:text-zinc-950">
+        <button type="button" onClick={() => setRequested(true)} className="mt-3 h-8 rounded-lg bg-zinc-950 px-3 text-xs font-medium text-white dark:bg-zinc-50 dark:text-zinc-950 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
           Request override
         </button>
       )}
-      {state === "error" && blocked && <p className="mt-2 text-xs text-rose-600">Override denied. The deploy stayed blocked.</p>}
+      {state === "error" && blocked && <p className="mt-2 text-xs text-rose-600 animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none">Override denied. The deploy stayed blocked.</p>}
     </section>
   );
 }
@@ -8194,13 +8691,13 @@ export default function IncidentRollbackCard({ state }: { state?: State }) {
   const [rolled, setRolled] = useState(state === "done");
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Incident rollback">
-      <button type="button" onClick={() => setOpen((value) => !value)} className="w-full text-left">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Incident rollback">
+      <button type="button" onClick={() => setOpen((value) => !value)} className="w-full text-left transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
         <p className="text-[13px] font-semibold">{rolled ? "Rolled back to v18" : "Error rate spiked after v19"}</p>
         <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{rolled ? "Traffic is healthy again." : "Prompt change landed 12 minutes ago."}</p>
       </button>
       {open && (
-        <div className="mt-3 border-t border-zinc-200 pt-3 dark:border-white/[0.08]">
+        <div className="mt-3 border-t border-zinc-200 pt-3 animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none dark:border-white/[0.08]">
           <div className="flex h-10 items-end gap-1" role="img" aria-label="Error sparkline">
             {BARS.map((height, index) => (
               <span key={index} className={`w-3 rounded-sm ${index >= 4 && !rolled ? "bg-rose-500" : "bg-zinc-300 dark:bg-white/20"}`} style={{ height }} />
@@ -8211,7 +8708,7 @@ export default function IncidentRollbackCard({ state }: { state?: State }) {
             <p className="text-emerald-700 dark:text-emerald-400">+ model: gpt-4.1-mini</p>
           </div>
           {!rolled && (
-            <button type="button" onClick={() => setRolled(true)} className="mt-3 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white">
+            <button type="button" onClick={() => setRolled(true)} className="mt-3 h-8 rounded-lg bg-[#FA243E] px-3 text-xs font-medium text-white transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
               Rollback
             </button>
           )}

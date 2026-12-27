@@ -89,7 +89,7 @@ export default function ComputerUsePeekCard({ state }: { state?: State }) {
   const current = STEPS[Math.max(step, 0)] ?? STEPS[0];
 
   return (
-    <section className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Computer use preview">
+    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Computer use preview">
       <header className="flex h-9 items-center gap-2 border-b border-zinc-200 px-3 dark:border-white/[0.08]">
         <span className="flex gap-1">
           <span className="size-2 rounded-full bg-rose-400" />
@@ -102,7 +102,7 @@ export default function ComputerUsePeekCard({ state }: { state?: State }) {
       <div className="relative h-[148px] bg-zinc-50 dark:bg-[#18181B]">
         <div className="absolute inset-x-4 top-4 h-8 rounded-lg border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]" />
         <div className="absolute inset-x-4 top-16 h-8 rounded-lg border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]" />
-        <div className="absolute right-4 bottom-4 h-7 w-20 rounded-lg bg-[#2563EB]" />
+        <div className="absolute right-4 bottom-4 h-7 w-20 rounded-lg bg-[#FA243E]" />
         {step >= 0 && (
           <motion.span
             aria-hidden
@@ -115,7 +115,7 @@ export default function ComputerUsePeekCard({ state }: { state?: State }) {
       <footer className="flex h-10 items-center justify-between px-3 text-xs">
         <span>{step < 0 ? "Ready to browse" : current.label}</span>
         {step < 0 && (
-          <button type="button" onClick={() => setStep(0)} className="h-7 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white">
+          <button type="button" onClick={() => setStep(0)} className="h-7 rounded-lg bg-[#FA243E] px-2.5 text-xs font-medium text-white transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
             Run
           </button>
         )}

@@ -2,7 +2,7 @@
 
 > Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.
 
-Statecraft is a free gallery and shadcn registry of 50 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
+Statecraft is a free gallery and shadcn registry of 51 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
 
 - Site: https://statecraft.dev
 - llms.txt: https://statecraft.dev/llms.txt
@@ -17,7 +17,7 @@ Statecraft is a free gallery and shadcn registry of 50 live React UI patterns fo
 
 ### What is Statecraft?
 
-Statecraft is a free gallery and shadcn-compatible registry of 50 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
+Statecraft is a free gallery and shadcn-compatible registry of 51 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 
 ### Are Statecraft patterns free?
 
@@ -90,7 +90,8 @@ Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-
 - [Voice Waveform & Turn-State Orb](https://statecraft.dev/patterns/voice-waveform-orb.md): Tactile voice orb and bar visualizer that morph between Listening, Thinking and Speaking, with state switching and replay.
 - [Live Transcript & Interruption Stream](https://statecraft.dev/patterns/live-transcript-interruption.md): Streaming conversation captions with mono timestamps and an animated user barge-in that interrupts the AI sentence.
 - [Voice Mode Switcher Bar](https://statecraft.dev/patterns/voice-mode-switcher.md): Compact Text, Voice Memo and Live Call selector with a simulated recording timer, waveform, mute and end controls.
-- [Call Summary & Action-Item Card](https://statecraft.dev/patterns/call-summary-action-card.md): Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions.
+- [Call Summary & Action-Item Card](https://statecraft.dev/patterns/call-summary-action-card.md): Live call capture with a simulated waveform, progressive transcript, timestamped decisions, and one-click task and recap actions.
+- [Voice Dictation Card](https://statecraft.dev/patterns/voice-dictation-card.md): Hands-free dictation card with a live waveform, word-by-word transcript that resolves as you speak, Pause, and a morphing result view with Retry, Copy and Insert.
 
 ## Memory & Context
 

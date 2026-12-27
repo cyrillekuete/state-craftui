@@ -287,7 +287,14 @@ export const patterns: PatternMeta[] = [
     "name": "Call Summary & Action-Item Card",
     "category": "voice-realtime",
     "states": ["idle", "running", "done"],
-    "description": "Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions."
+    "description": "Live call capture with a simulated waveform, progressive transcript, timestamped decisions, and one-click task and recap actions."
+  },
+  {
+    "slug": "voice-dictation-card",
+    "name": "Voice Dictation Card",
+    "category": "voice-realtime",
+    "states": ["idle", "running", "done"],
+    "description": "Hands-free dictation card with a live waveform, word-by-word transcript that resolves as you speak, Pause, and a morphing result view with Retry, Copy and Insert."
   },
   {
     "slug": "memory-remembered-toast",

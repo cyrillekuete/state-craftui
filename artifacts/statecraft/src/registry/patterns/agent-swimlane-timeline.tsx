@@ -35,7 +35,7 @@ export default function AgentSwimlaneTimeline({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Agent swimlanes">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Agent swimlanes">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-semibold">Run lanes</p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.round(progress * 100)}%</span>
@@ -51,7 +51,7 @@ export default function AgentSwimlaneTimeline({ state }: { state?: State }) {
                   initial={false}
                   animate={{ width: `${lane.width * local}%`, left: `${lane.start}%` }}
                   transition={reduce ? { duration: 0 } : { duration: 0.12 }}
-                  className={`absolute top-1 h-5 rounded-md ${index === 2 ? "bg-emerald-500" : "bg-[#2563EB]"}`}
+                  className={`absolute top-1 h-5 rounded-md ${index === 2 ? "bg-emerald-500" : "bg-[#FA243E]"}`}
                 />
                 {index < LANES.length - 1 && progress * 100 > lane.start + lane.width - 4 && (
                   <span className="absolute top-7 left-[68%] h-2 w-px bg-zinc-300 dark:bg-white/20" />

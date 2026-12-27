@@ -10,6 +10,7 @@ import { GridSponsorSlot, PlacementMap, SponsorLink, SponsorLogo, SponsorStrip }
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { useSponsors } from "@/hooks/use-sponsors";
 import { track } from "@/lib/analytics";
+import { siteAgentPrompt } from "@/lib/ai-prompt";
 import { asset, btn, scrollToId } from "@/lib/site";
 import { categories, installCommand, patterns, SITE_URL } from "@/registry/meta";
 
@@ -31,6 +32,36 @@ export default function Home() {
     title: "Statecraft: live UI patterns for AI agents",
     description: "Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.",
     path: "/",
+    markdownPath: "/index.md",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          name: "Statecraft",
+          url: SITE_URL,
+          description: "Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.",
+          applicationCategory: "DeveloperApplication",
+          operatingSystem: "Web",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        },
+        {
+          "@type": "CollectionPage",
+          name: "Statecraft patterns",
+          url: SITE_URL,
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: patterns.length,
+            itemListElement: patterns.map((pattern, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              url: `${SITE_URL}/patterns/${pattern.slug}`,
+              name: pattern.name,
+            })),
+          },
+        },
+      ],
+    },
   });
   const sponsors = useSponsors();
   const [, navigate] = useLocation();
@@ -152,8 +183,11 @@ export default function Home() {
             <p className="mt-5 max-w-[46ch] leading-7 text-muted-foreground">
               Every pattern is a single React and Tailwind file in the shadcn registry format. It lands in your repo, and you edit it like anything else there.
             </p>
-            <a href={asset("llms.txt")} className={`${btn()} mt-8`} data-testid="link-llms">Read llms.txt</a>
-            <p className="mt-3 max-w-[40ch] text-sm leading-6 text-muted-foreground">A plain index of all {patterns.length} patterns and their install commands, for your agent to read.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href={asset("llms.txt")} className={btn()} data-testid="link-llms">Read llms.txt</a>
+              <CopyButton text={siteAgentPrompt()} label="Copy prompt for AI" testId="button-copy-site-prompt" onCopy={() => track("pattern_copy_prompt", { pattern: "site" })} />
+            </div>
+            <p className="mt-3 max-w-[40ch] text-sm leading-6 text-muted-foreground">A plain index of all {patterns.length} patterns and their install commands, for your agent to read. The full reference is <a href={asset("llms-full.txt")} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground" data-testid="link-llms-full">llms-full.txt</a>.</p>
           </div>
           <div className="min-w-0 space-y-10">
             <div>
@@ -162,9 +196,13 @@ export default function Home() {
             </div>
             <div>
               <h3 className="mb-3 font-medium">From your coding agent, over MCP</h3>
+              <CommandLine command={`${SITE_URL}/api/mcp`} testId="button-copy-mcp-url" />
+              <p className="my-4 text-sm leading-6 text-muted-foreground">
+                Point Cursor, Claude Code, Codex, or Windsurf at this read-only MCP endpoint. Tools: <code className="font-mono text-foreground">list_patterns</code>, <code className="font-mono text-foreground">search_patterns</code>, and <code className="font-mono text-foreground">get_pattern</code>. You can also start from <a href={asset("llms.txt")} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground">llms.txt</a>.
+              </p>
               <CommandLine command="npx shadcn@latest mcp init" testId="button-copy-mcp" />
               <p className="my-4 text-sm leading-6 text-muted-foreground">
-                Add the registry to <code className="font-mono text-foreground">components.json</code>, then ask for a pattern by name, like <code className="font-mono text-foreground">@statecraft/live-plan-checklist</code>.
+                Or add the registry to <code className="font-mono text-foreground">components.json</code>, then ask for a pattern by name, like <code className="font-mono text-foreground">@statecraft/live-plan-checklist</code>.
               </p>
               <div className="relative">
                 <CodeBlock code={registryConfig} language="json" />

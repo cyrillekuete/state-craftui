@@ -1,0 +1,482 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "statecraft",
+  "homepage": "https://statecraft.dev",
+  "items": [
+    {
+      "name": "smart-agent-composer",
+      "type": "registry:component",
+      "title": "Smart Agent Composer",
+      "description": "Auto-growing prompt bar with @context file chips, attachment pills, and a Cmd+Enter submit that animates into a sent state.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "prompt-input"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/smart-agent-composer.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/smart-agent-composer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "model-reasoning-picker",
+      "type": "registry:component",
+      "title": "Model & Reasoning Picker",
+      "description": "Compact model dropdown with latency and cost badges and a Low / Med / High reasoning-effort toggle.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "prompt-input"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/model-reasoning-picker.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/model-reasoning-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slash-command-menu",
+      "type": "registry:component",
+      "title": "Slash Command & Skill Menu",
+      "description": "Floating /command palette with arrow-key navigation and live filtering.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "prompt-input"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/slash-command-menu.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/slash-command-menu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "context-window-meter",
+      "type": "registry:component",
+      "title": "Context Window Meter",
+      "description": "Segmented token bar for system, files and messages with a percentage readout and an animated Compact button.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "prompt-input"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/context-window-meter.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/context-window-meter.tsx"
+        }
+      ]
+    },
+    {
+      "name": "zero-shift-streaming-reply",
+      "type": "registry:component",
+      "title": "Zero-Shift Streaming Reply",
+      "description": "Token-by-token markdown streaming at a stable height, with Copy and Regenerate actions on completion.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "streaming-reasoning"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/zero-shift-streaming-reply.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/zero-shift-streaming-reply.tsx"
+        }
+      ]
+    },
+    {
+      "name": "collapsible-thinking-trace",
+      "type": "registry:component",
+      "title": "Collapsible Thinking Trace",
+      "description": "Pulsing Thinking pill with a live timer that unfolds into structured reasoning steps.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "streaming-reasoning"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/collapsible-thinking-trace.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/collapsible-thinking-trace.tsx"
+        }
+      ]
+    },
+    {
+      "name": "live-plan-checklist",
+      "type": "registry:component",
+      "title": "Live Plan Checklist",
+      "description": "Four-step plan moving through queued, running and done with per-step durations.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "streaming-reasoning"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/live-plan-checklist.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/live-plan-checklist.tsx"
+        }
+      ]
+    },
+    {
+      "name": "streaming-activity-bar",
+      "type": "registry:component",
+      "title": "Streaming Activity Bar",
+      "description": "Single-line status strip with pulsing dot, live timer, rotating step label and a Stop button.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "streaming-reasoning"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/streaming-activity-bar.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/streaming-activity-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tool-call-accordion",
+      "type": "registry:component",
+      "title": "Tool Call Accordion",
+      "description": "One-line tool row that turns from spinner to check and expands to JSON arguments and output.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "tool-calls-citations"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/tool-call-accordion.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/tool-call-accordion.tsx"
+        }
+      ]
+    },
+    {
+      "name": "inline-citation-popover",
+      "type": "registry:component",
+      "title": "Inline Citation Popover",
+      "description": "Streamed paragraph with numbered citation pills that reveal source cards on hover or focus.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "tool-calls-citations"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/inline-citation-popover.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/inline-citation-popover.tsx"
+        }
+      ]
+    },
+    {
+      "name": "source-shelf",
+      "type": "registry:component",
+      "title": "Source Shelf",
+      "description": "Horizontal rail of fetched web and doc cards sliding in as the agent reads them, with a count badge.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "tool-calls-citations"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/source-shelf.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/source-shelf.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tool-error-retry-card",
+      "type": "registry:component",
+      "title": "Tool Error & Retry Card",
+      "description": "Failure state showing a 429 rate limit with a Retry button that transitions to success.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "tool-calls-citations"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/tool-error-retry-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/tool-error-retry-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "action-approval-card",
+      "type": "registry:component",
+      "title": "Action Approval Card",
+      "description": "Human-in-the-loop gate showing exact tool parameters with Approve, Edit and Deny.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "approvals-control"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/action-approval-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/action-approval-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "batch-permission-queue",
+      "type": "registry:component",
+      "title": "Batch Permission Queue",
+      "description": "Stacked deck of three pending agent actions to approve or reject one by one, or all at once.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "approvals-control"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/batch-permission-queue.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/batch-permission-queue.tsx"
+        }
+      ]
+    },
+    {
+      "name": "autonomy-level-switcher",
+      "type": "registry:component",
+      "title": "Autonomy Level Switcher",
+      "description": "Segmented control for Ask every time, Safe auto and Full auto with risk-level helper text.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "approvals-control"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/autonomy-level-switcher.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/autonomy-level-switcher.tsx"
+        }
+      ]
+    },
+    {
+      "name": "diff-rollback-card",
+      "type": "registry:component",
+      "title": "Diff & Rollback Card",
+      "description": "Compact before-and-after diff with Accept and Undo.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "approvals-control"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/diff-rollback-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/diff-rollback-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "subagent-run-tree",
+      "type": "registry:component",
+      "title": "Subagent Run Tree",
+      "description": "Orchestrator spawning Researcher, Coder and Reviewer subagents with live status, duration and rolled-up spend.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "multi-agent-artifacts"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/subagent-run-tree.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/subagent-run-tree.tsx"
+        }
+      ]
+    },
+    {
+      "name": "trace-waterfall-mini",
+      "type": "registry:component",
+      "title": "Trace Waterfall Mini-View",
+      "description": "Timeline bars showing latency and cost per LLM or tool call, highlighting the slowest step.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "multi-agent-artifacts"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/trace-waterfall-mini.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/trace-waterfall-mini.tsx"
+        }
+      ]
+    },
+    {
+      "name": "split-artifact-drawer",
+      "type": "registry:component",
+      "title": "Split Artifact Drawer",
+      "description": "Side-by-side chat and artifact preview or code panel with a v1 / v2 switcher.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "multi-agent-artifacts"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/split-artifact-drawer.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/split-artifact-drawer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "agent-spend-health-pill",
+      "type": "registry:component",
+      "title": "Agent Spend & Health Pill",
+      "description": "Header telemetry pill with run cost, success rate and active runs that expands into a breakdown.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "multi-agent-artifacts"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/agent-spend-health-pill.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/agent-spend-health-pill.tsx"
+        }
+      ]
+    },
+    {
+      "name": "voice-waveform-orb",
+      "type": "registry:component",
+      "title": "Voice Waveform & Turn-State Orb",
+      "description": "Tactile voice orb and bar visualizer that morph between Listening, Thinking and Speaking, with state switching and replay.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "voice-realtime"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/voice-waveform-orb.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/voice-waveform-orb.tsx"
+        }
+      ]
+    },
+    {
+      "name": "live-transcript-interruption",
+      "type": "registry:component",
+      "title": "Live Transcript & Interruption Stream",
+      "description": "Streaming conversation captions with mono timestamps and an animated user barge-in that interrupts the AI sentence.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "voice-realtime"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/live-transcript-interruption.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/live-transcript-interruption.tsx"
+        }
+      ]
+    },
+    {
+      "name": "voice-mode-switcher",
+      "type": "registry:component",
+      "title": "Voice Mode Switcher Bar",
+      "description": "Compact Text, Voice Memo and Live Call selector with a simulated recording timer, waveform, mute and end controls.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "voice-realtime"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/voice-mode-switcher.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/voice-mode-switcher.tsx"
+        }
+      ]
+    },
+    {
+      "name": "call-summary-action-card",
+      "type": "registry:component",
+      "title": "Call Summary & Action-Item Card",
+      "description": "Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "voice-realtime"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/call-summary-action-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/call-summary-action-card.tsx"
+        }
+      ]
+    }
+  ]
+}

@@ -10,12 +10,13 @@ import { usePageMeta } from "@/hooks/use-page-meta";
 import { useSponsors } from "@/hooks/use-sponsors";
 import { useTheme, type Theme } from "@/hooks/use-theme";
 import { track } from "@/lib/analytics";
+import { patternAgentPrompt } from "@/lib/ai-prompt";
 import { asset } from "@/lib/site";
 import { wireSnippet } from "@/lib/snippets";
 import { cn } from "@/lib/utils";
 import NotFound from "@/pages/not-found";
 import { getPatternSource } from "@/registry";
-import { categories, installCommand, patterns, type PatternMeta, type PatternState } from "@/registry/meta";
+import { categories, installCommand, patterns, SITE_URL, type PatternMeta, type PatternState } from "@/registry/meta";
 
 const container = "mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8";
 const stateLabels: Record<PatternState, string> = { idle: "Idle", running: "Running", done: "Done", error: "Error" };
@@ -80,6 +81,16 @@ function PatternPage({ pattern }: { pattern: PatternMeta }) {
     title: `${pattern.name}: React UI for AI agents | Statecraft`,
     description: `${pattern.description} Free single-file React and Tailwind component with a shadcn install command.`,
     path: `/patterns/${pattern.slug}`,
+    markdownPath: `/patterns/${pattern.slug}.md`,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      name: pattern.name,
+      description: pattern.description,
+      url: `${SITE_URL}/patterns/${pattern.slug}`,
+      programmingLanguage: "TypeScript",
+      runtimePlatform: "React",
+    },
   });
 
   return (
@@ -112,8 +123,19 @@ function PatternPage({ pattern }: { pattern: PatternMeta }) {
         <div className="min-h-[220px] pt-6">
           <Tabs.Content value="cli" className="space-y-4">
             <CommandLine command={installCommand(pattern.slug)} testId="button-copy-cli" onCopy={() => track("pattern_copy_cli", { pattern: pattern.slug })} />
+            <div className="flex flex-wrap items-center gap-3">
+              <CopyButton
+                text={patternAgentPrompt(pattern)}
+                label="Copy prompt for AI"
+                testId="button-copy-ai-prompt"
+                onCopy={() => track("pattern_copy_prompt", { pattern: pattern.slug })}
+              />
+              <p className="text-sm leading-6 text-muted-foreground">
+                A ready prompt for Cursor, Claude Code, Codex, or ChatGPT.
+              </p>
+            </div>
             <p className="text-sm leading-6 text-muted-foreground">
-              Adds one file to your project. You can also read the <a href={asset(`r/${pattern.slug}.json`)} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground" data-testid="link-registry-json">registry JSON</a> it installs from.
+              Adds one file to your project. You can also read the <a href={asset(`r/${pattern.slug}.json`)} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground" data-testid="link-registry-json">registry JSON</a> it installs from, the <a href={asset(`patterns/${pattern.slug}.md`)} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground" data-testid="link-pattern-markdown">Markdown</a> reference, or connect a coding agent through <a href={asset("llms.txt")} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground">llms.txt</a> or <a href={asset("api/mcp")} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground" data-testid="link-mcp">/api/mcp</a>.
             </p>
           </Tabs.Content>
           <Tabs.Content value="code">

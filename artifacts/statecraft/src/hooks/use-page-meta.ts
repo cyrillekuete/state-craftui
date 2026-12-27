@@ -11,21 +11,58 @@ function setMeta(attr: "name" | "property", key: string, content: string) {
   tag.content = content;
 }
 
-export function usePageMeta({ title, description, path, noindex = false }: { title: string; description: string; path: string; noindex?: boolean }) {
+function setLink(rel: string, href: string, extra?: Record<string, string>) {
+  const selector = extra?.type ? `link[rel="${rel}"][type="${extra.type}"]` : `link[rel="${rel}"]`;
+  let tag = document.head.querySelector<HTMLLinkElement>(selector);
+  if (!tag) {
+    tag = document.createElement("link");
+    tag.rel = rel;
+    document.head.appendChild(tag);
+  }
+  tag.href = href;
+  if (extra) {
+    for (const [key, value] of Object.entries(extra)) tag.setAttribute(key, value);
+  }
+}
+
+function setJsonLd(data: unknown) {
+  let tag = document.head.querySelector<HTMLScriptElement>('script[data-statecraft-jsonld="page"]');
+  if (!tag) {
+    tag = document.createElement("script");
+    tag.type = "application/ld+json";
+    tag.dataset.statecraftJsonld = "page";
+    document.head.appendChild(tag);
+  }
+  tag.textContent = JSON.stringify(data);
+}
+
+export function usePageMeta({
+  title,
+  description,
+  path,
+  noindex = false,
+  jsonLd,
+  markdownPath,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  noindex?: boolean;
+  jsonLd?: unknown;
+  markdownPath?: string;
+}) {
   useEffect(() => {
     document.title = title;
     setMeta("name", "description", description);
     setMeta("name", "robots", noindex ? "noindex" : "index, follow");
+    setMeta("property", "og:url", `${SITE_URL}${path}`);
     for (const prefix of ["og", "twitter"] as const) {
       setMeta(prefix === "og" ? "property" : "name", `${prefix}:title`, title);
       setMeta(prefix === "og" ? "property" : "name", `${prefix}:description`, description);
     }
-    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.appendChild(canonical);
-    }
-    canonical.href = `${SITE_URL}${path}`;
-  }, [title, description, path, noindex]);
+    setLink("canonical", `${SITE_URL}${path}`);
+    setLink("alternate", `${SITE_URL}/llms.txt`, { type: "text/plain", title: "Statecraft llms.txt" });
+    if (markdownPath) setLink("alternate", `${SITE_URL}${markdownPath}`, { type: "text/markdown", title: "Markdown" });
+    if (jsonLd) setJsonLd(jsonLd);
+  }, [title, description, path, noindex, markdownPath, JSON.stringify(jsonLd ?? null)]);
 }

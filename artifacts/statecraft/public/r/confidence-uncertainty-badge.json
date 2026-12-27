@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confidence-uncertainty-badge",
+  "type": "registry:component",
+  "title": "Confidence & Uncertainty Badge",
+  "description": "Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "registry/statecraft/confidence-uncertainty-badge.tsx",
+      "type": "registry:component",
+      "target": "components/statecraft/confidence-uncertainty-badge.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nexport default function ConfidenceUncertaintyBadge({ state }: { state?: State }) {\n  const [open, setOpen] = useState(state === \"done\");\n  const [mode, setMode] = useState<\"high\" | \"low\">(state === \"done\" ? \"high\" : \"high\");\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Confidence badge\">\n      <p className=\"text-[13px] leading-5\">Friday is the safest launch window given QA timing and support coverage.</p>\n      <div className=\"mt-3 flex gap-2\">\n        <button\n          type=\"button\"\n          onClick={() => {\n            setMode(\"high\");\n            setOpen((value) => !value);\n          }}\n          className=\"h-7 rounded-full bg-emerald-50 px-2.5 font-mono text-[11px] tabular-nums text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300\"\n        >\n          High · 94%\n        </button>\n        <button\n          type=\"button\"\n          onClick={() => {\n            setMode(\"low\");\n            setOpen(true);\n          }}\n          className=\"h-7 rounded-full bg-amber-50 px-2.5 text-[11px] font-medium text-amber-700 dark:bg-amber-500/12 dark:text-amber-300\"\n        >\n          Uncertain\n        </button>\n      </div>\n      {open && (\n        <ul className=\"mt-3 space-y-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-300\">\n          {mode === \"high\" ? (\n            <>\n              <li>QA sign-off is scheduled for Thursday.</li>\n              <li>Support coverage stays full through Monday.</li>\n            </>\n          ) : (\n            <>\n              <li>Weekend traffic forecast is still incomplete.</li>\n              <li>One dependency owner has not confirmed.</li>\n            </>\n          )}\n        </ul>\n      )}\n    </section>\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "streaming-reasoning"
+  ],
+  "meta": {
+    "category": "Streaming & Reasoning",
+    "states": [
+      "idle",
+      "done"
+    ],
+    "docs": "https://statecraft.dev/patterns/confidence-uncertainty-badge",
+    "markdown": "https://statecraft.dev/patterns/confidence-uncertainty-badge.md"
+  }
+}

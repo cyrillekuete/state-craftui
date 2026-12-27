@@ -18,7 +18,7 @@ import { btn, errorMessage, safeUrl, scrollToId } from "@/lib/site";
 import { isTier, tierById, tiers } from "@/lib/sponsor-tiers";
 import { cn } from "@/lib/utils";
 import seo from "@/generated/seo.json";
-import { categories } from "@/registry/meta";
+import { categories, patterns } from "@/registry/meta";
 
 const webAddress = (message: string) =>
   z.string().trim().min(1, message).max(500, "Keep the address under 500 characters").refine((value) => safeUrl(value) !== null, "Enter a full address starting with https://");
@@ -165,8 +165,8 @@ export default function Sponsor() {
         <div className="lg:pb-2">
           <p className="max-w-[46ch] text-pretty text-lg leading-7 text-muted-foreground">Reach product designers and full-stack engineers actively building AI agents.</p>
           <ul className="mt-5 flex flex-wrap gap-2 text-[13px] text-muted-foreground">
-            <li className="flex h-8 items-center gap-1.5 rounded-[10px] bg-well px-3"><span className="font-mono text-foreground">20</span> live patterns</li>
-            <li className="flex h-8 items-center gap-1.5 rounded-[10px] bg-well px-3"><span className="font-mono text-foreground">5</span> categories</li>
+            <li className="flex h-8 items-center gap-1.5 rounded-[10px] bg-well px-3"><span className="font-mono text-foreground">{patterns.length}</span> live patterns</li>
+            <li className="flex h-8 items-center gap-1.5 rounded-[10px] bg-well px-3"><span className="font-mono text-foreground">{categories.length}</span> categories</li>
             {open !== null && (
               <li className="flex h-8 items-center gap-1.5 rounded-[10px] bg-well px-3" data-testid="text-open-spots">
                 <span className="size-1.5 rounded-full bg-[#10B981]" aria-hidden="true" /><span className="font-mono text-foreground">{open}</span> {open === 1 ? "spot" : "spots"} open

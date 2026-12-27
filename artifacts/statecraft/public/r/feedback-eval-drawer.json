@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "feedback-eval-drawer",
+  "type": "registry:component",
+  "title": "Feedback & Eval Thumbs Drawer",
+  "description": "Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "files": [
+    {
+      "path": "registry/statecraft/feedback-eval-drawer.tsx",
+      "type": "registry:component",
+      "target": "components/statecraft/feedback-eval-drawer.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { ThumbsDown, ThumbsUp } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst REASONS = [\"Hallucination\", \"Too long\", \"Wrong tool\", \"Great UX\"];\n\nexport default function FeedbackEvalDrawer({ state }: { state?: State }) {\n  const [vote, setVote] = useState<\"up\" | \"down\" | null>(state === \"done\" ? \"down\" : null);\n  const [reason, setReason] = useState<string | null>(state === \"done\" ? \"Too long\" : null);\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Feedback drawer\">\n      <p className=\"text-[13px] leading-5\">The rollout can start Friday if QA signs off Thursday afternoon.</p>\n      <div className=\"mt-3 flex gap-2\">\n        <button type=\"button\" aria-pressed={vote === \"up\"} onClick={() => { setVote(\"up\"); setReason(null); }} className=\"grid size-8 place-items-center rounded-lg border border-zinc-200 aria-pressed:border-emerald-500 dark:border-white/[0.1]\">\n          <ThumbsUp className=\"size-3.5\" />\n        </button>\n        <button type=\"button\" aria-pressed={vote === \"down\"} onClick={() => { setVote(\"down\"); setReason(null); }} className=\"grid size-8 place-items-center rounded-lg border border-zinc-200 aria-pressed:border-rose-500 dark:border-white/[0.1]\">\n          <ThumbsDown className=\"size-3.5\" />\n        </button>\n      </div>\n      {vote && (\n        <div className=\"mt-3 flex flex-wrap gap-1.5\">\n          {REASONS.map((item) => (\n            <button\n              key={item}\n              type=\"button\"\n              onClick={() => setReason(item)}\n              className={`h-7 rounded-full border px-2.5 text-[11px] ${reason === item ? \"border-[#2563EB] bg-blue-50 dark:bg-blue-500/12\" : \"border-zinc-200 dark:border-white/[0.1]\"}`}\n            >\n              {item}\n            </button>\n          ))}\n        </div>\n      )}\n      {reason && <p className=\"mt-2 text-xs text-zinc-500\">Saved · {reason}</p>}\n    </section>\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "workflows-canvas"
+  ],
+  "meta": {
+    "category": "Workflows & Canvas",
+    "states": [
+      "idle",
+      "done"
+    ],
+    "docs": "https://statecraft.dev/patterns/feedback-eval-drawer",
+    "markdown": "https://statecraft.dev/patterns/feedback-eval-drawer.md"
+  }
+}

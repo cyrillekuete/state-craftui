@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "incident-rollback-card",
+  "type": "registry:component",
+  "title": "Incident & Rollback Alert Card",
+  "description": "Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "registry/statecraft/incident-rollback-card.tsx",
+      "type": "registry:component",
+      "target": "components/statecraft/incident-rollback-card.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst BARS = [8, 10, 9, 14, 22, 28, 18, 12];\n\nexport default function IncidentRollbackCard({ state }: { state?: State }) {\n  const [open, setOpen] = useState(state === \"error\" || state === \"done\");\n  const [rolled, setRolled] = useState(state === \"done\");\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Incident rollback\">\n      <button type=\"button\" onClick={() => setOpen((value) => !value)} className=\"w-full text-left\">\n        <p className=\"text-[13px] font-semibold\">{rolled ? \"Rolled back to v18\" : \"Error rate spiked after v19\"}</p>\n        <p className=\"mt-1 text-xs text-zinc-500 dark:text-zinc-400\">{rolled ? \"Traffic is healthy again.\" : \"Prompt change landed 12 minutes ago.\"}</p>\n      </button>\n      {open && (\n        <div className=\"mt-3 border-t border-zinc-200 pt-3 dark:border-white/[0.08]\">\n          <div className=\"flex h-10 items-end gap-1\" role=\"img\" aria-label=\"Error sparkline\">\n            {BARS.map((height, index) => (\n              <span key={index} className={`w-3 rounded-sm ${index >= 4 && !rolled ? \"bg-rose-500\" : \"bg-zinc-300 dark:bg-white/20\"}`} style={{ height }} />\n            ))}\n          </div>\n          <div className=\"mt-3 rounded-lg bg-zinc-50 p-2 font-mono text-[11px] leading-5 dark:bg-[#18181B]\">\n            <p className=\"text-rose-600 dark:text-rose-400\">- model: gpt-4.1</p>\n            <p className=\"text-emerald-700 dark:text-emerald-400\">+ model: gpt-4.1-mini</p>\n          </div>\n          {!rolled && (\n            <button type=\"button\" onClick={() => setRolled(true)} className=\"mt-3 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white\">\n              Rollback\n            </button>\n          )}\n        </div>\n      )}\n    </section>\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "multi-agent-artifacts"
+  ],
+  "meta": {
+    "category": "Multi-Agent & Artifacts",
+    "states": [
+      "idle",
+      "error",
+      "done"
+    ],
+    "docs": "https://statecraft.dev/patterns/incident-rollback-card",
+    "markdown": "https://statecraft.dev/patterns/incident-rollback-card.md"
+  }
+}

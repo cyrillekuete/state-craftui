@@ -25,6 +25,14 @@ export const categories = [
   {
     "slug": "voice-realtime",
     "name": "Voice & Realtime"
+  },
+  {
+    "slug": "memory-context",
+    "name": "Memory & Context"
+  },
+  {
+    "slug": "workflows-canvas",
+    "name": "Workflows & Canvas"
   }
 ] as const;
 
@@ -280,6 +288,188 @@ export const patterns: PatternMeta[] = [
     "category": "voice-realtime",
     "states": ["idle", "running", "done"],
     "description": "Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions."
+  },
+  {
+    "slug": "memory-remembered-toast",
+    "name": "Memory Pill & Remembered Toast",
+    "category": "memory-context",
+    "states": ["idle", "running", "done"],
+    "description": "Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions."
+  },
+  {
+    "slug": "knowledge-base-indexing",
+    "name": "Knowledge Base Indexing Drawer",
+    "category": "memory-context",
+    "states": ["idle", "running", "done"],
+    "description": "Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures."
+  },
+  {
+    "slug": "persona-instruction-switcher",
+    "name": "Persona & Instruction Switcher",
+    "category": "memory-context",
+    "states": ["idle"],
+    "description": "Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge."
+  },
+  {
+    "slug": "context-pinning-rail",
+    "name": "Context Pinning Rail",
+    "category": "memory-context",
+    "states": ["idle", "done"],
+    "description": "Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin."
+  },
+  {
+    "slug": "mcp-tool-connector-pill",
+    "name": "MCP Server & Tool Connector Pill",
+    "category": "tool-calls-citations",
+    "states": ["idle", "running", "done", "error"],
+    "description": "Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state."
+  },
+  {
+    "slug": "computer-use-peek-card",
+    "name": "Web Browser / Computer-Use Peek Card",
+    "category": "tool-calls-citations",
+    "states": ["idle", "running", "done"],
+    "description": "Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer."
+  },
+  {
+    "slug": "live-sql-code-sandbox",
+    "name": "Live SQL & Code Execution Sandbox",
+    "category": "tool-calls-citations",
+    "states": ["idle", "running", "done"],
+    "description": "Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table."
+  },
+  {
+    "slug": "clarifying-question-card",
+    "name": "Interactive Clarifying Question Card",
+    "category": "approvals-control",
+    "states": ["idle", "done"],
+    "description": "Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip."
+  },
+  {
+    "slug": "mid-run-steering-bar",
+    "name": "Mid-Run Steering / Interrupt Bar",
+    "category": "approvals-control",
+    "states": ["idle", "running", "done"],
+    "description": "Live running agent status bar with an inline redirect input that injects a course correction without canceling the run."
+  },
+  {
+    "slug": "agent-swimlane-timeline",
+    "name": "Agent Swimlane Timeline",
+    "category": "multi-agent-artifacts",
+    "states": ["idle", "running", "done"],
+    "description": "Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors."
+  },
+  {
+    "slug": "agent-inbox-triage",
+    "name": "Agent Inbox & Triage List",
+    "category": "multi-agent-artifacts",
+    "states": ["idle", "running", "done"],
+    "description": "Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect."
+  },
+  {
+    "slug": "inline-selection-ai-toolbar",
+    "name": "Inline Text Selection AI Toolbar",
+    "category": "workflows-canvas",
+    "states": ["idle", "running", "done"],
+    "description": "Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard."
+  },
+  {
+    "slug": "scheduled-routine-card",
+    "name": "Scheduled Routine & Trigger Card",
+    "category": "workflows-canvas",
+    "states": ["idle", "running", "done"],
+    "description": "Automation card with a cron trigger, last-run status, active toggle and expandable run log."
+  },
+  {
+    "slug": "generative-form-card",
+    "name": "Generative Form / Action Card",
+    "category": "workflows-canvas",
+    "states": ["idle", "done", "error"],
+    "description": "Structured mini-form rendered inside a chat turn with validation and a submitted summary state."
+  },
+  {
+    "slug": "model-eval-arena",
+    "name": "Side-by-Side Model Eval Arena",
+    "category": "workflows-canvas",
+    "states": ["idle", "running", "done"],
+    "description": "Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button."
+  },
+  {
+    "slug": "canvas-history-scrubber",
+    "name": "Canvas Version Diff & History Scrubber",
+    "category": "workflows-canvas",
+    "states": ["idle", "done"],
+    "description": "Compact timeline slider that scrubs through AI-generated document revisions with live change badges."
+  },
+  {
+    "slug": "ai-onboarding-suggestions",
+    "name": "AI Onboarding & Suggestion Grid",
+    "category": "workflows-canvas",
+    "states": ["idle", "done"],
+    "description": "Two-by-two starter-prompt grid with tool icons that populates a mini composer on click."
+  },
+  {
+    "slug": "feedback-eval-drawer",
+    "name": "Feedback & Eval Thumbs Drawer",
+    "category": "workflows-canvas",
+    "states": ["idle", "done"],
+    "description": "Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation."
+  },
+  {
+    "slug": "prompt-variable-chips",
+    "name": "Prompt Variable & Template Chips",
+    "category": "prompt-input",
+    "states": ["idle", "done"],
+    "description": "Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets."
+  },
+  {
+    "slug": "multimodal-attachment-strip",
+    "name": "Multi-Modal Attachment Strip",
+    "category": "prompt-input",
+    "states": ["idle", "running", "done"],
+    "description": "Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states."
+  },
+  {
+    "slug": "prompt-enhancer-toggle",
+    "name": "Prompt Enhancer Toggle",
+    "category": "prompt-input",
+    "states": ["idle", "running", "done"],
+    "description": "One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo."
+  },
+  {
+    "slug": "streaming-structured-table",
+    "name": "Streaming Structured Table",
+    "category": "streaming-reasoning",
+    "states": ["idle", "running", "done"],
+    "description": "Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift."
+  },
+  {
+    "slug": "confidence-uncertainty-badge",
+    "name": "Confidence & Uncertainty Badge",
+    "category": "streaming-reasoning",
+    "states": ["idle", "done"],
+    "description": "Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer."
+  },
+  {
+    "slug": "branching-reply-navigator",
+    "name": "Branching Reply Navigator",
+    "category": "streaming-reasoning",
+    "states": ["idle", "done"],
+    "description": "Inline switcher for cycling regenerated answer variants with a smooth crossfade."
+  },
+  {
+    "slug": "guardrail-policy-notice",
+    "name": "Guardrail & Policy Block Notice",
+    "category": "approvals-control",
+    "states": ["idle", "done", "error"],
+    "description": "Calm warning card explaining why a rule paused an action, with a Request override button."
+  },
+  {
+    "slug": "incident-rollback-card",
+    "name": "Incident & Rollback Alert Card",
+    "category": "multi-agent-artifacts",
+    "states": ["idle", "error", "done"],
+    "description": "Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback."
   }
 ];
 

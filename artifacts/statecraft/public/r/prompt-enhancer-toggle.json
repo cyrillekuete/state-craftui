@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-enhancer-toggle",
+  "type": "registry:component",
+  "title": "Prompt Enhancer Toggle",
+  "description": "One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "files": [
+    {
+      "path": "registry/statecraft/prompt-enhancer-toggle.tsx",
+      "type": "registry:component",
+      "target": "components/statecraft/prompt-enhancer-toggle.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { Sparkles } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst ROUGH = \"fix checkout totals maybe rounding??\";\nconst CRISP = \"Find the checkout rounding bug, add a regression test, and keep currency in cents.\";\n\nexport default function PromptEnhancerToggle({ state }: { state?: State }) {\n  const [text, setText] = useState(state === \"done\" ? CRISP : ROUGH);\n  const [busy, setBusy] = useState(state === \"running\");\n  const [prev, setPrev] = useState<string | null>(state === \"done\" ? ROUGH : null);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setText(ROUGH);\n      setBusy(false);\n      setPrev(null);\n      return;\n    }\n    if (state === \"running\") {\n      setText(ROUGH);\n      setBusy(true);\n      setPrev(null);\n      return;\n    }\n    if (state === \"done\") {\n      setText(CRISP);\n      setBusy(false);\n      setPrev(ROUGH);\n      return;\n    }\n    setText(ROUGH);\n    setBusy(false);\n    setPrev(null);\n  }, [state]);\n\n  const enhance = () => {\n    setBusy(true);\n    window.setTimeout(() => {\n      setPrev(text);\n      setText(CRISP);\n      setBusy(false);\n    }, 700);\n  };\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Prompt enhancer\">\n      <p className=\"min-h-12 text-[13px] leading-5\">{busy ? \"Enhancing prompt…\" : text}</p>\n      <div className=\"mt-3 flex gap-2\">\n        <button type=\"button\" onClick={enhance} disabled={busy} className=\"inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white disabled:opacity-60\">\n          <Sparkles className=\"size-3.5\" /> Enhance\n        </button>\n        {prev && (\n          <button type=\"button\" onClick={() => { setText(prev); setPrev(null); }} className=\"h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1]\">\n            Undo\n          </button>\n        )}\n      </div>\n    </section>\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "prompt-input"
+  ],
+  "meta": {
+    "category": "Prompt & Input",
+    "states": [
+      "idle",
+      "running",
+      "done"
+    ],
+    "docs": "https://statecraft.dev/patterns/prompt-enhancer-toggle",
+    "markdown": "https://statecraft.dev/patterns/prompt-enhancer-toggle.md"
+  }
+}

@@ -16,4 +16,6 @@ export const CategorySlug = {
   'approvals-control': 'approvals-control',
   'multi-agent-artifacts': 'multi-agent-artifacts',
   'voice-realtime': 'voice-realtime',
+  'memory-context': 'memory-context',
+  'workflows-canvas': 'workflows-canvas',
 } as const;

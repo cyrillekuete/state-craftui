@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "prompt-variable-chips",
+  "type": "registry:component",
+  "title": "Prompt Variable & Template Chips",
+  "description": "Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "registry/statecraft/prompt-variable-chips.tsx",
+      "type": "registry:component",
+      "target": "components/statecraft/prompt-variable-chips.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nexport default function PromptVariableChips({ state }: { state?: State }) {\n  const [doc, setDoc] = useState(state === \"done\" ? \"pricing-q4.pdf\" : \"doc\");\n  const [audience, setAudience] = useState(state === \"done\" ? \"execs\" : \"audience\");\n  const [count, setCount] = useState(state === \"done\" ? \"3 bullets\" : \"3 bullets\");\n  const [editing, setEditing] = useState<\"doc\" | \"audience\" | \"count\" | null>(null);\n\n  const chip = (key: \"doc\" | \"audience\" | \"count\", value: string, setValue: (next: string) => void) =>\n    editing === key ? (\n      <input\n        autoFocus\n        value={value}\n        onChange={(event) => setValue(event.target.value)}\n        onBlur={() => setEditing(null)}\n        onKeyDown={(event) => event.key === \"Enter\" && setEditing(null)}\n        aria-label={`Edit ${key}`}\n        className=\"mx-0.5 inline-block h-6 w-24 rounded-md border border-[#2563EB] bg-white px-1.5 text-[12px] outline-none dark:bg-[#111113]\"\n      />\n    ) : (\n      <button type=\"button\" onClick={() => setEditing(key)} className=\"mx-0.5 inline-flex h-6 items-center rounded-md bg-blue-50 px-1.5 text-[12px] font-medium text-blue-700 dark:bg-blue-500/12 dark:text-blue-300\">\n        {value}\n      </button>\n    );\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Prompt variables\">\n      <p className=\"text-[13px] leading-7\">\n        Summarize {chip(\"doc\", doc, setDoc)} for {chip(\"audience\", audience, setAudience)} in {chip(\"count\", count, setCount)}.\n      </p>\n      <p className=\"mt-2 text-[11px] text-zinc-500\">Click a chip to edit the slot.</p>\n    </section>\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "prompt-input"
+  ],
+  "meta": {
+    "category": "Prompt & Input",
+    "states": [
+      "idle",
+      "done"
+    ],
+    "docs": "https://statecraft.dev/patterns/prompt-variable-chips",
+    "markdown": "https://statecraft.dev/patterns/prompt-variable-chips.md"
+  }
+}

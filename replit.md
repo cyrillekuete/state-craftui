@@ -1,6 +1,6 @@
 # Statecraft
 
-A free gallery and shadcn registry of 20 live React UI patterns for AI agents, with self-serve sponsorships. Spec: attached_assets/build-prompt_1798291787647.md.
+A free gallery and shadcn registry of 50 live React UI patterns for AI agents, with self-serve sponsorships. Spec: attached_assets/build-prompt_1798291787647.md.
 
 ## Run & Operate
 

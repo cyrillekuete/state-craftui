@@ -175,7 +175,11 @@ export function patternAnswers(pattern) {
             ? `Use ${pattern.name} when a person must approve, reject, or roll back an agent action.`
             : pattern.category === "multi-agent-artifacts"
               ? `Use ${pattern.name} when several agents, traces, artifacts, or spend signals need a compact status view.`
-              : `Use ${pattern.name} when a voice or realtime agent needs a clear turn, transcript, or call summary.`;
+              : pattern.category === "voice-realtime"
+                ? `Use ${pattern.name} when a voice or realtime agent needs a clear turn, transcript, or call summary.`
+                : pattern.category === "memory-context"
+                  ? `Use ${pattern.name} when an agent needs to remember facts, index sources, switch personas, or pin session context.`
+                  : `Use ${pattern.name} when a workflow, canvas, eval, or generative UI needs a compact interactive control.`;
   return {
     what: `${pattern.name} is a free Statecraft pattern in ${pattern.categoryName}. ${pattern.description}`,
     when,
@@ -187,7 +191,7 @@ export function siteFaqs(catalog) {
   return [
     {
       question: "What is Statecraft?",
-      answer: `Statecraft is a free gallery and shadcn-compatible registry of ${catalog.patterns.length} live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, and voice.`,
+      answer: `Statecraft is a free gallery and shadcn-compatible registry of ${catalog.patterns.length} live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.`,
     },
     {
       question: "Are Statecraft patterns free?",

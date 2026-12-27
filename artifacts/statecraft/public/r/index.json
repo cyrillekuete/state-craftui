@@ -477,6 +477,473 @@
           "target": "components/statecraft/call-summary-action-card.tsx"
         }
       ]
+    },
+    {
+      "name": "memory-remembered-toast",
+      "type": "registry:component",
+      "title": "Memory Pill & Remembered Toast",
+      "description": "Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "memory-context"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/memory-remembered-toast.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/memory-remembered-toast.tsx"
+        }
+      ]
+    },
+    {
+      "name": "knowledge-base-indexing",
+      "type": "registry:component",
+      "title": "Knowledge Base Indexing Drawer",
+      "description": "Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "memory-context"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/knowledge-base-indexing.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/knowledge-base-indexing.tsx"
+        }
+      ]
+    },
+    {
+      "name": "persona-instruction-switcher",
+      "type": "registry:component",
+      "title": "Persona & Instruction Switcher",
+      "description": "Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge.",
+      "dependencies": [],
+      "categories": [
+        "memory-context"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/persona-instruction-switcher.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/persona-instruction-switcher.tsx"
+        }
+      ]
+    },
+    {
+      "name": "context-pinning-rail",
+      "type": "registry:component",
+      "title": "Context Pinning Rail",
+      "description": "Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "memory-context"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/context-pinning-rail.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/context-pinning-rail.tsx"
+        }
+      ]
+    },
+    {
+      "name": "mcp-tool-connector-pill",
+      "type": "registry:component",
+      "title": "MCP Server & Tool Connector Pill",
+      "description": "Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state.",
+      "dependencies": [],
+      "categories": [
+        "tool-calls-citations"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/mcp-tool-connector-pill.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/mcp-tool-connector-pill.tsx"
+        }
+      ]
+    },
+    {
+      "name": "computer-use-peek-card",
+      "type": "registry:component",
+      "title": "Web Browser / Computer-Use Peek Card",
+      "description": "Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer.",
+      "dependencies": [
+        "motion"
+      ],
+      "categories": [
+        "tool-calls-citations"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/computer-use-peek-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/computer-use-peek-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "live-sql-code-sandbox",
+      "type": "registry:component",
+      "title": "Live SQL & Code Execution Sandbox",
+      "description": "Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table.",
+      "dependencies": [],
+      "categories": [
+        "tool-calls-citations"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/live-sql-code-sandbox.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/live-sql-code-sandbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "clarifying-question-card",
+      "type": "registry:component",
+      "title": "Interactive Clarifying Question Card",
+      "description": "Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip.",
+      "dependencies": [],
+      "categories": [
+        "approvals-control"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/clarifying-question-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/clarifying-question-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "mid-run-steering-bar",
+      "type": "registry:component",
+      "title": "Mid-Run Steering / Interrupt Bar",
+      "description": "Live running agent status bar with an inline redirect input that injects a course correction without canceling the run.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "approvals-control"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/mid-run-steering-bar.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/mid-run-steering-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "agent-swimlane-timeline",
+      "type": "registry:component",
+      "title": "Agent Swimlane Timeline",
+      "description": "Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors.",
+      "dependencies": [
+        "motion"
+      ],
+      "categories": [
+        "multi-agent-artifacts"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/agent-swimlane-timeline.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/agent-swimlane-timeline.tsx"
+        }
+      ]
+    },
+    {
+      "name": "agent-inbox-triage",
+      "type": "registry:component",
+      "title": "Agent Inbox & Triage List",
+      "description": "Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect.",
+      "dependencies": [],
+      "categories": [
+        "multi-agent-artifacts"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/agent-inbox-triage.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/agent-inbox-triage.tsx"
+        }
+      ]
+    },
+    {
+      "name": "inline-selection-ai-toolbar",
+      "type": "registry:component",
+      "title": "Inline Text Selection AI Toolbar",
+      "description": "Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard.",
+      "dependencies": [],
+      "categories": [
+        "workflows-canvas"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/inline-selection-ai-toolbar.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/inline-selection-ai-toolbar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "scheduled-routine-card",
+      "type": "registry:component",
+      "title": "Scheduled Routine & Trigger Card",
+      "description": "Automation card with a cron trigger, last-run status, active toggle and expandable run log.",
+      "dependencies": [],
+      "categories": [
+        "workflows-canvas"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/scheduled-routine-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/scheduled-routine-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "generative-form-card",
+      "type": "registry:component",
+      "title": "Generative Form / Action Card",
+      "description": "Structured mini-form rendered inside a chat turn with validation and a submitted summary state.",
+      "dependencies": [],
+      "categories": [
+        "workflows-canvas"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/generative-form-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/generative-form-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "model-eval-arena",
+      "type": "registry:component",
+      "title": "Side-by-Side Model Eval Arena",
+      "description": "Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button.",
+      "dependencies": [],
+      "categories": [
+        "workflows-canvas"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/model-eval-arena.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/model-eval-arena.tsx"
+        }
+      ]
+    },
+    {
+      "name": "canvas-history-scrubber",
+      "type": "registry:component",
+      "title": "Canvas Version Diff & History Scrubber",
+      "description": "Compact timeline slider that scrubs through AI-generated document revisions with live change badges.",
+      "dependencies": [],
+      "categories": [
+        "workflows-canvas"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/canvas-history-scrubber.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/canvas-history-scrubber.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-onboarding-suggestions",
+      "type": "registry:component",
+      "title": "AI Onboarding & Suggestion Grid",
+      "description": "Two-by-two starter-prompt grid with tool icons that populates a mini composer on click.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "workflows-canvas"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/ai-onboarding-suggestions.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/ai-onboarding-suggestions.tsx"
+        }
+      ]
+    },
+    {
+      "name": "feedback-eval-drawer",
+      "type": "registry:component",
+      "title": "Feedback & Eval Thumbs Drawer",
+      "description": "Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "workflows-canvas"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/feedback-eval-drawer.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/feedback-eval-drawer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "prompt-variable-chips",
+      "type": "registry:component",
+      "title": "Prompt Variable & Template Chips",
+      "description": "Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets.",
+      "dependencies": [],
+      "categories": [
+        "prompt-input"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/prompt-variable-chips.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/prompt-variable-chips.tsx"
+        }
+      ]
+    },
+    {
+      "name": "multimodal-attachment-strip",
+      "type": "registry:component",
+      "title": "Multi-Modal Attachment Strip",
+      "description": "Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "prompt-input"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/multimodal-attachment-strip.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/multimodal-attachment-strip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "prompt-enhancer-toggle",
+      "type": "registry:component",
+      "title": "Prompt Enhancer Toggle",
+      "description": "One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "prompt-input"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/prompt-enhancer-toggle.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/prompt-enhancer-toggle.tsx"
+        }
+      ]
+    },
+    {
+      "name": "streaming-structured-table",
+      "type": "registry:component",
+      "title": "Streaming Structured Table",
+      "description": "Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift.",
+      "dependencies": [],
+      "categories": [
+        "streaming-reasoning"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/streaming-structured-table.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/streaming-structured-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "confidence-uncertainty-badge",
+      "type": "registry:component",
+      "title": "Confidence & Uncertainty Badge",
+      "description": "Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer.",
+      "dependencies": [],
+      "categories": [
+        "streaming-reasoning"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/confidence-uncertainty-badge.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/confidence-uncertainty-badge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "branching-reply-navigator",
+      "type": "registry:component",
+      "title": "Branching Reply Navigator",
+      "description": "Inline switcher for cycling regenerated answer variants with a smooth crossfade.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "streaming-reasoning"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/branching-reply-navigator.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/branching-reply-navigator.tsx"
+        }
+      ]
+    },
+    {
+      "name": "guardrail-policy-notice",
+      "type": "registry:component",
+      "title": "Guardrail & Policy Block Notice",
+      "description": "Calm warning card explaining why a rule paused an action, with a Request override button.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "approvals-control"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/guardrail-policy-notice.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/guardrail-policy-notice.tsx"
+        }
+      ]
+    },
+    {
+      "name": "incident-rollback-card",
+      "type": "registry:component",
+      "title": "Incident & Rollback Alert Card",
+      "description": "Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback.",
+      "dependencies": [],
+      "categories": [
+        "multi-agent-artifacts"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/incident-rollback-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/incident-rollback-card.tsx"
+        }
+      ]
     }
   ]
 }

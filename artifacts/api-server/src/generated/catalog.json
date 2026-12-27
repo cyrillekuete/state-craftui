@@ -27,6 +27,14 @@
     {
       "slug": "voice-realtime",
       "name": "Voice & Realtime"
+    },
+    {
+      "slug": "memory-context",
+      "name": "Memory & Context"
+    },
+    {
+      "slug": "workflows-canvas",
+      "name": "Workflows & Canvas"
     }
   ],
   "patterns": [
@@ -762,6 +770,750 @@
       "apiUrl": "https://statecraft.dev/api/patterns/call-summary-action-card",
       "install": "npx shadcn@latest add https://statecraft.dev/r/call-summary-action-card.json",
       "source": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { Check, ListPlus, LoaderCircle, Pause, Play, Send } from \"lucide-react\";\n\nconst LENGTH = 138;\nconst BARS = 44;\nconst time = (n: number) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, \"0\")}`;\nconst decisions = [\n  { at: 24, text: \"Launch the refreshed onboarding flow on Friday.\" },\n  { at: 67, text: \"Keep the first-run checklist to three steps.\" },\n  { at: 109, text: \"Review activation metrics after the first week.\" },\n];\nconst actions = [\n  { idle: \"Create task\", done: \"Task created\", Icon: ListPlus },\n  { idle: \"Send recap\", done: \"Recap sent\", Icon: Send },\n];\ntype Status = \"idle\" | \"busy\" | \"done\";\n\nexport default function CallSummaryActionCard({ state }: { state?: \"idle\" | \"running\" | \"done\" }) {\n  const [position, setPosition] = useState(0);\n  const [playing, setPlaying] = useState(false);\n  const [status, setStatus] = useState<Status[]>([\"idle\", \"idle\"]);\n  useEffect(() => {\n    setPlaying(state === \"running\");\n    setPosition(state === \"done\" ? LENGTH : 0);\n    setStatus(state === \"done\" ? [\"done\", \"done\"] : [\"idle\", \"idle\"]);\n  }, [state]);\n  useEffect(() => {\n    if (!playing) return;\n    const id = window.setInterval(() => setPosition((p) => Math.min(LENGTH, p + 0.5)), 100); // 5x demo speed\n    return () => window.clearInterval(id);\n  }, [playing]);\n  useEffect(() => { if (position >= LENGTH) setPlaying(false); }, [position]);\n  useEffect(() => {\n    if (!status.includes(\"busy\")) return;\n    const id = window.setTimeout(() => setStatus((s) => s.map((v) => (v === \"busy\" ? \"done\" : v))), 900);\n    return () => window.clearTimeout(id);\n  }, [status]);\n  const active = decisions.reduce((found, d, i) => (position >= d.at ? i : found), -1);\n\n  return <section className=\"w-full max-w-[480px] rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6\" aria-label=\"Call summary\">\n    <header><p className=\"text-sm font-semibold\">Product sync</p><p className=\"mt-1 text-xs text-muted-foreground\">Today at 10:32, 2 participants</p></header>\n    <div className=\"mt-4 flex items-center gap-3 rounded-2xl bg-well p-3\">\n      <button type=\"button\" onClick={() => { if (position >= LENGTH) setPosition(0); setPlaying(!playing); }} aria-label={playing ? \"Pause recording\" : \"Play recording\"} className=\"grid size-11 shrink-0 place-items-center rounded-full bg-foreground text-background transition hover:scale-105 active:scale-90\"><span key={String(playing)} className=\"animate-in zoom-in-50 duration-200\">{playing ? <Pause className=\"size-4\" /> : <Play className=\"size-4\" />}</span></button>\n      <label className=\"relative flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-between rounded-lg focus-within:ring-2 focus-within:ring-ring\">\n        {Array.from({ length: BARS }, (_, i) => <span key={i} aria-hidden className={`w-0.5 rounded-full transition-all duration-200 ${(i / BARS) * LENGTH < position ? \"bg-foreground\" : \"bg-foreground/20\"}`} style={{ height: 6 + Math.abs(Math.sin(i * 1.3) * Math.cos(i * 0.37)) * 26 }} />)}\n        <input type=\"range\" min={0} max={LENGTH} step={1} value={position} onChange={(e) => setPosition(Number(e.target.value))} aria-label=\"Call audio position\" aria-valuetext={time(position)} className=\"absolute inset-0 w-full cursor-pointer opacity-0\" />\n      </label>\n      <span className=\"w-16 text-right font-mono text-[11px] tabular-nums text-muted-foreground\">{time(position)} / 2:18</span>\n    </div>\n    <h3 className=\"mt-5 text-sm font-semibold\">Key decisions</h3>\n    <ul className=\"mt-2 space-y-1\">{decisions.map((d, i) => <li key={d.at}><button type=\"button\" onClick={() => { setPosition(d.at); setPlaying(true); }} className={`flex w-full items-start gap-3 rounded-xl px-2 py-2 text-left text-sm leading-5 transition-all duration-300 hover:bg-well active:scale-[.98] ${i === active ? \"bg-well\" : \"\"}`}><span className={`mt-px rounded-md px-1.5 font-mono text-[11px] tabular-nums transition-colors duration-300 ${i === active ? \"bg-foreground text-background\" : \"text-muted-foreground\"}`}>{time(d.at)}</span>{d.text}</button></li>)}</ul>\n    <div className=\"mt-4 grid grid-cols-2 gap-2 border-t pt-4\">{actions.map(({ idle, done, Icon }, i) => {\n      const s = status[i];\n      return <button key={idle} type=\"button\" disabled={s !== \"idle\"} onClick={() => setStatus((all) => all.map((v, j) => (j === i ? \"busy\" : v)))} className={`inline-flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-medium transition-all duration-300 active:scale-95 ${s === \"done\" ? \"border-emerald-500/30 bg-emerald-500/10 text-emerald-700 shadow-[0_0_16px_rgb(16_185_129/.2)] dark:text-emerald-400\" : \"hover:bg-well\"}`}>\n        <span key={s} className=\"animate-in zoom-in-50 fade-in duration-300 motion-reduce:animate-none\">{s === \"busy\" ? <LoaderCircle className=\"size-3.5 animate-spin\" /> : s === \"done\" ? <Check className=\"size-3.5\" /> : <Icon className=\"size-3.5\" />}</span><span aria-live=\"polite\">{s === \"done\" ? done : idle}</span>\n      </button>;\n    })}</div>\n  </section>;\n}\n"
+    },
+    {
+      "slug": "memory-remembered-toast",
+      "name": "Memory Pill & Remembered Toast",
+      "category": "memory-context",
+      "categoryName": "Memory & Context",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions.",
+      "component": "MemoryRememberedToast",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/memory-remembered-toast",
+      "markdownUrl": "https://statecraft.dev/patterns/memory-remembered-toast.md",
+      "registryUrl": "https://statecraft.dev/r/memory-remembered-toast.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/memory-remembered-toast",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/memory-remembered-toast.json",
+      "source": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { Bookmark, Check, Pencil, Trash2 } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\ntype Phase = \"idle\" | \"saving\" | \"saved\" | \"forgotten\";\n\nconst FACT = \"Prefers concise replies and metric units.\";\nconst FOCUS = \"outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]\";\n\nexport default function MemoryRememberedToast({ state }: { state?: State }) {\n  const reduce = useReducedMotion();\n  const [phase, setPhase] = useState<Phase>(state === \"running\" ? \"saving\" : state === \"done\" ? \"saved\" : \"idle\");\n  const [open, setOpen] = useState(state === \"done\");\n  const [fact, setFact] = useState(FACT);\n  const [draft, setDraft] = useState(FACT);\n  const [editing, setEditing] = useState(false);\n\n  useEffect(() => {\n    setFact(FACT);\n    setDraft(FACT);\n    setEditing(false);\n    if (state === \"idle\") {\n      setPhase(\"idle\");\n      setOpen(false);\n      return;\n    }\n    if (state === \"running\") {\n      setPhase(\"saving\");\n      setOpen(false);\n      return;\n    }\n    if (state === \"done\") {\n      setPhase(\"saved\");\n      setOpen(true);\n      return;\n    }\n    setPhase(\"idle\");\n    setOpen(false);\n    const save = window.setTimeout(() => setPhase(\"saving\"), 700);\n    const done = window.setTimeout(() => {\n      setPhase(\"saved\");\n      setOpen(true);\n    }, 1800);\n    return () => {\n      window.clearTimeout(save);\n      window.clearTimeout(done);\n    };\n  }, [state]);\n\n  const spring = reduce ? { duration: 0 } : { type: \"spring\" as const, duration: 0.28, bounce: 0.12 };\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Memory toast demo\">\n      <p className=\"rounded-2xl rounded-br-md bg-zinc-900 px-3 py-2 text-[13px] leading-5 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900\">\n        Remember that I like short answers and metric units.\n      </p>\n      <div className=\"mt-3 min-h-[92px]\">\n        <AnimatePresence initial={false}>\n          {phase !== \"idle\" && phase !== \"forgotten\" && (\n            <motion.div\n              key=\"pill\"\n              initial={{ opacity: 0, y: 8 }}\n              animate={{ opacity: 1, y: 0 }}\n              exit={{ opacity: 0, y: -6 }}\n              transition={spring}\n              className=\"overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/[0.08] dark:bg-[#18181B]\"\n            >\n              <button\n                type=\"button\"\n                onClick={() => phase === \"saved\" && setOpen((value) => !value)}\n                className={`flex h-9 w-full items-center gap-2 px-3 text-xs font-medium ${FOCUS}`}\n              >\n                {phase === \"saving\" ? (\n                  <span className=\"size-3.5 animate-spin rounded-full border-2 border-blue-500/25 border-t-blue-500 motion-reduce:animate-none\" />\n                ) : (\n                  <Bookmark className=\"size-3.5 text-[#2563EB]\" />\n                )}\n                {phase === \"saving\" ? \"Saving to memory\" : \"Saved to memory\"}\n                {phase === \"saved\" && <span className=\"ml-auto text-[11px] text-zinc-500 dark:text-zinc-400\">{open ? \"Hide\" : \"Show\"}</span>}\n              </button>\n              <AnimatePresence initial={false}>\n                {open && phase === \"saved\" && (\n                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: \"auto\", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={spring} className=\"border-t border-zinc-200 px-3 py-2.5 dark:border-white/[0.08]\">\n                    {editing ? (\n                      <input\n                        value={draft}\n                        onChange={(event) => setDraft(event.target.value)}\n                        aria-label=\"Edit remembered fact\"\n                        className={`h-8 w-full rounded-lg border border-zinc-300 bg-white px-2 text-xs dark:border-white/[0.14] dark:bg-[#111113] ${FOCUS}`}\n                      />\n                    ) : (\n                      <p className=\"text-[13px] leading-5\">{fact}</p>\n                    )}\n                    <div className=\"mt-2 flex gap-2\">\n                      {editing ? (\n                        <button\n                          type=\"button\"\n                          onClick={() => {\n                            setFact(draft.trim() || FACT);\n                            setEditing(false);\n                          }}\n                          className={`inline-flex h-7 items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white ${FOCUS}`}\n                        >\n                          <Check className=\"size-3\" /> Save\n                        </button>\n                      ) : (\n                        <button type=\"button\" onClick={() => { setDraft(fact); setEditing(true); }} className={`inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 text-xs font-medium dark:border-white/[0.1] ${FOCUS}`}>\n                          <Pencil className=\"size-3\" /> Edit\n                        </button>\n                      )}\n                      <button type=\"button\" onClick={() => { setPhase(\"forgotten\"); setOpen(false); setEditing(false); }} className={`inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 ${FOCUS}`}>\n                        <Trash2 className=\"size-3\" /> Forget\n                      </button>\n                    </div>\n                  </motion.div>\n                )}\n              </AnimatePresence>\n            </motion.div>\n          )}\n        </AnimatePresence>\n        {phase === \"forgotten\" && <p className=\"text-xs text-zinc-500 dark:text-zinc-400\">Fact removed from memory.</p>}\n        {phase === \"idle\" && (\n          <button type=\"button\" onClick={() => { setPhase(\"saving\"); window.setTimeout(() => { setPhase(\"saved\"); setOpen(true); }, 900); }} className={`mt-1 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white ${FOCUS}`}>\n            Send turn\n          </button>\n        )}\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "knowledge-base-indexing",
+      "name": "Knowledge Base Indexing Drawer",
+      "category": "memory-context",
+      "categoryName": "Memory & Context",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures.",
+      "component": "KnowledgeBaseIndexing",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/knowledge-base-indexing",
+      "markdownUrl": "https://statecraft.dev/patterns/knowledge-base-indexing.md",
+      "registryUrl": "https://statecraft.dev/r/knowledge-base-indexing.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/knowledge-base-indexing",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/knowledge-base-indexing.json",
+      "source": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { FileText } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\ntype Stage = \"Queued\" | \"Chunking\" | \"Embedding\" | \"Synced\";\n\nconst FILES = [\n  { name: \"pricing-q4.pdf\", chunks: 48 },\n  { name: \"api-spec.md\", chunks: 22 },\n  { name: \"brand-guide.pdf\", chunks: 36 },\n];\nconst STAGES: Stage[] = [\"Queued\", \"Chunking\", \"Embedding\", \"Synced\"];\n\nexport default function KnowledgeBaseIndexing({ state }: { state?: State }) {\n  const [tick, setTick] = useState(state === \"done\" ? 12 : state === \"idle\" ? 0 : 1);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setTick(0);\n      return;\n    }\n    if (state === \"done\") {\n      setTick(12);\n      return;\n    }\n    setTick(state === \"running\" ? 1 : 0);\n    const timer = window.setInterval(() => {\n      setTick((value) => {\n        if (value >= 12) {\n          if (state === \"running\") return 1;\n          window.clearInterval(timer);\n          return 12;\n        }\n        return value + 1;\n      });\n    }, 420);\n    return () => window.clearInterval(timer);\n  }, [state]);\n\n  const stageOf = (index: number): Stage => {\n    const start = index * 4;\n    if (tick <= start) return \"Queued\";\n    if (tick >= start + 4) return \"Synced\";\n    return STAGES[Math.min(3, tick - start)] ?? \"Queued\";\n  };\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Knowledge base indexing\">\n      <header className=\"mb-3 flex items-center justify-between\">\n        <div>\n          <p className=\"text-[13px] font-semibold\">Knowledge base</p>\n          <p className=\"text-[11px] text-zinc-500 dark:text-zinc-400\">Indexing 3 sources</p>\n        </div>\n        <span className=\"font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400\">\n          {FILES.filter((_, index) => stageOf(index) === \"Synced\").length}/3\n        </span>\n      </header>\n      <ul className=\"space-y-1.5\">\n        {FILES.map((file, index) => {\n          const stage = stageOf(index);\n          const tone =\n            stage === \"Synced\"\n              ? \"text-emerald-600 dark:text-emerald-400\"\n              : stage === \"Queued\"\n                ? \"text-zinc-500 dark:text-zinc-400\"\n                : \"text-blue-600 dark:text-blue-400\";\n          return (\n            <li key={file.name} className=\"flex h-11 items-center gap-2.5 rounded-xl border border-zinc-200 px-2.5 dark:border-white/[0.08]\">\n              <FileText className=\"size-3.5 shrink-0 text-zinc-500\" />\n              <span className=\"min-w-0 flex-1 truncate text-[13px]\">{file.name}</span>\n              <span className={`font-mono text-[11px] tabular-nums ${tone}`}>\n                {stage === \"Synced\" ? `${file.chunks} chunks` : stage}\n              </span>\n            </li>\n          );\n        })}\n      </ul>\n      {tick === 0 && (\n        <button type=\"button\" onClick={() => setTick(1)} className=\"mt-3 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]\">\n          Start indexing\n        </button>\n      )}\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "persona-instruction-switcher",
+      "name": "Persona & Instruction Switcher",
+      "category": "memory-context",
+      "categoryName": "Memory & Context",
+      "states": [
+        "idle"
+      ],
+      "description": "Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge.",
+      "component": "PersonaInstructionSwitcher",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/persona-instruction-switcher",
+      "markdownUrl": "https://statecraft.dev/patterns/persona-instruction-switcher.md",
+      "registryUrl": "https://statecraft.dev/r/persona-instruction-switcher.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/persona-instruction-switcher",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/persona-instruction-switcher.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\ntype Persona = \"Concise\" | \"Code Reviewer\" | \"Design Critic\";\n\nconst PERSONAS: Record<Persona, { rules: string; preview: string }> = {\n  Concise: { rules: \"Answer in 3 short bullets. Skip preamble.\", preview: \"Ship Friday. Keep 3 steps. Recheck activation.\" },\n  \"Code Reviewer\": { rules: \"Flag risk, missing tests, and API drift. Cite files.\", preview: \"checkout.ts: totals drift by 1¢. Add a rounding test.\" },\n  \"Design Critic\": { rules: \"Judge hierarchy, contrast, and empty states first.\", preview: \"The CTA competes with the filter pills. Raise contrast.\" },\n};\n\nexport default function PersonaInstructionSwitcher({ state: _state }: { state?: State }) {\n  const [persona, setPersona] = useState<Persona>(\"Concise\");\n  const current = PERSONAS[persona];\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Persona switcher\">\n      <div className=\"grid grid-cols-3 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-white/[0.08] dark:bg-[#18181B]\" role=\"group\" aria-label=\"Persona\">\n        {(Object.keys(PERSONAS) as Persona[]).map((item) => (\n          <button\n            key={item}\n            type=\"button\"\n            aria-pressed={persona === item}\n            onClick={() => setPersona(item)}\n            className=\"rounded-lg px-1.5 py-2 text-[11px] font-medium text-zinc-500 outline-none transition-colors aria-pressed:bg-white aria-pressed:text-zinc-950 aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:text-zinc-400 dark:aria-pressed:bg-[#111113] dark:aria-pressed:text-zinc-50\"\n          >\n            {item}\n          </button>\n        ))}\n      </div>\n      <div className=\"mt-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-white/[0.08] dark:bg-[#18181B]\">\n        <div className=\"flex items-center justify-between gap-2\">\n          <p className=\"text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400\">System rules</p>\n          <span className=\"rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-500/12 dark:text-blue-300\">{persona}</span>\n        </div>\n        <p className=\"mt-2 min-h-10 text-[13px] leading-5\">{current.rules}</p>\n      </div>\n      <p className=\"mt-3 min-h-10 text-[13px] leading-5 text-zinc-600 dark:text-zinc-300\">{current.preview}</p>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "context-pinning-rail",
+      "name": "Context Pinning Rail",
+      "category": "memory-context",
+      "categoryName": "Memory & Context",
+      "states": [
+        "idle",
+        "done"
+      ],
+      "description": "Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin.",
+      "component": "ContextPinningRail",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/context-pinning-rail",
+      "markdownUrl": "https://statecraft.dev/patterns/context-pinning-rail.md",
+      "registryUrl": "https://statecraft.dev/r/context-pinning-rail.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/context-pinning-rail",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/context-pinning-rail.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\nimport { FileCode2, Globe, Pin, X } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\ntype PinItem = { id: string; label: string; kind: \"file\" | \"url\" | \"entity\"; tokens: string };\n\nconst INITIAL: PinItem[] = [\n  { id: \"checkout\", label: \"checkout.ts\", kind: \"file\", tokens: \"+1.2k tok\" },\n  { id: \"docs\", label: \"docs/pricing\", kind: \"url\", tokens: \"+0.8k tok\" },\n  { id: \"acme\", label: \"Acme Corp\", kind: \"entity\", tokens: \"+0.3k tok\" },\n];\n\nexport default function ContextPinningRail({ state }: { state?: State }) {\n  const [pins, setPins] = useState(state === \"done\" ? INITIAL.slice(0, 1) : INITIAL);\n  const [hover, setHover] = useState<string | null>(null);\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Pinned context rail\">\n      <div className=\"mb-2 flex items-center justify-between\">\n        <p className=\"flex items-center gap-1.5 text-[13px] font-semibold\">\n          <Pin className=\"size-3.5 text-[#2563EB]\" /> Session pins\n        </p>\n        <span className=\"font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400\">{pins.length} pinned</span>\n      </div>\n      <div className=\"flex min-h-12 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]\">\n        {pins.map((pin) => (\n          <div\n            key={pin.id}\n            onMouseEnter={() => setHover(pin.id)}\n            onMouseLeave={() => setHover(null)}\n            className=\"flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 dark:border-white/[0.08] dark:bg-[#18181B]\"\n          >\n            {pin.kind === \"file\" ? <FileCode2 className=\"size-3.5\" /> : pin.kind === \"url\" ? <Globe className=\"size-3.5\" /> : <span className=\"grid size-3.5 place-items-center rounded-full bg-zinc-300 text-[8px] dark:bg-zinc-600\">E</span>}\n            <span className=\"text-xs font-medium\">{pin.label}</span>\n            <span className=\"w-[58px] text-right font-mono text-[10px] tabular-nums text-zinc-500 dark:text-zinc-400\">\n              {hover === pin.id ? pin.tokens : \"\"}\n            </span>\n            <button\n              type=\"button\"\n              aria-label={`Unpin ${pin.label}`}\n              onClick={() => setPins((list) => list.filter((item) => item.id !== pin.id))}\n              className=\"grid size-6 place-items-center rounded-md text-zinc-500 outline-none hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:hover:bg-white/10\"\n            >\n              <X className=\"size-3\" />\n            </button>\n          </div>\n        ))}\n        {pins.length === 0 && <p className=\"flex h-10 items-center text-xs text-zinc-500\">No pins attached.</p>}\n      </div>\n      {pins.length < INITIAL.length && (\n        <button type=\"button\" onClick={() => setPins(INITIAL)} className=\"mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.1] dark:hover:bg-white/[0.06]\">\n          Restore pins\n        </button>\n      )}\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "mcp-tool-connector-pill",
+      "name": "MCP Server & Tool Connector Pill",
+      "category": "tool-calls-citations",
+      "categoryName": "Tool Calls & Citations",
+      "states": [
+        "idle",
+        "running",
+        "done",
+        "error"
+      ],
+      "description": "Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state.",
+      "component": "McpToolConnectorPill",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | \"error\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/mcp-tool-connector-pill",
+      "markdownUrl": "https://statecraft.dev/patterns/mcp-tool-connector-pill.md",
+      "registryUrl": "https://statecraft.dev/r/mcp-tool-connector-pill.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/mcp-tool-connector-pill",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/mcp-tool-connector-pill.json",
+      "source": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\ntype Tool = { id: string; name: string; on: boolean; auth?: boolean };\n\nconst INITIAL: Tool[] = [\n  { id: \"github\", name: \"GitHub\", on: true },\n  { id: \"supabase\", name: \"Supabase\", on: true },\n  { id: \"linear\", name: \"Linear\", on: false },\n  { id: \"stripe\", name: \"Stripe\", on: false, auth: true },\n];\n\nexport default function McpToolConnectorPill({ state }: { state?: State }) {\n  const [tools, setTools] = useState(INITIAL);\n  const [connecting, setConnecting] = useState(state === \"running\");\n\n  useEffect(() => {\n    if (state === \"error\") {\n      setTools(INITIAL.map((tool) => (tool.id === \"stripe\" ? { ...tool, on: false, auth: true } : tool)));\n      setConnecting(false);\n      return;\n    }\n    if (state === \"done\") {\n      setTools(INITIAL.map((tool) => ({ ...tool, on: true, auth: false })));\n      setConnecting(false);\n      return;\n    }\n    if (state === \"running\") {\n      setConnecting(true);\n      setTools(INITIAL);\n      const timer = window.setTimeout(() => setConnecting(false), 1400);\n      return () => window.clearTimeout(timer);\n    }\n    setTools(INITIAL);\n    setConnecting(false);\n    return undefined;\n  }, [state]);\n\n  const connected = tools.filter((tool) => tool.on).length;\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"MCP tool connectors\">\n      <header className=\"mb-3 flex items-center justify-between\">\n        <p className=\"text-[13px] font-semibold\">MCP tools</p>\n        <span className=\"font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400\">\n          {connecting ? \"Connecting\" : `${connected} live`}\n        </span>\n      </header>\n      <ul className=\"space-y-1.5\">\n        {tools.map((tool) => (\n          <li key={tool.id} className=\"flex h-10 items-center gap-2 rounded-xl border border-zinc-200 px-2.5 dark:border-white/[0.08]\">\n            <span className={`size-1.5 rounded-full ${tool.auth && !tool.on ? \"bg-amber-500\" : tool.on ? \"bg-emerald-500\" : \"bg-zinc-300 dark:bg-zinc-600\"}`} />\n            <span className=\"flex-1 text-[13px]\">{tool.name}</span>\n            {tool.auth && !tool.on && <span className=\"rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-500/12 dark:text-amber-300\">Needs Auth</span>}\n            <button\n              type=\"button\"\n              role=\"switch\"\n              aria-checked={tool.on}\n              aria-label={`${tool.on ? \"Disconnect\" : \"Connect\"} ${tool.name}`}\n              onClick={() =>\n                setTools((list) =>\n                  list.map((item) =>\n                    item.id === tool.id\n                      ? item.auth && !item.on\n                        ? { ...item, on: true, auth: false }\n                        : { ...item, on: !item.on }\n                      : item,\n                  ),\n                )\n              }\n              className={`relative h-5 w-9 rounded-full transition-colors outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${tool.on ? \"bg-[#2563EB]\" : \"bg-zinc-200 dark:bg-white/15\"}`}\n            >\n              <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-transform ${tool.on ? \"left-4\" : \"left-0.5\"}`} />\n            </button>\n          </li>\n        ))}\n      </ul>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "computer-use-peek-card",
+      "name": "Web Browser / Computer-Use Peek Card",
+      "category": "tool-calls-citations",
+      "categoryName": "Tool Calls & Citations",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer.",
+      "component": "ComputerUsePeekCard",
+      "dependencies": [
+        "motion"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/computer-use-peek-card",
+      "markdownUrl": "https://statecraft.dev/patterns/computer-use-peek-card.md",
+      "registryUrl": "https://statecraft.dev/r/computer-use-peek-card.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/computer-use-peek-card",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/computer-use-peek-card.json",
+      "source": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst STEPS = [\n  { label: \"Opening checkout\", x: 28, y: 42 },\n  { label: \"Filling form\", x: 62, y: 58 },\n  { label: \"Verified\", x: 78, y: 74 },\n];\n\nexport default function ComputerUsePeekCard({ state }: { state?: State }) {\n  const reduce = useReducedMotion();\n  const [step, setStep] = useState(state === \"done\" ? 2 : state === \"idle\" ? -1 : 0);\n  const [ms, setMs] = useState(state === \"done\" ? 2400 : 0);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setStep(-1);\n      setMs(0);\n      return;\n    }\n    if (state === \"done\") {\n      setStep(2);\n      setMs(2400);\n      return;\n    }\n    setStep(0);\n    setMs(0);\n    const started = performance.now();\n    const clock = window.setInterval(() => setMs(Math.round(performance.now() - started)), 80);\n    const timers = [window.setTimeout(() => setStep(1), 900), window.setTimeout(() => setStep(2), 1800)];\n    const end = state === \"running\" ? undefined : window.setTimeout(() => window.clearInterval(clock), 2400);\n    return () => {\n      window.clearInterval(clock);\n      timers.forEach((id) => window.clearTimeout(id));\n      window.clearTimeout(end);\n    };\n  }, [state]);\n\n  const current = STEPS[Math.max(step, 0)] ?? STEPS[0];\n\n  return (\n    <section className=\"w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Computer use preview\">\n      <header className=\"flex h-9 items-center gap-2 border-b border-zinc-200 px-3 dark:border-white/[0.08]\">\n        <span className=\"flex gap-1\">\n          <span className=\"size-2 rounded-full bg-rose-400\" />\n          <span className=\"size-2 rounded-full bg-amber-400\" />\n          <span className=\"size-2 rounded-full bg-emerald-400\" />\n        </span>\n        <span className=\"truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400\">checkout.acme.dev</span>\n        <span className=\"ml-auto font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400\">{(ms / 1000).toFixed(1)}s</span>\n      </header>\n      <div className=\"relative h-[148px] bg-zinc-50 dark:bg-[#18181B]\">\n        <div className=\"absolute inset-x-4 top-4 h-8 rounded-lg border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]\" />\n        <div className=\"absolute inset-x-4 top-16 h-8 rounded-lg border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]\" />\n        <div className=\"absolute right-4 bottom-4 h-7 w-20 rounded-lg bg-[#2563EB]\" />\n        {step >= 0 && (\n          <motion.span\n            aria-hidden\n            animate={{ left: `${current.x}%`, top: `${current.y}%` }}\n            transition={reduce ? { duration: 0 } : { type: \"spring\", duration: 0.4, bounce: 0.1 }}\n            className=\"absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-zinc-950 shadow dark:border-zinc-900 dark:bg-white\"\n          />\n        )}\n      </div>\n      <footer className=\"flex h-10 items-center justify-between px-3 text-xs\">\n        <span>{step < 0 ? \"Ready to browse\" : current.label}</span>\n        {step < 0 && (\n          <button type=\"button\" onClick={() => setStep(0)} className=\"h-7 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white\">\n            Run\n          </button>\n        )}\n      </footer>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "live-sql-code-sandbox",
+      "name": "Live SQL & Code Execution Sandbox",
+      "category": "tool-calls-citations",
+      "categoryName": "Tool Calls & Citations",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table.",
+      "component": "LiveSqlCodeSandbox",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/live-sql-code-sandbox",
+      "markdownUrl": "https://statecraft.dev/patterns/live-sql-code-sandbox.md",
+      "registryUrl": "https://statecraft.dev/r/live-sql-code-sandbox.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/live-sql-code-sandbox",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/live-sql-code-sandbox.json",
+      "source": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst SQL = \"select plan, count(*) as seats\\nfrom accounts\\ngroup by plan\\norder by seats desc;\";\nconst ROWS = [\n  [\"pro\", \"128\"],\n  [\"team\", \"64\"],\n  [\"free\", \"41\"],\n];\n\nexport default function LiveSqlCodeSandbox({ state }: { state?: State }) {\n  const [chars, setChars] = useState(state === \"idle\" ? 0 : SQL.length);\n  const [phase, setPhase] = useState<\"idle\" | \"running\" | \"done\">(state === \"done\" ? \"done\" : state === \"running\" ? \"running\" : state === \"idle\" ? \"idle\" : \"running\");\n  const [ms, setMs] = useState(state === \"done\" ? 140 : 0);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setChars(0);\n      setPhase(\"idle\");\n      setMs(0);\n      return;\n    }\n    if (state === \"done\") {\n      setChars(SQL.length);\n      setPhase(\"done\");\n      setMs(140);\n      return;\n    }\n    setChars(0);\n    setPhase(\"running\");\n    setMs(0);\n    let i = 0;\n    const type = window.setInterval(() => {\n      i += 2;\n      setChars(Math.min(SQL.length, i));\n      if (i >= SQL.length) window.clearInterval(type);\n    }, 28);\n    const run = window.setTimeout(() => {\n      const start = performance.now();\n      const clock = window.setInterval(() => setMs(Math.min(140, Math.round(performance.now() - start))), 20);\n      window.setTimeout(() => {\n        window.clearInterval(clock);\n        setMs(140);\n        if (state !== \"running\") setPhase(\"done\");\n      }, 140);\n    }, 900);\n    return () => {\n      window.clearInterval(type);\n      window.clearTimeout(run);\n    };\n  }, [state]);\n\n  return (\n    <section className=\"w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"SQL sandbox\">\n      <header className=\"flex h-9 items-center justify-between border-b border-zinc-200 px-3 dark:border-white/[0.08]\">\n        <span className=\"font-mono text-[12px]\">query.sql</span>\n        <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${phase === \"done\" ? \"bg-emerald-50 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300\" : \"bg-blue-50 text-blue-700 dark:bg-blue-500/12 dark:text-blue-300\"}`}>\n          {phase === \"idle\" ? \"Idle\" : phase === \"running\" ? `Running · ${ms}ms` : `Done · ${ms}ms`}\n        </span>\n      </header>\n      <pre className=\"min-h-[72px] px-3 py-2 font-mono text-[11.5px] leading-[17px] text-zinc-700 dark:text-zinc-300\">{SQL.slice(0, chars)}{phase === \"running\" && chars < SQL.length ? <span className=\"ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-blue-500 align-middle motion-reduce:animate-none\" /> : null}</pre>\n      <div className=\"min-h-[92px] border-t border-zinc-200 dark:border-white/[0.08]\">\n        <table className=\"w-full text-left text-xs\">\n          <thead className=\"text-zinc-500 dark:text-zinc-400\">\n            <tr>\n              <th className=\"px-3 py-1.5 font-medium\">plan</th>\n              <th className=\"px-3 py-1.5 font-medium\">seats</th>\n            </tr>\n          </thead>\n          <tbody>\n            {(phase === \"done\" ? ROWS : [[\"—\", \"—\"], [\"—\", \"—\"], [\"—\", \"—\"]]).map((row, index) => (\n              <tr key={index} className=\"border-t border-zinc-100 dark:border-white/[0.06]\">\n                <td className=\"px-3 py-1.5 font-mono tabular-nums\">{row[0]}</td>\n                <td className=\"px-3 py-1.5 font-mono tabular-nums\">{row[1]}</td>\n              </tr>\n            ))}\n          </tbody>\n        </table>\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "clarifying-question-card",
+      "name": "Interactive Clarifying Question Card",
+      "category": "approvals-control",
+      "categoryName": "Approvals & Control",
+      "states": [
+        "idle",
+        "done"
+      ],
+      "description": "Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip.",
+      "component": "ClarifyingQuestionCard",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/clarifying-question-card",
+      "markdownUrl": "https://statecraft.dev/patterns/clarifying-question-card.md",
+      "registryUrl": "https://statecraft.dev/r/clarifying-question-card.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/clarifying-question-card",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/clarifying-question-card.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst STEPS = [\n  { q: \"Which environment should I update?\", options: [\"Staging\", \"Production\"] },\n  { q: \"Notify the on-call channel?\", options: [\"Yes, ping #ops\", \"No, stay quiet\"] },\n];\n\nexport default function ClarifyingQuestionCard({ state }: { state?: State }) {\n  const [step, setStep] = useState(state === \"done\" ? 2 : 0);\n  const [answers, setAnswers] = useState<string[]>(state === \"done\" ? [\"Staging\", \"Yes, ping #ops\"] : []);\n\n  const choose = (option: string) => {\n    const next = [...answers, option];\n    setAnswers(next);\n    setStep(next.length);\n  };\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Clarifying question\">\n      <div className=\"mb-3 flex items-center justify-between\">\n        <p className=\"text-[13px] font-semibold\">Need a detail</p>\n        <span className=\"font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400\">{Math.min(step + 1, 2)} / 2</span>\n      </div>\n      {step < 2 ? (\n        <>\n          <p className=\"min-h-10 text-[13px] leading-5\">{STEPS[step]?.q}</p>\n          <div className=\"mt-3 grid gap-2\">\n            {STEPS[step]?.options.map((option) => (\n              <button key={option} type=\"button\" onClick={() => choose(option)} className=\"h-9 rounded-xl border border-zinc-200 px-3 text-left text-xs font-medium outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.1] dark:hover:bg-white/[0.06]\">\n                {option}\n              </button>\n            ))}\n          </div>\n          <button type=\"button\" onClick={() => setStep(2)} className=\"mt-3 text-xs text-zinc-500 outline-none hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:hover:text-zinc-50\">\n            Skip\n          </button>\n        </>\n      ) : (\n        <div>\n          <p className=\"text-[13px] leading-5\">Thanks. I’ll apply {answers[0] ?? \"the default\"} and {answers[1] ? answers[1].toLowerCase() : \"continue\"}.</p>\n          <button type=\"button\" onClick={() => { setStep(0); setAnswers([]); }} className=\"mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1]\">\n            Ask again\n          </button>\n        </div>\n      )}\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "mid-run-steering-bar",
+      "name": "Mid-Run Steering / Interrupt Bar",
+      "category": "approvals-control",
+      "categoryName": "Approvals & Control",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Live running agent status bar with an inline redirect input that injects a course correction without canceling the run.",
+      "component": "MidRunSteeringBar",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/mid-run-steering-bar",
+      "markdownUrl": "https://statecraft.dev/patterns/mid-run-steering-bar.md",
+      "registryUrl": "https://statecraft.dev/r/mid-run-steering-bar.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/mid-run-steering-bar",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/mid-run-steering-bar.json",
+      "source": "\"use client\";\n\nimport { useEffect, useState, type FormEvent } from \"react\";\nimport { CornerDownLeft } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst STEPS = [\"Scan invoices\", \"Match vendors\", \"Draft payouts\"];\n\nexport default function MidRunSteeringBar({ state }: { state?: State }) {\n  const [running, setRunning] = useState(state !== \"idle\" && state !== \"done\");\n  const [step, setStep] = useState(state === \"done\" ? 2 : 0);\n  const [note, setNote] = useState(state === \"done\" ? \"Skip vendor matching\" : \"\");\n  const [draft, setDraft] = useState(\"\");\n  const [ms, setMs] = useState(0);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setRunning(false);\n      setStep(0);\n      setNote(\"\");\n      setMs(0);\n      return;\n    }\n    if (state === \"done\") {\n      setRunning(false);\n      setStep(2);\n      setNote(\"Skip vendor matching\");\n      return;\n    }\n    setRunning(true);\n    setStep(0);\n    const clock = window.setInterval(() => setMs((value) => value + 100), 100);\n    const advance = window.setInterval(() => setStep((value) => Math.min(2, value + 1)), 1400);\n    return () => {\n      window.clearInterval(clock);\n      window.clearInterval(advance);\n    };\n  }, [state]);\n\n  const steer = (event: FormEvent) => {\n    event.preventDefault();\n    if (!draft.trim()) return;\n    setNote(draft.trim());\n    setDraft(\"\");\n    setStep(2);\n  };\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Mid-run steering\">\n      <div className=\"flex h-9 items-center gap-2\">\n        <span className={`size-2 rounded-full ${running ? \"animate-pulse bg-blue-500 motion-reduce:animate-none\" : \"bg-emerald-500\"}`} />\n        <span className=\"min-w-0 flex-1 truncate text-[13px] font-medium\">{note ? `Redirected: ${STEPS[step]}` : STEPS[step]}</span>\n        <span className=\"font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400\">{(ms / 1000).toFixed(1)}s</span>\n      </div>\n      {note && <p className=\"mt-1 text-xs text-zinc-500 dark:text-zinc-400\">Course correction applied without canceling the run.</p>}\n      <form onSubmit={steer} className=\"mt-3 flex h-9 items-center gap-2 rounded-xl border border-zinc-200 px-2 dark:border-white/[0.08]\">\n        <input\n          value={draft}\n          onChange={(event) => setDraft(event.target.value)}\n          placeholder=\"Redirect agent…\"\n          aria-label=\"Redirect agent\"\n          className=\"min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-zinc-400\"\n        />\n        <button type=\"submit\" aria-label=\"Send redirect\" className=\"grid size-7 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/8\">\n          <CornerDownLeft className=\"size-3.5\" />\n        </button>\n      </form>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "agent-swimlane-timeline",
+      "name": "Agent Swimlane Timeline",
+      "category": "multi-agent-artifacts",
+      "categoryName": "Multi-Agent & Artifacts",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors.",
+      "component": "AgentSwimlaneTimeline",
+      "dependencies": [
+        "motion"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/agent-swimlane-timeline",
+      "markdownUrl": "https://statecraft.dev/patterns/agent-swimlane-timeline.md",
+      "registryUrl": "https://statecraft.dev/r/agent-swimlane-timeline.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/agent-swimlane-timeline",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/agent-swimlane-timeline.json",
+      "source": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst LANES = [\n  { name: \"Orchestrator\", start: 0, width: 38 },\n  { name: \"Researcher\", start: 28, width: 42 },\n  { name: \"Coder\", start: 58, width: 36 },\n];\n\nexport default function AgentSwimlaneTimeline({ state }: { state?: State }) {\n  const reduce = useReducedMotion();\n  const [progress, setProgress] = useState(state === \"done\" ? 1 : state === \"idle\" ? 0 : 0.15);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setProgress(0);\n      return;\n    }\n    if (state === \"done\") {\n      setProgress(1);\n      return;\n    }\n    setProgress(0);\n    const timer = window.setInterval(() => {\n      setProgress((value) => {\n        if (value >= 1) return state === \"running\" ? 0 : 1;\n        return Math.min(1, value + 0.04);\n      });\n    }, 80);\n    return () => window.clearInterval(timer);\n  }, [state]);\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Agent swimlanes\">\n      <div className=\"mb-3 flex items-center justify-between\">\n        <p className=\"text-[13px] font-semibold\">Run lanes</p>\n        <span className=\"font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400\">{Math.round(progress * 100)}%</span>\n      </div>\n      <div className=\"space-y-2\">\n        {LANES.map((lane, index) => {\n          const local = Math.max(0, Math.min(1, (progress * 100 - lane.start) / lane.width));\n          return (\n            <div key={lane.name} className=\"grid grid-cols-[88px_1fr] items-center gap-2\">\n              <span className=\"truncate text-[11px] text-zinc-500 dark:text-zinc-400\">{lane.name}</span>\n              <div className=\"relative h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06]\">\n                <motion.div\n                  initial={false}\n                  animate={{ width: `${lane.width * local}%`, left: `${lane.start}%` }}\n                  transition={reduce ? { duration: 0 } : { duration: 0.12 }}\n                  className={`absolute top-1 h-5 rounded-md ${index === 2 ? \"bg-emerald-500\" : \"bg-[#2563EB]\"}`}\n                />\n                {index < LANES.length - 1 && progress * 100 > lane.start + lane.width - 4 && (\n                  <span className=\"absolute top-7 left-[68%] h-2 w-px bg-zinc-300 dark:bg-white/20\" />\n                )}\n              </div>\n            </div>\n          );\n        })}\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "agent-inbox-triage",
+      "name": "Agent Inbox & Triage List",
+      "category": "multi-agent-artifacts",
+      "categoryName": "Multi-Agent & Artifacts",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect.",
+      "component": "AgentInboxTriage",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/agent-inbox-triage",
+      "markdownUrl": "https://statecraft.dev/patterns/agent-inbox-triage.md",
+      "registryUrl": "https://statecraft.dev/r/agent-inbox-triage.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/agent-inbox-triage",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/agent-inbox-triage.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\ntype Item = { id: string; title: string; group: \"Needs review\" | \"Running\" | \"Done\"; detail: string };\n\nconst ITEMS: Item[] = [\n  { id: \"refund\", title: \"Refund policy rewrite\", group: \"Needs review\", detail: \"3 files changed · waiting on you\" },\n  { id: \"sync\", title: \"Nightly CRM sync\", group: \"Running\", detail: \"Step 2 of 4 · 18s\" },\n  { id: \"notes\", title: \"Standup notes\", group: \"Done\", detail: \"Posted to #team · 2m ago\" },\n];\n\nexport default function AgentInboxTriage({ state }: { state?: State }) {\n  const [open, setOpen] = useState<string | null>(state === \"done\" ? \"notes\" : \"refund\");\n  const groups = [\"Needs review\", \"Running\", \"Done\"] as const;\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Agent inbox\">\n      {groups.map((group) => (\n        <div key={group} className=\"mb-2 last:mb-0\">\n          <p className=\"px-1.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400\">{group}</p>\n          {ITEMS.filter((item) => item.group === group).map((item) => (\n            <button\n              key={item.id}\n              type=\"button\"\n              onClick={() => setOpen(item.id)}\n              className={`mb-1 flex w-full flex-col rounded-xl px-2.5 py-2 text-left outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${open === item.id ? \"bg-zinc-100 dark:bg-white/[0.08]\" : \"hover:bg-zinc-50 dark:hover:bg-white/[0.04]\"}`}\n            >\n              <span className=\"flex items-center gap-2 text-[13px] font-medium\">\n                <span className={`size-1.5 rounded-full ${group === \"Needs review\" ? \"bg-amber-500\" : group === \"Running\" ? \"bg-blue-500\" : \"bg-emerald-500\"}`} />\n                {item.title}\n              </span>\n              {open === item.id && <span className=\"mt-1 pl-3.5 text-xs text-zinc-500 dark:text-zinc-400\">{item.detail}</span>}\n            </button>\n          ))}\n        </div>\n      ))}\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "inline-selection-ai-toolbar",
+      "name": "Inline Text Selection AI Toolbar",
+      "category": "workflows-canvas",
+      "categoryName": "Workflows & Canvas",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard.",
+      "component": "InlineSelectionAiToolbar",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/inline-selection-ai-toolbar",
+      "markdownUrl": "https://statecraft.dev/patterns/inline-selection-ai-toolbar.md",
+      "registryUrl": "https://statecraft.dev/r/inline-selection-ai-toolbar.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/inline-selection-ai-toolbar",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/inline-selection-ai-toolbar.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\ntype Action = \"Shorten\" | \"Rewrite\" | \"Explain\" | \"Cite\";\n\nconst ORIGINAL = \"The launch window is flexible, but Friday still looks like the cleanest option for the team.\";\nconst DIFF: Record<Action, string> = {\n  Shorten: \"Friday is the cleanest launch window.\",\n  Rewrite: \"Friday remains the strongest launch date for the team.\",\n  Explain: \"Friday works because QA finishes Thursday and support is staffed.\",\n  Cite: \"Friday is cleanest, per the release calendar and staffing plan.\",\n};\n\nexport default function InlineSelectionAiToolbar({ state }: { state?: State }) {\n  const [action, setAction] = useState<Action | null>(state === \"done\" ? \"Shorten\" : null);\n  const [applied, setApplied] = useState(state === \"done\");\n  const text = applied && action ? DIFF[action] : ORIGINAL;\n\n  return (\n    <section className=\"relative w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Selection toolbar\">\n      <p className=\"text-[13px] leading-6\">\n        <mark className=\"rounded bg-blue-100 px-0.5 text-inherit dark:bg-blue-500/20\">{text}</mark>\n      </p>\n      <div className=\"mt-3 flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-white/[0.08] dark:bg-[#18181B]\">\n        {(Object.keys(DIFF) as Action[]).map((item) => (\n          <button\n            key={item}\n            type=\"button\"\n            onClick={() => {\n              setAction(item);\n              setApplied(false);\n            }}\n            className={`h-7 rounded-lg px-2 text-[11px] font-medium outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${action === item ? \"bg-white shadow-sm dark:bg-[#111113]\" : \"text-zinc-500\"}`}\n          >\n            {item}\n          </button>\n        ))}\n      </div>\n      {action && !applied && (\n        <div className=\"mt-3 rounded-xl border border-zinc-200 p-2.5 dark:border-white/[0.08]\">\n          <p className=\"text-[11px] text-zinc-500\">Preview</p>\n          <p className=\"mt-1 text-[13px] leading-5\">{DIFF[action]}</p>\n          <div className=\"mt-2 flex gap-2\">\n            <button type=\"button\" onClick={() => setApplied(true)} className=\"h-7 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white\">Replace</button>\n            <button type=\"button\" onClick={() => setAction(null)} className=\"h-7 rounded-lg px-2.5 text-xs font-medium text-zinc-500\">Discard</button>\n          </div>\n        </div>\n      )}\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "scheduled-routine-card",
+      "name": "Scheduled Routine & Trigger Card",
+      "category": "workflows-canvas",
+      "categoryName": "Workflows & Canvas",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Automation card with a cron trigger, last-run status, active toggle and expandable run log.",
+      "component": "ScheduledRoutineCard",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/scheduled-routine-card",
+      "markdownUrl": "https://statecraft.dev/patterns/scheduled-routine-card.md",
+      "registryUrl": "https://statecraft.dev/r/scheduled-routine-card.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/scheduled-routine-card",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/scheduled-routine-card.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst LOG = [\"08:00 Started weekly digest\", \"08:01 Pulled 14 threads\", \"08:02 Sent recap to #ops\"];\n\nexport default function ScheduledRoutineCard({ state }: { state?: State }) {\n  const [on, setOn] = useState(state !== \"idle\");\n  const [open, setOpen] = useState(state === \"done\" || state === \"running\");\n  const status = !on ? \"Paused\" : state === \"running\" ? \"Running\" : \"Last run ok\";\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Scheduled routine\">\n      <div className=\"flex items-start justify-between gap-3\">\n        <div>\n          <p className=\"text-[13px] font-semibold\">Weekly digest</p>\n          <p className=\"mt-1 font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400\">Every Mon · 08:00</p>\n        </div>\n        <button\n          type=\"button\"\n          role=\"switch\"\n          aria-checked={on}\n          aria-label=\"Toggle routine\"\n          onClick={() => setOn((value) => !value)}\n          className={`relative h-5 w-9 rounded-full outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${on ? \"bg-[#2563EB]\" : \"bg-zinc-200 dark:bg-white/15\"}`}\n        >\n          <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-transform ${on ? \"left-4\" : \"left-0.5\"}`} />\n        </button>\n      </div>\n      <button type=\"button\" onClick={() => setOpen((value) => !value)} className=\"mt-3 flex w-full items-center gap-2 text-xs text-zinc-500\">\n        <span className={`size-1.5 rounded-full ${!on ? \"bg-zinc-400\" : state === \"running\" ? \"bg-blue-500\" : \"bg-emerald-500\"}`} />\n        {status}\n        <span className=\"ml-auto\">{open ? \"Hide log\" : \"Show log\"}</span>\n      </button>\n      {open && (\n        <ul className=\"mt-2 space-y-1 rounded-xl bg-zinc-50 p-2.5 font-mono text-[11px] tabular-nums text-zinc-600 dark:bg-[#18181B] dark:text-zinc-300\">\n          {LOG.map((line) => (\n            <li key={line}>{line}</li>\n          ))}\n        </ul>\n      )}\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "generative-form-card",
+      "name": "Generative Form / Action Card",
+      "category": "workflows-canvas",
+      "categoryName": "Workflows & Canvas",
+      "states": [
+        "idle",
+        "done",
+        "error"
+      ],
+      "description": "Structured mini-form rendered inside a chat turn with validation and a submitted summary state.",
+      "component": "GenerativeFormCard",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"done\" | \"error\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/generative-form-card",
+      "markdownUrl": "https://statecraft.dev/patterns/generative-form-card.md",
+      "registryUrl": "https://statecraft.dev/r/generative-form-card.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/generative-form-card",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/generative-form-card.json",
+      "source": "\"use client\";\n\nimport { useState, type FormEvent } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nexport default function GenerativeFormCard({ state }: { state?: State }) {\n  const [name, setName] = useState(state === \"done\" ? \"Alex Chen\" : \"\");\n  const [slot, setSlot] = useState(state === \"done\" ? \"Thu 14:00\" : \"\");\n  const [error, setError] = useState(state === \"error\" ? \"Pick a time slot.\" : \"\");\n  const [sent, setSent] = useState(state === \"done\");\n\n  const submit = (event: FormEvent) => {\n    event.preventDefault();\n    if (!name.trim() || !slot) {\n      setError(!name.trim() ? \"Enter a name.\" : \"Pick a time slot.\");\n      setSent(false);\n      return;\n    }\n    setError(\"\");\n    setSent(true);\n  };\n\n  if (sent) {\n    return (\n      <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Booking submitted\">\n        <p className=\"text-[13px] font-semibold\">Booking held</p>\n        <p className=\"mt-2 text-[13px] leading-5\">{name} · {slot}</p>\n        <button type=\"button\" onClick={() => setSent(false)} className=\"mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1]\">Edit</button>\n      </section>\n    );\n  }\n\n  return (\n    <form onSubmit={submit} className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Generative booking form\">\n      <p className=\"text-[13px] font-semibold\">Book a review</p>\n      <label className=\"mt-3 block text-[11px] text-zinc-500\">\n        Name\n        <input value={name} onChange={(event) => setName(event.target.value)} className=\"mt-1 h-8 w-full rounded-lg border border-zinc-200 bg-transparent px-2 text-xs outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.1]\" />\n      </label>\n      <div className=\"mt-2 flex gap-2\">\n        {[\"Thu 14:00\", \"Fri 10:30\"].map((item) => (\n          <button key={item} type=\"button\" onClick={() => setSlot(item)} aria-pressed={slot === item} className=\"h-8 flex-1 rounded-lg border border-zinc-200 font-mono text-[11px] tabular-nums aria-pressed:border-[#2563EB] aria-pressed:bg-blue-50 dark:border-white/[0.1] dark:aria-pressed:bg-blue-500/12\">\n            {item}\n          </button>\n        ))}\n      </div>\n      {error && <p className=\"mt-2 text-xs text-rose-600 dark:text-rose-400\">{error}</p>}\n      <button type=\"submit\" className=\"mt-3 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white\">Confirm</button>\n    </form>\n  );\n}\n"
+    },
+    {
+      "slug": "model-eval-arena",
+      "name": "Side-by-Side Model Eval Arena",
+      "category": "workflows-canvas",
+      "categoryName": "Workflows & Canvas",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button.",
+      "component": "ModelEvalArena",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/model-eval-arena",
+      "markdownUrl": "https://statecraft.dev/patterns/model-eval-arena.md",
+      "registryUrl": "https://statecraft.dev/r/model-eval-arena.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/model-eval-arena",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/model-eval-arena.json",
+      "source": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst LEFT = \"Ship Friday after QA signs off.\";\nconst RIGHT = \"Friday is viable if support coverage holds through Monday.\";\n\nexport default function ModelEvalArena({ state }: { state?: State }) {\n  const [left, setLeft] = useState(state === \"done\" ? LEFT.length : 0);\n  const [right, setRight] = useState(state === \"done\" ? RIGHT.length : 0);\n  const [winner, setWinner] = useState<\"A\" | \"B\" | null>(null);\n\n  useEffect(() => {\n    setWinner(null);\n    if (state === \"idle\") {\n      setLeft(0);\n      setRight(0);\n      return;\n    }\n    if (state === \"done\") {\n      setLeft(LEFT.length);\n      setRight(RIGHT.length);\n      return;\n    }\n    setLeft(0);\n    setRight(0);\n    const a = window.setInterval(() => setLeft((n) => Math.min(LEFT.length, n + 2)), 40);\n    const b = window.setInterval(() => setRight((n) => Math.min(RIGHT.length, n + 1)), 50);\n    return () => {\n      window.clearInterval(a);\n      window.clearInterval(b);\n    };\n  }, [state]);\n\n  const pane = (label: \"A\" | \"B\", text: string, shown: number, latency: string, cost: string) => (\n    <div className={`rounded-xl border p-2.5 ${winner === label ? \"border-[#2563EB]\" : \"border-zinc-200 dark:border-white/[0.08]\"}`}>\n      <div className=\"mb-2 flex items-center justify-between text-[11px]\">\n        <span className=\"font-medium\">Model {label}</span>\n        <span className=\"font-mono tabular-nums text-zinc-500\">{latency} · {cost}</span>\n      </div>\n      <p className=\"min-h-12 text-[12px] leading-5\">{text.slice(0, shown) || \"Waiting…\"}</p>\n      <button type=\"button\" onClick={() => setWinner(label)} className=\"mt-2 h-7 rounded-lg border border-zinc-200 px-2 text-[11px] font-medium dark:border-white/[0.1]\">\n        Pick winner\n      </button>\n    </div>\n  );\n\n  return (\n    <section className=\"grid w-full max-w-md grid-cols-2 gap-2 text-left text-zinc-950 dark:text-zinc-50\" aria-label=\"Model eval arena\">\n      {pane(\"A\", LEFT, left, \"0.8s\", \"$0.01\")}\n      {pane(\"B\", RIGHT, right, \"1.9s\", \"$0.03\")}\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "canvas-history-scrubber",
+      "name": "Canvas Version Diff & History Scrubber",
+      "category": "workflows-canvas",
+      "categoryName": "Workflows & Canvas",
+      "states": [
+        "idle",
+        "done"
+      ],
+      "description": "Compact timeline slider that scrubs through AI-generated document revisions with live change badges.",
+      "component": "CanvasHistoryScrubber",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/canvas-history-scrubber",
+      "markdownUrl": "https://statecraft.dev/patterns/canvas-history-scrubber.md",
+      "registryUrl": "https://statecraft.dev/r/canvas-history-scrubber.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/canvas-history-scrubber",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/canvas-history-scrubber.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst VERSIONS = [\n  { v: 1, title: \"Launch notes\", body: \"Ship the onboarding refresh next week.\", badge: \"Draft\" },\n  { v: 2, title: \"Launch notes\", body: \"Ship Friday. Keep the checklist to three steps.\", badge: \"+2 edits\" },\n  { v: 3, title: \"Launch notes\", body: \"Ship Friday. Recheck activation after week one.\", badge: \"+1 edit\" },\n  { v: 4, title: \"Launch notes\", body: \"Ship Friday. Recheck activation and support load.\", badge: \"Current\" },\n];\n\nexport default function CanvasHistoryScrubber({ state }: { state?: State }) {\n  const [version, setVersion] = useState(state === \"done\" ? 4 : 1);\n  const current = VERSIONS[version - 1] ?? VERSIONS[0];\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Canvas history\">\n      <div className=\"flex items-center justify-between\">\n        <p className=\"text-[13px] font-semibold\">{current.title}</p>\n        <span className=\"rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium dark:bg-white/8\">{current.badge}</span>\n      </div>\n      <p className=\"mt-3 min-h-12 text-[13px] leading-5\">{current.body}</p>\n      <label className=\"mt-3 block text-[11px] text-zinc-500\">\n        Version v{version}\n        <input\n          type=\"range\"\n          min={1}\n          max={4}\n          value={version}\n          onChange={(event) => setVersion(Number(event.target.value))}\n          aria-label=\"Scrub document versions\"\n          className=\"mt-2 w-full accent-[#2563EB]\"\n        />\n      </label>\n      <div className=\"mt-1 flex justify-between font-mono text-[10px] tabular-nums text-zinc-500\">\n        <span>v1</span>\n        <span>v4</span>\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "ai-onboarding-suggestions",
+      "name": "AI Onboarding & Suggestion Grid",
+      "category": "workflows-canvas",
+      "categoryName": "Workflows & Canvas",
+      "states": [
+        "idle",
+        "done"
+      ],
+      "description": "Two-by-two starter-prompt grid with tool icons that populates a mini composer on click.",
+      "component": "AiOnboardingSuggestions",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/ai-onboarding-suggestions",
+      "markdownUrl": "https://statecraft.dev/patterns/ai-onboarding-suggestions.md",
+      "registryUrl": "https://statecraft.dev/r/ai-onboarding-suggestions.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/ai-onboarding-suggestions",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/ai-onboarding-suggestions.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\nimport { FileSearch, PenLine, Sparkles, Wrench } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst PROMPTS = [\n  { icon: FileSearch, label: \"Summarize a spec\", text: \"Summarize the Q4 pricing spec in 5 bullets.\" },\n  { icon: Wrench, label: \"Debug a failure\", text: \"Find why checkout totals drift by a cent.\" },\n  { icon: PenLine, label: \"Rewrite a note\", text: \"Rewrite this launch note for customers.\" },\n  { icon: Sparkles, label: \"Plan a rollout\", text: \"Draft a Friday rollout plan with owners.\" },\n];\n\nexport default function AiOnboardingSuggestions({ state }: { state?: State }) {\n  const [value, setValue] = useState(state === \"done\" ? PROMPTS[0].text : \"\");\n\n  return (\n    <section className=\"w-full max-w-md text-left text-zinc-950 dark:text-zinc-50\" aria-label=\"Onboarding suggestions\">\n      <div className=\"grid grid-cols-2 gap-2\">\n        {PROMPTS.map((item) => (\n          <button\n            key={item.label}\n            type=\"button\"\n            onClick={() => setValue(item.text)}\n            className=\"flex h-[72px] flex-col items-start justify-between rounded-xl border border-zinc-200 bg-white p-2.5 text-left outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.08] dark:bg-[#111113] dark:hover:bg-[#18181B]\"\n          >\n            <item.icon className=\"size-3.5 text-[#2563EB]\" />\n            <span className=\"text-[12px] font-medium\">{item.label}</span>\n          </button>\n        ))}\n      </div>\n      <div className=\"mt-2 min-h-10 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-[13px] dark:border-white/[0.08] dark:bg-[#111113]\">\n        {value || <span className=\"text-zinc-400\">Pick a starter prompt</span>}\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "feedback-eval-drawer",
+      "name": "Feedback & Eval Thumbs Drawer",
+      "category": "workflows-canvas",
+      "categoryName": "Workflows & Canvas",
+      "states": [
+        "idle",
+        "done"
+      ],
+      "description": "Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation.",
+      "component": "FeedbackEvalDrawer",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/feedback-eval-drawer",
+      "markdownUrl": "https://statecraft.dev/patterns/feedback-eval-drawer.md",
+      "registryUrl": "https://statecraft.dev/r/feedback-eval-drawer.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/feedback-eval-drawer",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/feedback-eval-drawer.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\nimport { ThumbsDown, ThumbsUp } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst REASONS = [\"Hallucination\", \"Too long\", \"Wrong tool\", \"Great UX\"];\n\nexport default function FeedbackEvalDrawer({ state }: { state?: State }) {\n  const [vote, setVote] = useState<\"up\" | \"down\" | null>(state === \"done\" ? \"down\" : null);\n  const [reason, setReason] = useState<string | null>(state === \"done\" ? \"Too long\" : null);\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Feedback drawer\">\n      <p className=\"text-[13px] leading-5\">The rollout can start Friday if QA signs off Thursday afternoon.</p>\n      <div className=\"mt-3 flex gap-2\">\n        <button type=\"button\" aria-pressed={vote === \"up\"} onClick={() => { setVote(\"up\"); setReason(null); }} className=\"grid size-8 place-items-center rounded-lg border border-zinc-200 aria-pressed:border-emerald-500 dark:border-white/[0.1]\">\n          <ThumbsUp className=\"size-3.5\" />\n        </button>\n        <button type=\"button\" aria-pressed={vote === \"down\"} onClick={() => { setVote(\"down\"); setReason(null); }} className=\"grid size-8 place-items-center rounded-lg border border-zinc-200 aria-pressed:border-rose-500 dark:border-white/[0.1]\">\n          <ThumbsDown className=\"size-3.5\" />\n        </button>\n      </div>\n      {vote && (\n        <div className=\"mt-3 flex flex-wrap gap-1.5\">\n          {REASONS.map((item) => (\n            <button\n              key={item}\n              type=\"button\"\n              onClick={() => setReason(item)}\n              className={`h-7 rounded-full border px-2.5 text-[11px] ${reason === item ? \"border-[#2563EB] bg-blue-50 dark:bg-blue-500/12\" : \"border-zinc-200 dark:border-white/[0.1]\"}`}\n            >\n              {item}\n            </button>\n          ))}\n        </div>\n      )}\n      {reason && <p className=\"mt-2 text-xs text-zinc-500\">Saved · {reason}</p>}\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "prompt-variable-chips",
+      "name": "Prompt Variable & Template Chips",
+      "category": "prompt-input",
+      "categoryName": "Prompt & Input",
+      "states": [
+        "idle",
+        "done"
+      ],
+      "description": "Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets.",
+      "component": "PromptVariableChips",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/prompt-variable-chips",
+      "markdownUrl": "https://statecraft.dev/patterns/prompt-variable-chips.md",
+      "registryUrl": "https://statecraft.dev/r/prompt-variable-chips.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/prompt-variable-chips",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/prompt-variable-chips.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nexport default function PromptVariableChips({ state }: { state?: State }) {\n  const [doc, setDoc] = useState(state === \"done\" ? \"pricing-q4.pdf\" : \"doc\");\n  const [audience, setAudience] = useState(state === \"done\" ? \"execs\" : \"audience\");\n  const [count, setCount] = useState(state === \"done\" ? \"3 bullets\" : \"3 bullets\");\n  const [editing, setEditing] = useState<\"doc\" | \"audience\" | \"count\" | null>(null);\n\n  const chip = (key: \"doc\" | \"audience\" | \"count\", value: string, setValue: (next: string) => void) =>\n    editing === key ? (\n      <input\n        autoFocus\n        value={value}\n        onChange={(event) => setValue(event.target.value)}\n        onBlur={() => setEditing(null)}\n        onKeyDown={(event) => event.key === \"Enter\" && setEditing(null)}\n        aria-label={`Edit ${key}`}\n        className=\"mx-0.5 inline-block h-6 w-24 rounded-md border border-[#2563EB] bg-white px-1.5 text-[12px] outline-none dark:bg-[#111113]\"\n      />\n    ) : (\n      <button type=\"button\" onClick={() => setEditing(key)} className=\"mx-0.5 inline-flex h-6 items-center rounded-md bg-blue-50 px-1.5 text-[12px] font-medium text-blue-700 dark:bg-blue-500/12 dark:text-blue-300\">\n        {value}\n      </button>\n    );\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Prompt variables\">\n      <p className=\"text-[13px] leading-7\">\n        Summarize {chip(\"doc\", doc, setDoc)} for {chip(\"audience\", audience, setAudience)} in {chip(\"count\", count, setCount)}.\n      </p>\n      <p className=\"mt-2 text-[11px] text-zinc-500\">Click a chip to edit the slot.</p>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "multimodal-attachment-strip",
+      "name": "Multi-Modal Attachment Strip",
+      "category": "prompt-input",
+      "categoryName": "Prompt & Input",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states.",
+      "component": "MultimodalAttachmentStrip",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/multimodal-attachment-strip",
+      "markdownUrl": "https://statecraft.dev/patterns/multimodal-attachment-strip.md",
+      "registryUrl": "https://statecraft.dev/r/multimodal-attachment-strip.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/multimodal-attachment-strip",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/multimodal-attachment-strip.json",
+      "source": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { FileAudio, FileImage, FileText, Paperclip } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\ntype Item = { id: string; name: string; kind: \"image\" | \"pdf\" | \"audio\"; status: \"Uploading\" | \"Parsing\" | \"Ready\" };\n\nconst SEED: Item[] = [\n  { id: \"img\", name: \"receipt.png\", kind: \"image\", status: \"Ready\" },\n  { id: \"pdf\", name: \"brief.pdf\", kind: \"pdf\", status: \"Ready\" },\n  { id: \"aud\", name: \"standup.m4a\", kind: \"audio\", status: \"Ready\" },\n];\n\nexport default function MultimodalAttachmentStrip({ state }: { state?: State }) {\n  const [items, setItems] = useState<Item[]>(state === \"idle\" ? [] : state === \"running\" ? SEED.map((item, i) => ({ ...item, status: i === 0 ? \"Parsing\" : \"Uploading\" })) : SEED);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setItems([]);\n      return;\n    }\n    if (state === \"done\") {\n      setItems(SEED);\n      return;\n    }\n    if (state === \"running\") {\n      setItems(SEED.map((item, i) => ({ ...item, status: i === 0 ? \"Parsing\" : \"Uploading\" })));\n      return;\n    }\n    setItems([]);\n    const add = window.setTimeout(() => setItems(SEED.map((item) => ({ ...item, status: \"Uploading\" }))), 300);\n    const parse = window.setTimeout(() => setItems(SEED.map((item) => ({ ...item, status: \"Parsing\" }))), 1100);\n    const ready = window.setTimeout(() => setItems(SEED), 1900);\n    return () => {\n      window.clearTimeout(add);\n      window.clearTimeout(parse);\n      window.clearTimeout(ready);\n    };\n  }, [state]);\n\n  const icon = (kind: Item[\"kind\"]) => (kind === \"image\" ? FileImage : kind === \"pdf\" ? FileText : FileAudio);\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-dashed border-zinc-300 bg-white p-3.5 text-left text-zinc-950 dark:border-white/15 dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Attachment strip\">\n      <button\n        type=\"button\"\n        onClick={() => setItems(SEED.map((item) => ({ ...item, status: \"Uploading\" })))}\n        className=\"flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-50 text-xs text-zinc-500 dark:bg-[#18181B]\"\n      >\n        <Paperclip className=\"size-3.5\" /> Drop image, PDF, or audio\n      </button>\n      <div className=\"mt-2 flex min-h-10 flex-wrap gap-1.5\">\n        {items.map((item) => {\n          const Icon = icon(item.kind);\n          return (\n            <span key={item.id} className=\"inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 px-2 text-[11px] dark:border-white/[0.08]\">\n              <Icon className=\"size-3.5\" />\n              {item.name}\n              <span className=\"font-mono tabular-nums text-zinc-500\">{item.status}</span>\n            </span>\n          );\n        })}\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "prompt-enhancer-toggle",
+      "name": "Prompt Enhancer Toggle",
+      "category": "prompt-input",
+      "categoryName": "Prompt & Input",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo.",
+      "component": "PromptEnhancerToggle",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/prompt-enhancer-toggle",
+      "markdownUrl": "https://statecraft.dev/patterns/prompt-enhancer-toggle.md",
+      "registryUrl": "https://statecraft.dev/r/prompt-enhancer-toggle.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/prompt-enhancer-toggle",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/prompt-enhancer-toggle.json",
+      "source": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { Sparkles } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst ROUGH = \"fix checkout totals maybe rounding??\";\nconst CRISP = \"Find the checkout rounding bug, add a regression test, and keep currency in cents.\";\n\nexport default function PromptEnhancerToggle({ state }: { state?: State }) {\n  const [text, setText] = useState(state === \"done\" ? CRISP : ROUGH);\n  const [busy, setBusy] = useState(state === \"running\");\n  const [prev, setPrev] = useState<string | null>(state === \"done\" ? ROUGH : null);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setText(ROUGH);\n      setBusy(false);\n      setPrev(null);\n      return;\n    }\n    if (state === \"running\") {\n      setText(ROUGH);\n      setBusy(true);\n      setPrev(null);\n      return;\n    }\n    if (state === \"done\") {\n      setText(CRISP);\n      setBusy(false);\n      setPrev(ROUGH);\n      return;\n    }\n    setText(ROUGH);\n    setBusy(false);\n    setPrev(null);\n  }, [state]);\n\n  const enhance = () => {\n    setBusy(true);\n    window.setTimeout(() => {\n      setPrev(text);\n      setText(CRISP);\n      setBusy(false);\n    }, 700);\n  };\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Prompt enhancer\">\n      <p className=\"min-h-12 text-[13px] leading-5\">{busy ? \"Enhancing prompt…\" : text}</p>\n      <div className=\"mt-3 flex gap-2\">\n        <button type=\"button\" onClick={enhance} disabled={busy} className=\"inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white disabled:opacity-60\">\n          <Sparkles className=\"size-3.5\" /> Enhance\n        </button>\n        {prev && (\n          <button type=\"button\" onClick={() => { setText(prev); setPrev(null); }} className=\"h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1]\">\n            Undo\n          </button>\n        )}\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "streaming-structured-table",
+      "name": "Streaming Structured Table",
+      "category": "streaming-reasoning",
+      "categoryName": "Streaming & Reasoning",
+      "states": [
+        "idle",
+        "running",
+        "done"
+      ],
+      "description": "Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift.",
+      "component": "StreamingStructuredTable",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"running\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/streaming-structured-table",
+      "markdownUrl": "https://statecraft.dev/patterns/streaming-structured-table.md",
+      "registryUrl": "https://statecraft.dev/r/streaming-structured-table.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/streaming-structured-table",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/streaming-structured-table.json",
+      "source": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst ROWS = [\n  [\"Mon\", \"1,204\", \"3.1%\"],\n  [\"Tue\", \"1,188\", \"2.8%\"],\n  [\"Wed\", \"1,340\", \"3.4%\"],\n  [\"Thu\", \"1,512\", \"3.9%\"],\n];\n\nexport default function StreamingStructuredTable({ state }: { state?: State }) {\n  const [count, setCount] = useState(state === \"done\" ? ROWS.length : state === \"idle\" ? 0 : 1);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setCount(0);\n      return;\n    }\n    if (state === \"done\") {\n      setCount(ROWS.length);\n      return;\n    }\n    setCount(0);\n    const timer = window.setInterval(() => {\n      setCount((value) => {\n        if (value >= ROWS.length) return state === \"running\" ? 0 : ROWS.length;\n        return value + 1;\n      });\n    }, 520);\n    return () => window.clearInterval(timer);\n  }, [state]);\n\n  return (\n    <section className=\"w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Streaming table\">\n      <table className=\"w-full text-left text-xs\">\n        <thead className=\"text-zinc-500 dark:text-zinc-400\">\n          <tr>\n            <th className=\"px-3 py-2 font-medium\">Day</th>\n            <th className=\"px-3 py-2 font-medium\">Signups</th>\n            <th className=\"px-3 py-2 font-medium\">Conv.</th>\n          </tr>\n        </thead>\n        <tbody>\n          {ROWS.map((row, index) => (\n            <tr key={row[0]} className=\"h-9 border-t border-zinc-100 dark:border-white/[0.06]\">\n              {index < count ? (\n                row.map((cell) => (\n                  <td key={cell} className=\"px-3 font-mono tabular-nums\">{cell}</td>\n                ))\n              ) : (\n                <>\n                  <td className=\"px-3\"><span className=\"block h-2.5 w-10 animate-pulse rounded bg-zinc-100 motion-reduce:animate-none dark:bg-white/8\" /></td>\n                  <td className=\"px-3\"><span className=\"block h-2.5 w-12 animate-pulse rounded bg-zinc-100 motion-reduce:animate-none dark:bg-white/8\" /></td>\n                  <td className=\"px-3\"><span className=\"block h-2.5 w-8 animate-pulse rounded bg-zinc-100 motion-reduce:animate-none dark:bg-white/8\" /></td>\n                </>\n              )}\n            </tr>\n          ))}\n        </tbody>\n      </table>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "confidence-uncertainty-badge",
+      "name": "Confidence & Uncertainty Badge",
+      "category": "streaming-reasoning",
+      "categoryName": "Streaming & Reasoning",
+      "states": [
+        "idle",
+        "done"
+      ],
+      "description": "Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer.",
+      "component": "ConfidenceUncertaintyBadge",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/confidence-uncertainty-badge",
+      "markdownUrl": "https://statecraft.dev/patterns/confidence-uncertainty-badge.md",
+      "registryUrl": "https://statecraft.dev/r/confidence-uncertainty-badge.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/confidence-uncertainty-badge",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/confidence-uncertainty-badge.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nexport default function ConfidenceUncertaintyBadge({ state }: { state?: State }) {\n  const [open, setOpen] = useState(state === \"done\");\n  const [mode, setMode] = useState<\"high\" | \"low\">(state === \"done\" ? \"high\" : \"high\");\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Confidence badge\">\n      <p className=\"text-[13px] leading-5\">Friday is the safest launch window given QA timing and support coverage.</p>\n      <div className=\"mt-3 flex gap-2\">\n        <button\n          type=\"button\"\n          onClick={() => {\n            setMode(\"high\");\n            setOpen((value) => !value);\n          }}\n          className=\"h-7 rounded-full bg-emerald-50 px-2.5 font-mono text-[11px] tabular-nums text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300\"\n        >\n          High · 94%\n        </button>\n        <button\n          type=\"button\"\n          onClick={() => {\n            setMode(\"low\");\n            setOpen(true);\n          }}\n          className=\"h-7 rounded-full bg-amber-50 px-2.5 text-[11px] font-medium text-amber-700 dark:bg-amber-500/12 dark:text-amber-300\"\n        >\n          Uncertain\n        </button>\n      </div>\n      {open && (\n        <ul className=\"mt-3 space-y-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-300\">\n          {mode === \"high\" ? (\n            <>\n              <li>QA sign-off is scheduled for Thursday.</li>\n              <li>Support coverage stays full through Monday.</li>\n            </>\n          ) : (\n            <>\n              <li>Weekend traffic forecast is still incomplete.</li>\n              <li>One dependency owner has not confirmed.</li>\n            </>\n          )}\n        </ul>\n      )}\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "branching-reply-navigator",
+      "name": "Branching Reply Navigator",
+      "category": "streaming-reasoning",
+      "categoryName": "Streaming & Reasoning",
+      "states": [
+        "idle",
+        "done"
+      ],
+      "description": "Inline switcher for cycling regenerated answer variants with a smooth crossfade.",
+      "component": "BranchingReplyNavigator",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/branching-reply-navigator",
+      "markdownUrl": "https://statecraft.dev/patterns/branching-reply-navigator.md",
+      "registryUrl": "https://statecraft.dev/r/branching-reply-navigator.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/branching-reply-navigator",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/branching-reply-navigator.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\nimport { ChevronLeft, ChevronRight } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst VARIANTS = [\n  \"Ship Friday after QA signs off on Thursday.\",\n  \"Hold until Monday so support can staff the weekend.\",\n  \"Soft-launch Friday to 10% of accounts, then expand.\",\n];\n\nexport default function BranchingReplyNavigator({ state }: { state?: State }) {\n  const [index, setIndex] = useState(state === \"done\" ? 1 : 0);\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Reply variants\">\n      <div className=\"mb-2 flex items-center justify-end gap-1\">\n        <button type=\"button\" aria-label=\"Previous variant\" onClick={() => setIndex((value) => (value + VARIANTS.length - 1) % VARIANTS.length)} className=\"grid size-7 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-white/8\">\n          <ChevronLeft className=\"size-3.5\" />\n        </button>\n        <span className=\"min-w-10 text-center font-mono text-xs tabular-nums\">{index + 1} / {VARIANTS.length}</span>\n        <button type=\"button\" aria-label=\"Next variant\" onClick={() => setIndex((value) => (value + 1) % VARIANTS.length)} className=\"grid size-7 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-white/8\">\n          <ChevronRight className=\"size-3.5\" />\n        </button>\n      </div>\n      <p key={index} className=\"min-h-12 text-[13px] leading-5 animate-in fade-in duration-200 motion-reduce:animate-none\">{VARIANTS[index]}</p>\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "guardrail-policy-notice",
+      "name": "Guardrail & Policy Block Notice",
+      "category": "approvals-control",
+      "categoryName": "Approvals & Control",
+      "states": [
+        "idle",
+        "done",
+        "error"
+      ],
+      "description": "Calm warning card explaining why a rule paused an action, with a Request override button.",
+      "component": "GuardrailPolicyNotice",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"done\" | \"error\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/guardrail-policy-notice",
+      "markdownUrl": "https://statecraft.dev/patterns/guardrail-policy-notice.md",
+      "registryUrl": "https://statecraft.dev/r/guardrail-policy-notice.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/guardrail-policy-notice",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/guardrail-policy-notice.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\nimport { ShieldAlert } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nexport default function GuardrailPolicyNotice({ state }: { state?: State }) {\n  const [requested, setRequested] = useState(state === \"done\");\n  const blocked = state !== \"done\" || !requested;\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-left text-zinc-950 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-zinc-50\" aria-label=\"Guardrail notice\">\n      <div className=\"flex items-start gap-2.5\">\n        <ShieldAlert className=\"mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400\" />\n        <div>\n          <p className=\"text-[13px] font-semibold\">Action paused by policy</p>\n          <p className=\"mt-1 text-[13px] leading-5 text-zinc-700 dark:text-zinc-300\">\n            Production deploys need a human owner. This run can continue on staging.\n          </p>\n        </div>\n      </div>\n      {requested ? (\n        <p className=\"mt-3 text-xs text-zinc-600 dark:text-zinc-300\">Override requested · waiting on an admin.</p>\n      ) : (\n        <button type=\"button\" onClick={() => setRequested(true)} className=\"mt-3 h-8 rounded-lg bg-zinc-950 px-3 text-xs font-medium text-white dark:bg-zinc-50 dark:text-zinc-950\">\n          Request override\n        </button>\n      )}\n      {state === \"error\" && blocked && <p className=\"mt-2 text-xs text-rose-600\">Override denied. The deploy stayed blocked.</p>}\n    </section>\n  );\n}\n"
+    },
+    {
+      "slug": "incident-rollback-card",
+      "name": "Incident & Rollback Alert Card",
+      "category": "multi-agent-artifacts",
+      "categoryName": "Multi-Agent & Artifacts",
+      "states": [
+        "idle",
+        "error",
+        "done"
+      ],
+      "description": "Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback.",
+      "component": "IncidentRollbackCard",
+      "dependencies": [],
+      "props": [
+        {
+          "name": "state",
+          "type": "\"idle\" | \"error\" | \"done\" | undefined",
+          "required": false,
+          "description": "Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop."
+        }
+      ],
+      "url": "https://statecraft.dev/patterns/incident-rollback-card",
+      "markdownUrl": "https://statecraft.dev/patterns/incident-rollback-card.md",
+      "registryUrl": "https://statecraft.dev/r/incident-rollback-card.json",
+      "apiUrl": "https://statecraft.dev/api/patterns/incident-rollback-card",
+      "install": "npx shadcn@latest add https://statecraft.dev/r/incident-rollback-card.json",
+      "source": "\"use client\";\n\nimport { useState } from \"react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst BARS = [8, 10, 9, 14, 22, 28, 18, 12];\n\nexport default function IncidentRollbackCard({ state }: { state?: State }) {\n  const [open, setOpen] = useState(state === \"error\" || state === \"done\");\n  const [rolled, setRolled] = useState(state === \"done\");\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Incident rollback\">\n      <button type=\"button\" onClick={() => setOpen((value) => !value)} className=\"w-full text-left\">\n        <p className=\"text-[13px] font-semibold\">{rolled ? \"Rolled back to v18\" : \"Error rate spiked after v19\"}</p>\n        <p className=\"mt-1 text-xs text-zinc-500 dark:text-zinc-400\">{rolled ? \"Traffic is healthy again.\" : \"Prompt change landed 12 minutes ago.\"}</p>\n      </button>\n      {open && (\n        <div className=\"mt-3 border-t border-zinc-200 pt-3 dark:border-white/[0.08]\">\n          <div className=\"flex h-10 items-end gap-1\" role=\"img\" aria-label=\"Error sparkline\">\n            {BARS.map((height, index) => (\n              <span key={index} className={`w-3 rounded-sm ${index >= 4 && !rolled ? \"bg-rose-500\" : \"bg-zinc-300 dark:bg-white/20\"}`} style={{ height }} />\n            ))}\n          </div>\n          <div className=\"mt-3 rounded-lg bg-zinc-50 p-2 font-mono text-[11px] leading-5 dark:bg-[#18181B]\">\n            <p className=\"text-rose-600 dark:text-rose-400\">- model: gpt-4.1</p>\n            <p className=\"text-emerald-700 dark:text-emerald-400\">+ model: gpt-4.1-mini</p>\n          </div>\n          {!rolled && (\n            <button type=\"button\" onClick={() => setRolled(true)} className=\"mt-3 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white\">\n              Rollback\n            </button>\n          )}\n        </div>\n      )}\n    </section>\n  );\n}\n"
     }
   ]
 }

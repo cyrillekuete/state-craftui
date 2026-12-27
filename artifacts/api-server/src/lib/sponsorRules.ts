@@ -4,7 +4,7 @@ import { stripeKey } from "./stripe";
 export type Tier = SponsorshipRow["tier"];
 
 export const TIERS = {
-  category: { name: "Category Sponsor", cents: 9900, days: 30, slots: 5 },
+  category: { name: "Category Sponsor", cents: 9900, days: 30, slots: 8 },
   featured: { name: "Featured Grid Sponsor", cents: 19900, days: 30, slots: 3 },
   headline: { name: "Headline Partner", cents: 39900, days: 30, slots: 1 },
   quarterly: { name: "Quarterly Featured Bundle", cents: 49900, days: 90, slots: 3 },

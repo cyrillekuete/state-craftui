@@ -87,12 +87,14 @@ export default function Sponsor() {
   const values = form.watch();
   const selected = tierById(values.tier)!;
   const taken = overview?.takenCategories ?? [];
-  const remaining = (tier: Tier) => overview?.availability.find((item) => item.tier === tier)?.remaining;
+  const availability = Array.isArray(overview?.availability) ? overview.availability : undefined;
+  const hasAvailability = availability !== undefined && tiers.every((tier) => availability.some((item) => item.tier === tier.id));
+  const remaining = (tier: Tier) => availability?.find((item) => item.tier === tier)?.remaining;
   const soldOut = (tier: Tier) => remaining(tier) === 0;
   const categoryTaken = values.tier === "category" && taken.includes(values.categorySlug);
-  const blocked = soldOut(values.tier) || categoryTaken;
+  const blocked = !hasAvailability || soldOut(values.tier) || categoryTaken;
   // Featured and quarterly draw from the same three slots, so count them once.
-  const open = overview ? (["category", "featured", "headline"] as const).reduce((sum, tier) => sum + (remaining(tier) ?? 0), 0) : null;
+  const open = hasAvailability ? (["category", "featured", "headline"] as const).reduce((sum, tier) => sum + (remaining(tier) ?? 0), 0) : null;
 
   const pickTier = (tier: Tier) => {
     setValue("tier", tier);
@@ -173,6 +175,11 @@ export default function Sponsor() {
       </section>
 
       <section className={container} aria-label="Sponsorship tiers">
+        {!isLoading && !hasAvailability && (
+          <p className="mb-4 rounded-[12px] border border-destructive/40 px-4 py-3 text-sm text-destructive" role="alert" data-testid="text-availability-error">
+            Sponsor availability could not be loaded. Refresh the page and try again.
+          </p>
+        )}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1.12fr_1fr_1fr]">
           {tiers.map((tier) => {
             const left = remaining(tier.id);
@@ -195,11 +202,11 @@ export default function Sponsor() {
                   ))}
                 </ul>
                 <p className="mb-3 mt-auto flex min-h-5 items-center justify-between gap-2 text-[13px] text-muted-foreground" data-testid={`text-remaining-${tier.id}`}>
-                  {isLoading ? <span className="h-4 w-20 animate-pulse rounded bg-well" /> : left === undefined ? <span>{tier.slots}</span> : <><span>{gone ? "Sold out" : <><span className="font-mono text-foreground">{left}</span> left</>}</span><span>{tier.slots}</span></>}
+                  {isLoading ? <span className="h-4 w-20 animate-pulse rounded bg-well" /> : left === undefined ? <span>Availability unavailable</span> : <><span>{gone ? "Sold out" : <><span className="font-mono text-foreground">{left}</span> left</>}</span><span>{tier.slots}</span></>}
                 </p>
                 <button
                   type="button"
-                  disabled={gone}
+                  disabled={gone || !hasAvailability}
                   onClick={() => {
                     pickTier(tier.id);
                     setConfirmation(null);
@@ -235,7 +242,7 @@ export default function Sponsor() {
                 <div className="grid gap-2 sm:grid-cols-2">
                   {tiers.map((tier) => (
                     <label key={tier.id} className="flex min-h-14 cursor-pointer items-center gap-3 rounded-[12px] border border-input bg-card px-4 py-3 transition-colors hover:bg-well has-[:checked]:border-primary has-[:disabled]:pointer-events-none has-[:disabled]:opacity-45 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
-                      <input type="radio" name="tier" value={tier.id} checked={values.tier === tier.id} disabled={soldOut(tier.id)} onChange={() => pickTier(tier.id)} className="size-4 shrink-0 accent-[#2563EB]" data-testid={`radio-tier-${tier.id}`} />
+                      <input type="radio" name="tier" value={tier.id} checked={values.tier === tier.id} disabled={soldOut(tier.id) || !hasAvailability} onChange={() => pickTier(tier.id)} className="size-4 shrink-0 accent-primary" data-testid={`radio-tier-${tier.id}`} />
                       <span className="flex-1 text-sm font-medium leading-5">{tier.name}</span>
                       <span className="font-mono text-[13px] text-muted-foreground">{soldOut(tier.id) ? "Sold out" : `$${tier.price}`}</span>
                     </label>
@@ -273,7 +280,7 @@ export default function Sponsor() {
                 {textField("contactEmail", "Contact email", { type: "email", autoComplete: "email", wide: true })}
               </div>
 
-              {blocked && (
+              {blocked && hasAvailability && (
                 <p className="mt-6 text-sm text-destructive" role="alert" data-testid="text-sold-out">
                   {categoryTaken ? "That category already has a sponsor. Pick another one to continue." : `${selected.name} is sold out right now. Pick another tier to continue.`}
                 </p>

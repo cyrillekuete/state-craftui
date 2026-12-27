@@ -15,4 +15,5 @@ export const CategorySlug = {
   'tool-calls-citations': 'tool-calls-citations',
   'approvals-control': 'approvals-control',
   'multi-agent-artifacts': 'multi-agent-artifacts',
+  'voice-realtime': 'voice-realtime',
 } as const;

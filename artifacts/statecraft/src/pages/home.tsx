@@ -153,7 +153,7 @@ export default function Home() {
               Every pattern is a single React and Tailwind file in the shadcn registry format. It lands in your repo, and you edit it like anything else there.
             </p>
             <a href={asset("llms.txt")} className={`${btn()} mt-8`} data-testid="link-llms">Read llms.txt</a>
-            <p className="mt-3 max-w-[40ch] text-sm leading-6 text-muted-foreground">A plain index of all 20 patterns and their install commands, for your agent to read.</p>
+            <p className="mt-3 max-w-[40ch] text-sm leading-6 text-muted-foreground">A plain index of all {patterns.length} patterns and their install commands, for your agent to read.</p>
           </div>
           <div className="min-w-0 space-y-10">
             <div>

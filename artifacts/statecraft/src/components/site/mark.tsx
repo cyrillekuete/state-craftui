@@ -1,17 +1,11 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { asset } from "@/lib/site";
 
 /** queued, running, done */
 export function Mark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 46 16" fill="none" aria-hidden="true" className={cn("h-4 w-auto", className)}>
-      <circle cx="7" cy="8" r="5" stroke="currentColor" strokeWidth="2" opacity="0.35" />
-      <circle className="mark-pulse" cx="22.5" cy="8" r="5" fill="currentColor" />
-      <rect x="32" y="1.5" width="13" height="13" rx="4" fill="currentColor" />
-      <path d="m35.6 8.2 2 2 3.8-4.2" stroke="hsl(var(--background))" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return <img src={asset("statecraft-logo.png")} alt="Statecraft" draggable={false} className={cn("h-6 w-auto object-contain", className)} />;
 }
 
 export type Phase = "queued" | "running" | "done";

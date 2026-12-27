@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 export type Theme = "light" | "dark";
 const KEY = "statecraft-theme";
-const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({ theme: "light", toggle: () => {} });
+const ThemeContext = createContext<{ theme: Theme; toggle: (origin?: HTMLElement | null) => void }>({ theme: "light", toggle: () => {} });
 
 function readSaved(): Theme | null {
   try {
@@ -15,9 +15,7 @@ function readSaved(): Theme | null {
 
 function apply(theme: Theme) {
   const root = document.documentElement;
-  root.classList.add("theme-switching");
   root.classList.toggle("dark", theme === "dark");
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -36,14 +34,42 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => query.removeEventListener("change", follow);
   }, []);
 
-  const toggle = useCallback(() => {
+  const toggle = useCallback((origin?: HTMLElement | null) => {
     const next: Theme = document.documentElement.classList.contains("dark") ? "light" : "dark";
     try {
       localStorage.setItem(KEY, next);
     } catch {
       // Private mode: the choice simply lasts for this visit.
     }
-    setTheme(next);
+    const root = document.documentElement;
+    const rect = origin?.getBoundingClientRect();
+    if (rect) {
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.ceil(Math.max(
+        Math.hypot(x, y),
+        Math.hypot(window.innerWidth - x, y),
+        Math.hypot(x, window.innerHeight - y),
+        Math.hypot(window.innerWidth - x, window.innerHeight - y),
+      ));
+      root.style.setProperty("--theme-origin-x", `${x}px`);
+      root.style.setProperty("--theme-origin-y", `${y}px`);
+      root.style.setProperty("--theme-reveal-radius", `${radius}px`);
+    }
+
+    const update = () => {
+      apply(next);
+      setTheme(next);
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      update();
+    } else if ("startViewTransition" in document) {
+      (document as Document & { startViewTransition: (callback: () => void) => unknown }).startViewTransition(update);
+    } else {
+      root.classList.add("theme-fallback-transition");
+      update();
+      window.setTimeout(() => root.classList.remove("theme-fallback-transition"), 620);
+    }
   }, []);
 
   const value = useMemo(() => ({ theme, toggle }), [theme, toggle]);

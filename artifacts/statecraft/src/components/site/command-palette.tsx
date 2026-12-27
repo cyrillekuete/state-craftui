@@ -44,7 +44,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
             <div className="flex items-center gap-3 border-b px-5">
               <Search aria-hidden="true" className="size-4 text-faint" />
               <Command.Input
-                placeholder="Search 20 patterns"
+                placeholder={`Search ${patterns.length} patterns`}
                 data-testid="input-command-search"
                 className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-faint"
               />

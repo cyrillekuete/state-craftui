@@ -56,3 +56,14 @@
   Install: npx shadcn@latest add https://statecraft.dev/r/split-artifact-drawer.json
 - [Agent Spend & Health Pill](https://statecraft.dev/patterns/agent-spend-health-pill): Header telemetry pill with run cost, success rate and active runs that expands into a breakdown.
   Install: npx shadcn@latest add https://statecraft.dev/r/agent-spend-health-pill.json
+
+## Voice & Realtime
+
+- [Voice Waveform & Turn-State Orb](https://statecraft.dev/patterns/voice-waveform-orb): Tactile voice orb and bar visualizer that morph between Listening, Thinking and Speaking, with state switching and replay.
+  Install: npx shadcn@latest add https://statecraft.dev/r/voice-waveform-orb.json
+- [Live Transcript & Interruption Stream](https://statecraft.dev/patterns/live-transcript-interruption): Streaming conversation captions with mono timestamps and an animated user barge-in that interrupts the AI sentence.
+  Install: npx shadcn@latest add https://statecraft.dev/r/live-transcript-interruption.json
+- [Voice Mode Switcher Bar](https://statecraft.dev/patterns/voice-mode-switcher): Compact Text, Voice Memo and Live Call selector with a simulated recording timer, waveform, mute and end controls.
+  Install: npx shadcn@latest add https://statecraft.dev/r/voice-mode-switcher.json
+- [Call Summary & Action-Item Card](https://statecraft.dev/patterns/call-summary-action-card): Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions.
+  Install: npx shadcn@latest add https://statecraft.dev/r/call-summary-action-card.json

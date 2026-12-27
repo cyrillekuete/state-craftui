@@ -8,7 +8,7 @@ export const btn = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground hover:bg-[#1d4fd0]",
+        primary: "bg-primary text-primary-foreground hover:bg-[#dc1732] dark:bg-primary dark:text-primary-foreground dark:hover:bg-[#dc1732]",
         outline: "border bg-card text-foreground hover:bg-well",
         quiet: "text-muted-foreground hover:bg-well hover:text-foreground",
       },

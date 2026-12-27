@@ -21,6 +21,10 @@ export const categories = [
   {
     "slug": "multi-agent-artifacts",
     "name": "Multi-Agent & Artifacts"
+  },
+  {
+    "slug": "voice-realtime",
+    "name": "Voice & Realtime"
   }
 ] as const;
 
@@ -248,6 +252,34 @@ export const patterns: PatternMeta[] = [
       "running"
     ],
     "description": "Header telemetry pill with run cost, success rate and active runs that expands into a breakdown."
+  },
+  {
+    "slug": "voice-waveform-orb",
+    "name": "Voice Waveform & Turn-State Orb",
+    "category": "voice-realtime",
+    "states": ["idle", "running", "done"],
+    "description": "Tactile voice orb and bar visualizer that morph between Listening, Thinking and Speaking, with state switching and replay."
+  },
+  {
+    "slug": "live-transcript-interruption",
+    "name": "Live Transcript & Interruption Stream",
+    "category": "voice-realtime",
+    "states": ["idle", "running", "done"],
+    "description": "Streaming conversation captions with mono timestamps and an animated user barge-in that interrupts the AI sentence."
+  },
+  {
+    "slug": "voice-mode-switcher",
+    "name": "Voice Mode Switcher Bar",
+    "category": "voice-realtime",
+    "states": ["idle", "running", "done"],
+    "description": "Compact Text, Voice Memo and Live Call selector with a simulated recording timer, waveform, mute and end controls."
+  },
+  {
+    "slug": "call-summary-action-card",
+    "name": "Call Summary & Action-Item Card",
+    "category": "voice-realtime",
+    "states": ["idle", "running", "done"],
+    "description": "Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions."
   }
 ];
 

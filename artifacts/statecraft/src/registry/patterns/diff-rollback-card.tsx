@@ -25,7 +25,7 @@ const LINES: Line[] = [
 ];
 
 const button =
-  "flex h-8 items-center gap-1.5 rounded-[10px] px-3 text-xs font-medium transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+  "flex h-8 items-center gap-1.5 rounded-[10px] px-3 text-xs font-medium transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600";
 const secondary = `${button} border border-zinc-200 hover:bg-zinc-50 dark:border-white/[0.1] dark:hover:bg-white/[0.06]`;
 
 export default function DiffRollbackCard({ state }: { state?: State }) {
@@ -55,7 +55,7 @@ function DiffCard({ state }: { state?: State }) {
       aria-label="Proposed change to run-task.ts"
       onPointerEnter={() => setTouched(true)}
       onFocusCapture={() => setTouched(true)}
-      className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
     >
       <header className="flex h-10 items-center gap-2 px-3.5">
         <FileCode2 aria-hidden className="size-3.5 text-zinc-500 dark:text-zinc-400" />
@@ -70,7 +70,7 @@ function DiffCard({ state }: { state?: State }) {
         tabIndex={0}
         role="region"
         aria-label="Code changes"
-        className="h-[144px] overflow-x-auto overflow-y-hidden border-y border-zinc-200 bg-zinc-50 py-2 font-mono text-[11px] leading-[18px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 dark:border-white/[0.08] dark:bg-[#0c0c0e]"
+        className="h-[144px] overflow-x-auto overflow-y-hidden border-y border-zinc-200 bg-zinc-50 py-2 font-mono text-[11px] leading-[18px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rose-600 dark:border-white/[0.08] dark:bg-[#0c0c0e]"
       >
         <div className="relative w-max min-w-full">
           <AnimatePresence initial={false} mode="popLayout">

@@ -60,7 +60,7 @@ const ACTIONS = [
 const DEMO: Decision[] = ["approved", "rejected", "approved"];
 
 const button =
-  "flex h-8 items-center justify-center gap-1.5 rounded-[10px] text-xs font-medium transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+  "flex h-8 items-center justify-center gap-1.5 rounded-[10px] text-xs font-medium transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600";
 
 export default function BatchPermissionQueue({ state }: { state?: State }) {
   return <Queue key={state ?? "auto"} state={state} />;
@@ -89,7 +89,7 @@ function Queue({ state }: { state?: State }) {
       aria-label="Pending agent actions"
       onPointerEnter={() => setTouched(true)}
       onFocusCapture={() => setTouched(true)}
-      className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
     >
       <header className="flex h-7 items-center gap-2">
         <span className={`size-1.5 rounded-full ${finished ? "bg-emerald-500" : "bg-amber-500"}`} />
@@ -106,7 +106,7 @@ function Queue({ state }: { state?: State }) {
           <button
             type="button"
             onClick={() => setDecisions((d) => [...d, ...ACTIONS.slice(d.length).map((): Decision => "approved")])}
-            className={`${button} -mr-1.5 ml-auto px-2 text-blue-600 hover:bg-blue-600/[0.07] dark:text-blue-400 dark:hover:bg-blue-400/10`}
+            className={`${button} -mr-1.5 ml-auto px-2 text-rose-600 hover:bg-rose-600/[0.07] dark:text-rose-400 dark:hover:bg-rose-400/10`}
           >
             Approve all
           </button>

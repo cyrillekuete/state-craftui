@@ -48,262 +48,142 @@ Install Split Artifact Drawer with the shadcn CLI: npx shadcn@latest add https:/
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUp, ChartColumn, Code2, Eye, LoaderCircle, X } from "lucide-react";
+import { ArrowUp, Check, ChevronRight, Code2, Copy, Eye, FileChartColumnIncreasing, LoaderCircle, X } from "lucide-react";
 
-type State = "idle" | "running" | "done" | "error";
+type DemoState = "idle" | "running" | "done" | "error";
 type Version = 1 | 2;
-type View = "preview" | "code";
+type Panel = "preview" | "code";
 
-const DATA = [
-  { day: "M", value: 18 },
-  { day: "T", value: 26 },
-  { day: "W", value: 22 },
-  { day: "T", value: 41 },
-  { day: "F", value: 33 },
-  { day: "S", value: 14 },
+const SERIES = [
+  { day: "M", value: 22 }, { day: "T", value: 35 }, { day: "W", value: 29 },
+  { day: "T", value: 68 }, { day: "F", value: 47 }, { day: "S", value: 31 },
 ];
-const PEAK = 3;
-
-const CODE: Record<Version, string[]> = {
-  1: ["export function Signups() {", "  return (", "    <Bars", "      data={week}", '      x="day"', "    />", "  )", "}"],
-  2: ["export function Signups() {", "  const top = peak(week)", "  return (", "    <Bars", "      data={week}", "      highlight={top}", "    />", "  )", "}"],
+const FILES: Record<Version, string[]> = {
+  1: ["export function WeeklySignups() {", "  return (", "    <BarChart", "      data={signups}", '      x="day"', "    />", "  )", "}"],
+  2: ["export function WeeklySignups() {", "  const peak = findPeak(signups)", "  return (", "    <BarChart", "      data={signups}", "      highlight={peak.day}", "      label={peak.value}", "    />", "  )", "}"],
 };
+const PHASE = { v1: 650, ready1: 1800, prompt2: 2700, v2: 3200, ready2: 4700 };
 
-// Script timeline in milliseconds.
-const T = { v1: 600, v1Ready: 2300, ask: 3100, v2: 3700, v2Ready: 5500, loop: 6900 };
-
-export default function SplitArtifactDrawer({ state }: { state?: State }) {
-  return <Drawer key={state ?? "auto"} state={state} />;
+export default function SplitArtifactDrawer({ state, size = "default" }: { state?: DemoState; size?: "default" | "large" }) {
+  return <SplitDrawer key={state ?? "auto"} state={state} size={size} />;
 }
 
-function Drawer({ state }: { state?: State }) {
+function SplitDrawer({ state, size }: { state?: DemoState; size: "default" | "large" }) {
   const reduce = useReducedMotion();
-  const [mode, setMode] = useState<"idle" | "running" | "done">(
-    state === "idle" ? "idle" : state === "done" ? "done" : "running",
-  );
-  const [clock, setClock] = useState(0);
-  const [pickedVersion, setPickedVersion] = useState<Version | null>(null);
-  const [pickedView, setPickedView] = useState<View | null>(null);
-  const [closed, setClosed] = useState(false);
+  const [status, setStatus] = useState<"idle" | "running" | "done">(state === "idle" ? "idle" : state === "done" ? "done" : "running");
+  const [elapsed, setElapsed] = useState(0);
+  const [versionChoice, setVersionChoice] = useState<Version | null>(null);
+  const [panelChoice, setPanelChoice] = useState<Panel | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [copied, setCopied] = useState(false);
   const loop = state === "running";
+  const total = PHASE.ready2;
 
   useEffect(() => {
-    if (mode !== "running") return;
+    if (status !== "running") return;
     const start = performance.now();
-    const tick = setInterval(() => {
-      const elapsed = performance.now() - start;
-      setClock(loop ? elapsed % T.loop : elapsed);
-    }, 80);
-    const end = loop ? undefined : setTimeout(() => setMode("done"), T.v2Ready);
-    return () => {
-      clearInterval(tick);
-      clearTimeout(end);
-    };
-  }, [mode, loop]);
+    const timer = window.setInterval(() => {
+      const next = performance.now() - start;
+      setElapsed(loop ? next % (total + 900) : Math.min(next, total));
+    }, 60);
+    const finish = loop ? undefined : window.setTimeout(() => setStatus("done"), total);
+    return () => { window.clearInterval(timer); window.clearTimeout(finish); };
+  }, [status, loop, total]);
 
-  const now = mode === "done" ? T.loop : mode === "idle" ? -1 : clock;
-  const latest: Version = now >= T.v2 ? 2 : 1;
-  const version: Version = pickedVersion !== null && pickedVersion <= latest ? pickedVersion : latest;
-  const ready = version === 1 ? now >= T.v1Ready : now >= T.v2Ready;
-  const view: View = ready ? (pickedView ?? "preview") : "code";
-  const written = version === 1 ? (now - T.v1) / (T.v1Ready - T.v1) : (now - T.v2) / (T.v2Ready - T.v2);
-  const code = CODE[version].slice(0, Math.max(1, Math.ceil(Math.min(1, written) * CODE[version].length)));
-  const open = now >= T.v1 && !closed;
-  const spring = reduce ? { duration: 0 } : { type: "spring" as const, duration: 0.28, bounce: 0.08 };
+  const now = status === "idle" ? -1 : status === "done" ? total + 500 : elapsed;
+  const latest: Version = now >= PHASE.v2 ? 2 : 1;
+  const version = versionChoice && versionChoice <= latest ? versionChoice : latest;
+  const ready = version === 1 ? now >= PHASE.ready1 : now >= PHASE.ready2;
+  const showArtifact = now >= PHASE.v1 && drawerOpen;
+  const panel = panelChoice ?? (ready ? "preview" : "code");
+  const progress = version === 1
+    ? (now - PHASE.v1) / (PHASE.ready1 - PHASE.v1)
+    : (now - PHASE.v2) / (PHASE.ready2 - PHASE.v2);
+  const lines = FILES[version].slice(0, Math.max(1, Math.ceil(Math.min(1, progress) * FILES[version].length)));
+  const spring = reduce ? { duration: 0 } : { type: "spring" as const, duration: 0.34, bounce: 0.08 };
 
-  function show(v: Version) {
-    setPickedVersion(v);
-    setClosed(false);
-  }
-
-  const control =
-    "grid h-6 min-w-6 place-items-center rounded-md px-1 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-35";
-  const on = "bg-zinc-200 text-zinc-950 dark:bg-white/[0.14] dark:text-zinc-50";
-  const off = "text-zinc-500 enabled:hover:text-zinc-950 dark:text-zinc-400 dark:enabled:hover:text-zinc-50";
+  const restart = () => {
+    setElapsed(0);
+    setVersionChoice(null);
+    setPanelChoice(null);
+    setDrawerOpen(true);
+    setStatus("running");
+  };
+  const copyCode = async () => {
+    try { await navigator.clipboard.writeText(FILES[version].join("\n")); } catch { /* Preview still works when clipboard access is unavailable. */ }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1400);
+  };
 
   return (
-    <section
-      aria-label="Chat with artifact"
-      className="relative h-[224px] w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
-    >
-      <div className="flex h-full w-[42%] flex-col gap-2 overflow-y-auto p-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <Bubble>Chart signups for this week</Bubble>
-        {mode === "idle" && (
-          <button
-            type="button"
-            onClick={() => setMode("running")}
-            className="flex h-8 items-center justify-center gap-1.5 self-end rounded-[10px] bg-blue-600 px-3 text-xs font-medium text-zinc-50 hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-          >
-            <ArrowUp aria-hidden className="size-3" />
-            Send
-          </button>
-        )}
-        {now >= T.v1 && (
-          <ArtifactChip version={1} busy={now < T.v1Ready} active={open && version === 1} onClick={() => show(1)} />
-        )}
-        {now >= T.ask && <Bubble>Make the best day stand out</Bubble>}
-        {now >= T.v2 && (
-          <ArtifactChip version={2} busy={now < T.v2Ready} active={open && version === 2} onClick={() => show(2)} />
-        )}
+    <section aria-label="Chat with artifact" className={`relative mx-auto flex w-full overflow-hidden rounded-[18px] border border-zinc-200 bg-white text-zinc-950 shadow-[0_12px_35px_-25px_rgba(0,0,0,.28)] dark:border-white/[0.1] dark:bg-[#111113] dark:text-zinc-50 ${size === "large" ? "h-[520px] max-w-none" : "h-[440px] max-w-none"} [corner-shape:squircle]`}>
+      <div className={`flex min-w-0 flex-col transition-[width,opacity] duration-300 ${showArtifact ? "w-[43%]" : "w-full"}`}>
+        <header className="flex h-9 shrink-0 items-center gap-2 border-b border-zinc-100 px-3 dark:border-white/[0.07]">
+          <span className="grid size-5 place-items-center rounded-[7px] bg-zinc-100 dark:bg-white/[0.08]"><span className="size-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100" /></span>
+          <span className="text-[10px] font-medium tracking-[-0.01em]">Workspace</span>
+          <span className="ml-auto flex items-center gap-1 text-[9px] text-zinc-400"><span className={`size-1 rounded-full ${status === "running" ? "animate-pulse bg-emerald-500 motion-reduce:animate-none" : "bg-zinc-300 dark:bg-zinc-600"}`} />{status === "running" ? "working" : status === "done" ? "ready" : "draft"}</span>
+        </header>
+        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-2.5 py-2.5">
+          <Bubble>Chart signups for this week</Bubble>
+          {status === "idle" ? <button type="button" onClick={() => setStatus("running")} className="group flex h-7 items-center gap-1.5 self-end rounded-[9px] bg-zinc-950 px-2.5 text-[10px] font-medium text-white transition-[transform,background-color] hover:-translate-y-px hover:bg-zinc-700 active:translate-y-0 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"><ArrowUp className="size-3 transition-transform group-hover:-translate-y-0.5" />Run</button> : null}
+          {now >= PHASE.v1 && <ArtifactRow version={1} latest={latest} active={drawerOpen && version === 1} busy={now < PHASE.ready1} onClick={() => { setVersionChoice(1); setDrawerOpen(true); }} />}
+          {now >= PHASE.prompt2 && <Bubble>Highlight the strongest day</Bubble>}
+          {now >= PHASE.v2 && <ArtifactRow version={2} latest={latest} active={drawerOpen && version === 2} busy={now < PHASE.ready2} onClick={() => { setVersionChoice(2); setDrawerOpen(true); }} />}
+          {status === "done" && <p className="mt-auto pl-1 text-[9px] text-zinc-400">Updated the chart and highlighted Thursday.</p>}
+        </div>
+        <div className="flex h-8 shrink-0 items-center gap-1.5 border-t border-zinc-100 px-2.5 dark:border-white/[0.07]">
+          <span className="min-w-0 flex-1 truncate text-[9px] text-zinc-400">Ask for a change…</span>
+          <button type="button" aria-label="Replay artifact conversation" onClick={restart} className="grid size-5 place-items-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/10 dark:hover:text-white"><ArrowUp className="size-3" /></button>
+        </div>
       </div>
 
-      {mode === "idle" && (
-        <div
-          aria-hidden
-          className="absolute inset-y-2.5 right-2.5 grid w-[53%] place-items-center rounded-xl border border-dashed border-zinc-200 dark:border-white/[0.1]"
-        >
-          <ChartColumn className="size-5 text-zinc-300 dark:text-zinc-600" />
-        </div>
-      )}
-
       <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ x: reduce ? 0 : "100%", opacity: reduce ? 0 : 1 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: reduce ? 0 : "100%", opacity: reduce ? 0 : 1 }}
-            transition={spring}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                e.stopPropagation();
-                setClosed(true);
-              }
-            }}
-            className="absolute inset-y-0 right-0 flex w-[58%] flex-col border-l border-zinc-200 bg-zinc-50 dark:border-white/[0.08] dark:bg-[#18181B]"
-          >
-            <header className="flex h-9 shrink-0 items-center gap-0.5 border-b border-zinc-200 px-1.5 dark:border-white/[0.08]">
-              {([1, 2] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  aria-label={`Version ${v}`}
-                  aria-pressed={version === v}
-                  disabled={v > latest}
-                  onClick={() => setPickedVersion(v)}
-                  className={`${control} font-mono ${version === v ? on : off}`}
-                >
-                  v{v}
-                </button>
-              ))}
-              <span className="mx-auto" />
-              <button
-                type="button"
-                aria-label="Preview"
-                aria-pressed={view === "preview"}
-                disabled={!ready}
-                onClick={() => setPickedView("preview")}
-                className={`${control} ${view === "preview" ? on : off}`}
-              >
-                <Eye aria-hidden className="size-3.5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Code"
-                aria-pressed={view === "code"}
-                onClick={() => setPickedView("code")}
-                className={`${control} ${view === "code" ? on : off}`}
-              >
-                <Code2 aria-hidden className="size-3.5" />
-              </button>
-              <button type="button" aria-label="Close artifact" onClick={() => setClosed(true)} className={`${control} ${off}`}>
-                <X aria-hidden className="size-3.5" />
-              </button>
-            </header>
-
-            <div className="relative min-h-0 flex-1">
-              {view === "code" ? (
-                <pre
-                  tabIndex={0}
-                  aria-label={`Version ${version} code`}
-                  className="h-full overflow-auto p-2.5 font-mono text-[10.5px] leading-[17px] text-zinc-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 dark:text-zinc-300"
-                >
-                  {code.map((line, i) => (
-                    <span key={i} className="block">
-                      {line}
-                      {!ready && i === code.length - 1 && (
-                        <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-blue-500 align-middle motion-reduce:animate-none" />
-                      )}
-                    </span>
-                  ))}
-                </pre>
-              ) : (
-                <Preview key={version} version={version} reduce={!!reduce} />
-              )}
-            </div>
-          </motion.div>
-        )}
+        {showArtifact && <motion.aside key="artifact-drawer" initial={reduce ? { opacity: 0 } : { x: 26, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 18, opacity: 0 }} transition={spring} className="absolute inset-y-0 right-0 flex w-[57%] min-w-0 flex-col border-l border-zinc-200 bg-white dark:border-white/[0.1] dark:bg-[#151517]">
+          <header className="flex h-9 shrink-0 items-center gap-1 border-b border-zinc-100 px-2 dark:border-white/[0.07]">
+            <span className="mr-auto flex min-w-0 items-center gap-1.5 text-[9px] font-medium"><FileChartColumnIncreasing className="size-3 text-zinc-500" /> <span className="truncate">Weekly signups</span></span>
+            {([1, 2] as const).map((item) => <button key={item} type="button" aria-label={`Version ${item}`} aria-pressed={version === item} disabled={item > latest} onClick={() => setVersionChoice(item)} className={`rounded-md px-1.5 py-1 font-mono text-[9px] transition-colors disabled:opacity-35 ${version === item ? "bg-zinc-100 text-zinc-950 dark:bg-white/[0.12] dark:text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-white/[0.08] dark:hover:text-white"}`}>v{item}</button>)}
+            <span className="mx-1 h-3 w-px bg-zinc-200 dark:bg-white/10" />
+            <PanelButton label="Preview" pressed={panel === "preview"} disabled={!ready} onClick={() => setPanelChoice("preview")}><Eye className="size-3" /></PanelButton>
+            <PanelButton label="Code" pressed={panel === "code"} onClick={() => setPanelChoice("code")}><Code2 className="size-3" /></PanelButton>
+            <button type="button" aria-label="Close artifact" onClick={() => setDrawerOpen(false)} className="ml-0.5 grid size-5 place-items-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/10 dark:hover:text-white"><X className="size-3" /></button>
+          </header>
+          <div className="relative min-h-0 flex-1 overflow-hidden">
+            <AnimatePresence mode="wait" initial={false}>
+              {panel === "code" ? <motion.div key={`code-${version}`} initial={reduce ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: reduce ? 0 : 0.16 }} className="h-full overflow-auto px-2.5 py-2 font-mono text-[8.5px] leading-[15px] text-zinc-600 dark:text-zinc-300">
+                {lines.map((line, i) => <div key={i} className="flex gap-2"><span className="w-3 shrink-0 select-none text-right text-zinc-300 dark:text-zinc-600">{i + 1}</span><span>{line}{!ready && i === lines.length - 1 && <span className="ml-0.5 inline-block h-2.5 w-1 animate-pulse rounded-sm bg-[#FA243E] align-middle motion-reduce:animate-none" />}</span></div>)}
+                <button type="button" onClick={copyCode} className="mt-2 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[8px] text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/10 dark:hover:text-white">{copied ? <Check className="size-2.5 text-emerald-500" /> : <Copy className="size-2.5" />}{copied ? "Copied" : "Copy code"}</button>
+              </motion.div> : <motion.div key={`preview-${version}`} initial={reduce ? false : { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.985 }} transition={{ duration: reduce ? 0 : 0.2 }} className="h-full">
+                <ChartPreview version={version} reduce={!!reduce} />
+              </motion.div>}
+            </AnimatePresence>
+            {!ready && <div className="absolute inset-0 grid place-items-center bg-white/55 backdrop-blur-[1px] dark:bg-[#151517]/55"><span className="flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white/90 px-2 py-1 text-[8px] text-zinc-500 shadow-sm dark:border-white/10 dark:bg-zinc-900/90 [corner-shape:squircle]"><LoaderCircle className="size-2.5 animate-spin motion-reduce:animate-none" /> Building preview</span></div>}
+          </div>
+          <footer className="flex h-7 shrink-0 items-center justify-between border-t border-zinc-100 px-2.5 text-[8px] text-zinc-400 dark:border-white/[0.07]"><span className="flex items-center gap-1"><span className="size-1 rounded-full bg-emerald-500" /> synced</span><button type="button" onClick={() => setDrawerOpen(false)} className="inline-flex items-center gap-0.5 transition-colors hover:text-zinc-900 dark:hover:text-white">Close <ChevronRight className="size-2.5" /></button></footer>
+        </motion.aside>}
       </AnimatePresence>
     </section>
   );
 }
 
 function Bubble({ children }: { children: string }) {
-  return (
-    <p className="shrink-0 self-end rounded-xl rounded-br-[4px] bg-zinc-100 px-2.5 py-1.5 text-[11.5px] leading-4 dark:bg-white/[0.08]">
-      {children}
-    </p>
-  );
+  return <p className="max-w-[95%] self-end rounded-[10px] rounded-br-[3px] bg-zinc-100 px-2 py-1.5 text-[9px] leading-[13px] dark:bg-white/[0.08]">{children}</p>;
 }
 
-function ArtifactChip({
-  version,
-  busy,
-  active,
-  onClick,
-}: {
-  version: Version;
-  busy: boolean;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`Open signups chart version ${version}`}
-      className={`flex h-8 w-full shrink-0 items-center gap-1.5 rounded-[10px] border px-2 text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ${
-        active
-          ? "border-zinc-400 dark:border-white/25"
-          : "border-zinc-200 hover:border-zinc-300 dark:border-white/[0.08] dark:hover:border-white/[0.16]"
-      }`}
-    >
-      {busy ? (
-        <LoaderCircle aria-hidden className="size-3 shrink-0 animate-spin text-blue-500 motion-reduce:animate-none" />
-      ) : (
-        <ChartColumn aria-hidden className="size-3 shrink-0 text-emerald-500" />
-      )}
-      <span className="truncate font-medium">Signups</span>
-      <span className="ml-auto font-mono text-zinc-500 dark:text-zinc-400">v{version}</span>
-    </button>
-  );
+function ArtifactRow({ version, latest, active, busy, onClick }: { version: Version; latest: Version; active: boolean; busy: boolean; onClick: () => void }) {
+  return <motion.button layout type="button" onClick={onClick} aria-label={`Open signups chart version ${version}`} className={`group flex h-7 w-full shrink-0 items-center gap-1.5 rounded-[9px] border px-2 text-left transition-[border-color,background-color,transform] duration-200 hover:-translate-y-px ${active ? "border-zinc-300 bg-white shadow-[0_2px_8px_-5px_rgba(0,0,0,.25)] dark:border-white/20 dark:bg-white/[0.04]" : "border-zinc-200 hover:border-zinc-300 dark:border-white/[0.08] dark:hover:border-white/20"}`}>
+    {busy ? <LoaderCircle className="size-3 shrink-0 animate-spin text-zinc-400 motion-reduce:animate-none" /> : <FileChartColumnIncreasing className="size-3 shrink-0 text-zinc-500" />}
+    <span className="truncate text-[9px] font-medium">Weekly signups</span><span className="ml-auto font-mono text-[8px] text-zinc-400">v{version}</span><ChevronRight className={`size-2.5 text-zinc-300 transition-transform group-hover:translate-x-0.5 ${active ? "translate-x-0.5" : ""}`} />
+  </motion.button>;
 }
 
-function Preview({ version, reduce }: { version: Version; reduce: boolean }) {
-  return (
-    <div className="flex h-full flex-col p-3">
-      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{version === 2 ? "Best day, Thursday" : "Signups"}</p>
-      <p className="font-mono text-lg font-medium leading-6 tabular-nums">{version === 2 ? "41" : "154"}</p>
-      <div className="mt-2 flex min-h-0 flex-1 items-end gap-1.5" role="img" aria-label="Bar chart of signups by day, highest on Thursday">
-        {DATA.map((d, i) => (
-          <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <motion.div
-              initial={reduce ? false : { scaleY: 0 }}
-              animate={{ scaleY: 1 }}
-              transition={{ type: "spring", duration: 0.28, bounce: 0.1, delay: i * 0.025 }}
-              style={{ height: `${(d.value / 41) * 80}%` }}
-              className={`w-full origin-bottom rounded-[3px] ${
-                version === 2
-                  ? i === PEAK
-                    ? "bg-blue-600"
-                    : "bg-zinc-200 dark:bg-white/[0.14]"
-                  : "bg-zinc-400 dark:bg-zinc-500"
-              }`}
-            />
-            <span className="font-mono text-[10px] leading-3 text-zinc-500 dark:text-zinc-400">{d.day}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+function PanelButton({ label, pressed, disabled, onClick, children }: { label: string; pressed: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return <button type="button" aria-label={label} aria-pressed={pressed} disabled={disabled} onClick={onClick} className={`grid size-5 place-items-center rounded-md transition-[background-color,color,transform] hover:-translate-y-px disabled:opacity-35 ${pressed ? "bg-zinc-100 text-zinc-900 dark:bg-white/[0.12] dark:text-white" : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/10 dark:hover:text-white"}`}>{children}</button>;
+}
+
+function ChartPreview({ version, reduce }: { version: Version; reduce: boolean }) {
+  return <div className="flex h-full flex-col px-2.5 pb-2 pt-2.5"><div className="flex items-start justify-between"><div><p className="text-[8px] text-zinc-400">Total this week</p><motion.p key={version} initial={reduce ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} className="mt-0.5 font-mono text-[16px] font-medium leading-5 tabular-nums">154 <span className="text-[8px] font-sans font-normal text-emerald-600">+18%</span></motion.p></div><span className="rounded-md border border-zinc-200 px-1.5 py-1 text-[7px] text-zinc-500 dark:border-white/10 dark:text-zinc-400">Last 7 days</span></div>
+    <div className="mt-auto flex min-h-0 flex-1 items-end gap-1.5 border-b border-zinc-100 pb-1 dark:border-white/[0.07]" role="img" aria-label="Signups by day, peaking Thursday">{SERIES.map((point, i) => { const peak = i === 3; const highlighted = version === 2 && peak; return <div key={`${point.day}-${i}`} className="flex h-full flex-1 flex-col items-center justify-end gap-1"><div className="relative flex h-[82%] w-full items-end"><motion.div initial={reduce ? false : { height: 0 }} animate={{ height: `${point.value / 68 * 100}%` }} transition={{ type: "spring", duration: 0.48, bounce: 0.08, delay: reduce ? 0 : i * 0.035 }} className={`w-full rounded-t-[4px] transition-colors duration-200 ${highlighted ? "bg-[#FA243E] shadow-[0_3px_8px_-4px_rgba(250,36,62,.7)]" : version === 1 && peak ? "bg-zinc-700 dark:bg-zinc-300" : "bg-zinc-200 dark:bg-white/[0.14]"}`} />{highlighted && <motion.span initial={reduce ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} className="absolute -top-4 left-1/2 -translate-x-1/2 rounded bg-zinc-950 px-1 py-px font-mono text-[7px] text-white dark:bg-white dark:text-zinc-950">41</motion.span>}</div><span className={`font-mono text-[7px] ${highlighted ? "font-semibold text-zinc-900 dark:text-white" : "text-zinc-400"}`}>{point.day}</span></div>; })}</div>
+    <div className="flex items-center justify-between pt-1.5 text-[7px] text-zinc-400"><span>Signups</span><span className="inline-flex items-center gap-1"><span className={`size-1 rounded-full ${version === 2 ? "bg-[#FA243E]" : "bg-zinc-700 dark:bg-zinc-300"}`} />{version === 2 ? "Peak highlighted" : "Daily total"}</span></div>
+  </div>;
 }
 ```

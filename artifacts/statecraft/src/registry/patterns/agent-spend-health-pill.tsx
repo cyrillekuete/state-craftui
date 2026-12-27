@@ -14,7 +14,7 @@ const RUNS = [
 ];
 const ACTIVE_RUNS = 3;
 const SPLIT = [
-  { label: "Model calls", share: 0.71, color: "bg-blue-600" },
+  { label: "Model calls", share: 0.71, color: "bg-rose-600" },
   { label: "Tools", share: 0.21, color: "bg-zinc-500 dark:bg-zinc-400" },
   { label: "Embeddings", share: 0.08, color: "bg-zinc-300 dark:bg-zinc-600" },
 ];
@@ -55,7 +55,7 @@ function SpendPill({ state }: { state?: State }) {
   return (
     <section
       aria-label="Agent runs"
-      className="relative h-[224px] w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="relative h-[440px] w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]"
     >
       <div
         onPointerDown={() => (touched.current = true)}
@@ -80,11 +80,11 @@ function SpendPill({ state }: { state?: State }) {
             aria-controls={panelId}
             aria-label={`Run cost $${cost.toFixed(2)}, 98.4% success, ${active} active. Toggle breakdown`}
             onClick={() => setOpen((v) => !v)}
-            className="flex h-8 items-center gap-2 rounded-full border border-zinc-200 bg-white pl-2.5 pr-2 font-mono text-xs tabular-nums transition hover:border-zinc-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-white/[0.1] dark:bg-[#18181B] dark:hover:border-white/20"
+            className="flex h-8 items-center gap-2 rounded-full border border-zinc-200 bg-white pl-2.5 pr-2 font-mono text-xs tabular-nums transition hover:border-zinc-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:border-white/[0.1] dark:bg-[#18181B] dark:hover:border-white/20"
           >
             <span
               className={`size-1.5 rounded-full ${
-                running ? "animate-pulse bg-blue-500 motion-reduce:animate-none" : "bg-zinc-400 dark:bg-zinc-500"
+                running ? "animate-pulse bg-rose-500 motion-reduce:animate-none" : "bg-zinc-400 dark:bg-zinc-500"
               }`}
             />
             <span className="font-medium">${cost.toFixed(2)}</span>
@@ -153,7 +153,7 @@ function SpendPill({ state }: { state?: State }) {
               {live ? (
                 <LoaderCircle
                   aria-label="Running"
-                  className="size-3.5 animate-spin text-blue-500 motion-reduce:animate-none"
+                  className="size-3.5 animate-spin text-rose-500 motion-reduce:animate-none"
                 />
               ) : (
                 <Check aria-label="Done" className="size-3.5 text-emerald-500" strokeWidth={2.5} />

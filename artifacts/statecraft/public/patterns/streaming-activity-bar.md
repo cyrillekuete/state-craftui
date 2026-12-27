@@ -65,7 +65,7 @@ const TOTAL = LABELS.length * LABEL_MS;
 
 const DOT: Record<Phase, string> = {
   idle: "bg-zinc-400 dark:bg-zinc-500",
-  running: "bg-blue-500",
+  running: "bg-rose-500",
   done: "bg-emerald-500",
   stopped: "bg-amber-500",
 };
@@ -121,10 +121,10 @@ export default function StreamingActivityBar({
           };
 
   return (
-    <div className="mx-auto flex h-12 w-full max-w-md items-center gap-2.5 rounded-2xl border border-zinc-200 bg-white pr-2 pl-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+    <div className="mx-auto flex h-[440px] w-full max-w-none items-center gap-2.5 rounded-2xl border border-zinc-200 bg-white pr-2 pl-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       <span className="relative size-2 shrink-0">
         {phase === "running" && (
-          <span className="absolute inset-0 animate-ping rounded-full bg-blue-500/60 motion-reduce:hidden" />
+          <span className="absolute inset-0 animate-ping rounded-full bg-rose-500/60 motion-reduce:hidden" />
         )}
         <span className={`absolute inset-0 rounded-full transition-colors duration-200 ${DOT[phase]}`} />
       </span>
@@ -151,7 +151,7 @@ export default function StreamingActivityBar({
       <button
         type="button"
         onClick={action.run}
-        className="flex h-8 w-[82px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-zinc-100 text-xs font-medium text-zinc-800 transition-[background-color,transform] outline-none hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB] active:scale-[0.97] dark:bg-white/8 dark:text-zinc-100 dark:hover:bg-white/12"
+        className="flex h-8 w-[82px] shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-zinc-100 text-xs font-medium text-zinc-800 transition-[background-color,transform] outline-none hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#FA243E] active:scale-[0.97] dark:bg-white/8 dark:text-zinc-100 dark:hover:bg-white/12"
       >
         <action.Icon className={`size-3 ${phase === "done" ? "" : "fill-current"}`} />
         {action.text}

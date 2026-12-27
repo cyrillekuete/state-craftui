@@ -85,10 +85,10 @@ export default function CallSummaryActionCard({ state }: { state?: "idle" | "run
   }, [status]);
   const active = decisions.reduce((found, d, i) => (position >= d.at ? i : found), -1);
 
-  return <section className="w-full max-w-[480px] rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6" aria-label="Call summary">
+  return <section className="w-full max-w-none rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6 h-[440px]" aria-label="Call summary">
     <header><p className="text-sm font-semibold">Product sync</p><p className="mt-1 text-xs text-muted-foreground">Today at 10:32, 2 participants</p></header>
     <div className="mt-4 flex items-center gap-3 rounded-2xl bg-well p-3">
-      <button type="button" onClick={() => { if (position >= LENGTH) setPosition(0); setPlaying(!playing); }} aria-label={playing ? "Pause recording" : "Play recording"} className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground text-background transition hover:scale-105 active:scale-90"><span key={String(playing)} className="animate-in zoom-in-50 duration-200">{playing ? <Pause className="size-4" /> : <Play className="size-4" />}</span></button>
+      <button type="button" onClick={() => { if (position >= LENGTH) setPosition(0); setPlaying(!playing); }} aria-label={playing ? "Pause recording" : "Play recording"} className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground text-background transition hover:scale-105 active:scale-90 motion-reduce:transform-none"><span key={String(playing)} className="animate-in zoom-in-50 duration-200 motion-reduce:animate-none">{playing ? <Pause className="size-4" /> : <Play className="size-4" />}</span></button>
       <label className="relative flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-between rounded-lg focus-within:ring-2 focus-within:ring-ring">
         {Array.from({ length: BARS }, (_, i) => <span key={i} aria-hidden className={`w-0.5 rounded-full transition-all duration-200 ${(i / BARS) * LENGTH < position ? "bg-foreground" : "bg-foreground/20"}`} style={{ height: 6 + Math.abs(Math.sin(i * 1.3) * Math.cos(i * 0.37)) * 26 }} />)}
         <input type="range" min={0} max={LENGTH} step={1} value={position} onChange={(e) => setPosition(Number(e.target.value))} aria-label="Call audio position" aria-valuetext={time(position)} className="absolute inset-0 w-full cursor-pointer opacity-0" />

@@ -74,7 +74,7 @@ export default function VoiceModeSwitcher({ state }: { state?: "idle" | "running
   const finish = (note: string) => { setSent(note); setOn(false); setTicks(0); };
   const time = clock(ticks / 5);
 
-  return <section className="w-full max-w-[470px] rounded-3xl border bg-card p-4 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-5" aria-label="Voice mode selector">
+  return <section className="w-full max-w-none rounded-3xl border bg-card p-4 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-5 h-[440px]" aria-label="Voice mode selector">
     <div className="relative grid grid-cols-3 rounded-2xl bg-well p-1" role="group" aria-label="Response mode">
       <span aria-hidden className="absolute inset-y-1 left-1 w-[calc((100%-.5rem)/3)] rounded-xl bg-card shadow-sm transition-transform duration-500 ease-[cubic-bezier(.34,1.4,.64,1)] motion-reduce:transition-none" style={{ transform: `translateX(${mode * 100}%)` }} />
       {modes.map(({ name, Icon }, i) => <button key={name} type="button" onClick={() => select(i)} aria-pressed={mode === i} className="relative flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-muted-foreground transition active:scale-95 aria-pressed:text-foreground"><Icon className="size-3.5" />{name}</button>)}

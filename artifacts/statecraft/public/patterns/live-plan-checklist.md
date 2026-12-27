@@ -67,7 +67,7 @@ const FAILED_STEP = 2;
 const FAILED_AT = (STARTS[FAILED_STEP] ?? 0) + 800;
 
 const BUTTON =
-  "flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]";
+  "flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#FA243E]";
 
 function initial(state?: Phase): Run {
   if (state === "idle") return { phase: "idle", from: 0, loop: false };
@@ -92,7 +92,7 @@ function StatusMark({ status, reduce }: { status: StepStatus; reduce: boolean })
             <span className="size-3.5 rounded-full border-[1.5px] border-zinc-300 dark:border-zinc-600" />
           )}
           {status === "running" && (
-            <span className="size-4 animate-spin rounded-full border-2 border-blue-500/25 border-t-blue-500 motion-reduce:animate-none" />
+            <span className="size-4 animate-spin rounded-full border-2 border-rose-500/25 border-t-rose-500 motion-reduce:animate-none" />
           )}
           {status === "done" && (
             <span className="grid size-[18px] place-items-center rounded-md bg-emerald-500 text-white">
@@ -145,14 +145,14 @@ export default function LivePlanChecklist({
   const complete = statuses.filter((status) => status === "done").length;
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-[18px] border border-zinc-200 bg-white p-2 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+    <div className="mx-auto w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-2 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]">
       <div className="flex h-9 items-center justify-between pr-1 pl-2.5">
         <p className="text-[13px] font-semibold tracking-tight">Move billing to v2</p>
         {run.phase === "idle" ? (
           <button
             type="button"
             onClick={() => setRun({ phase: "running", from: 0, loop: false })}
-            className={`${BUTTON} bg-[#2563EB] text-white hover:bg-blue-700`}
+            className={`${BUTTON} bg-[#FA243E] text-white hover:bg-rose-700`}
           >
             <Play className="size-3 fill-current" />
             Run plan
@@ -187,7 +187,7 @@ export default function LivePlanChecklist({
               aria-label={`${step.title}, ${status}`}
               className={`flex h-[38px] items-center gap-2.5 rounded-xl pr-2 pl-2.5 transition-colors duration-200 ${
                 status === "running"
-                  ? "bg-blue-50 dark:bg-blue-500/10"
+                  ? "bg-rose-50 dark:bg-rose-500/10"
                   : status === "failed"
                     ? "bg-rose-50 dark:bg-rose-500/10"
                     : ""

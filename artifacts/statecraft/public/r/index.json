@@ -349,6 +349,7 @@
       "title": "Trace Waterfall Mini-View",
       "description": "Timeline bars showing latency and cost per LLM or tool call, highlighting the slowest step.",
       "dependencies": [
+        "motion",
         "lucide-react"
       ],
       "categories": [

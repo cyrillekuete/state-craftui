@@ -18,7 +18,7 @@ const OUTPUT = {
 };
 const FAILURE = { error: "index_unavailable", status: 503 };
 
-const FOCUS = "outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB]";
+const FOCUS = "outline-none focus-visible:outline-2 focus-visible:outline-[#FA243E]";
 
 /** Colors keys, strings and numbers without a syntax highlighting dependency. */
 function Json({ value }: { value: unknown }) {
@@ -29,7 +29,7 @@ function Json({ value }: { value: unknown }) {
         let color = "";
         if (/^".*:$/.test(part)) color = "text-zinc-900 dark:text-zinc-100";
         else if (part.startsWith('"')) color = "text-emerald-700 dark:text-emerald-400";
-        else if (/^-?\d/.test(part)) color = "text-blue-700 dark:text-blue-400";
+        else if (/^-?\d/.test(part)) color = "text-rose-700 dark:text-rose-400";
         return (
           <span key={index} className={color}>
             {part}
@@ -111,7 +111,7 @@ export default function ToolCallAccordion({
   }
 
   return (
-    <div className="mx-auto flex h-[230px] w-full max-w-md flex-col text-left text-zinc-950 dark:text-zinc-50">
+    <div className="flex h-[440px] w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white p-5 text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
       <button
         type="button"
         aria-expanded={open}
@@ -120,7 +120,7 @@ export default function ToolCallAccordion({
           autoOpen.current = false;
           setOpen((value) => !value);
         }}
-        className={`relative z-10 flex h-11 w-full shrink-0 items-center gap-2.5 rounded-[14px] border border-zinc-200 bg-white px-3 shadow-sm shadow-zinc-900/4 transition-colors hover:bg-zinc-50 focus-visible:outline-offset-2 dark:border-white/[0.08] dark:bg-[#111113] dark:hover:bg-[#18181b] ${FOCUS}`}
+        className={`relative z-10 flex h-11 w-full shrink-0 items-center gap-2.5 rounded-[14px] border border-zinc-200 bg-white px-3 shadow-sm shadow-zinc-900/4 transition-[border-color,box-shadow,transform] duration-200 hover:bg-zinc-50 focus-visible:outline-offset-2 dark:border-white/[0.08] dark:bg-[#111113] dark:hover:bg-[#18181b] [corner-shape:squircle] ${FOCUS}`}
       >
         <span className="relative grid size-4 shrink-0 place-items-center">
           <AnimatePresence initial={false}>
@@ -134,7 +134,7 @@ export default function ToolCallAccordion({
             >
               {phase === "idle" && <Wrench className="size-4 text-zinc-500 dark:text-zinc-400" />}
               {phase === "running" && (
-                <LoaderCircle className="size-4 animate-spin text-blue-500 motion-reduce:animate-none" />
+                <LoaderCircle className="size-4 animate-spin text-rose-500 motion-reduce:animate-none" />
               )}
               {phase === "done" && <Check className="size-4 text-emerald-500" strokeWidth={2.75} />}
               {phase === "error" && <X className="size-4 text-rose-500" strokeWidth={2.75} />}

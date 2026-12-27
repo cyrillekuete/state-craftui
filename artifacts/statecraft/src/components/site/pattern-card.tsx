@@ -18,12 +18,14 @@ function PreviewFallback({ resetError }: ErrorFallbackProps) {
   );
 }
 
-export function PatternDemo({ slug, state, runKey }: { slug: string; state?: PatternState; runKey: string | number }) {
+export function PatternDemo({ slug, state, runKey, size }: { slug: string; state?: PatternState; runKey: string | number; size?: "default" | "large" }) {
   const Demo = getPatternComponent(slug);
   if (!Demo) return <p className="text-center text-sm text-muted-foreground">This demo is not available right now.</p>;
   return (
     <ErrorBoundary FallbackComponent={PreviewFallback} resetKey={runKey}>
-      <Demo key={runKey} state={state} />
+      <div className={size === "large" ? "w-full" : undefined} style={{ zoom: size === "large" && slug !== "split-artifact-drawer" ? 1.2 : undefined }}>
+        <Demo key={runKey} state={state} size={size} />
+      </div>
     </ErrorBoundary>
   );
 }

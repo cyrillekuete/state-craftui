@@ -145,7 +145,7 @@ export default function ModelReasoningPicker({
   const level = EFFORTS[effort] ?? EFFORTS[0]!;
 
   return (
-    <div className="relative mx-auto h-[228px] w-full max-w-md rounded-[18px] border border-zinc-200 bg-white p-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+    <div className="relative mx-auto h-[440px] w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       <button
         type="button"
         role="combobox"
@@ -161,7 +161,7 @@ export default function ModelReasoningPicker({
         }}
         onKeyDown={onKeyDown}
         onBlur={() => setOpen(false)}
-        className="flex h-10 w-full items-center gap-2 rounded-xl border border-zinc-200 pr-2.5 pl-3 text-[13px] font-medium transition-colors outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB] dark:border-white/10 dark:hover:bg-white/5"
+        className="flex h-10 w-full items-center gap-2 rounded-xl border border-zinc-200 pr-2.5 pl-3 text-[13px] font-medium transition-[background-color,border-color,transform] duration-200 outline-none hover:-translate-y-px hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#FA243E] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-white/10 dark:hover:border-white/20 dark:hover:bg-white/5"
       >
         <span className="truncate">{model.name}</span>
         <span className="ml-auto flex shrink-0 gap-1 font-mono text-[11px] font-normal text-zinc-600 tabular-nums dark:text-zinc-300">
@@ -188,7 +188,7 @@ export default function ModelReasoningPicker({
           {EFFORTS.map((item, index) => (
             <label
               key={item.label}
-              className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-[10px] text-xs font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#2563EB] ${
+              className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-[10px] text-xs font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#FA243E] ${
                 index === effort
                   ? "text-zinc-950 dark:text-zinc-50"
                   : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
@@ -213,7 +213,7 @@ export default function ModelReasoningPicker({
                       bar > index
                         ? "bg-zinc-300 dark:bg-zinc-600"
                         : index === effort
-                          ? "bg-[#2563EB] dark:bg-blue-400"
+                          ? "bg-[#FA243E] dark:bg-rose-400"
                           : "bg-zinc-500 dark:bg-zinc-400"
                     }`}
                   />
@@ -261,11 +261,11 @@ export default function ModelReasoningPicker({
                 onPointerEnter={() => setActive(index)}
                 onClick={() => choose(index)}
                 className={`flex h-[38px] cursor-pointer items-center gap-2 rounded-lg px-2 ${
-                  index === active ? "bg-zinc-100 dark:bg-white/8" : ""
+                  index === active ? "bg-zinc-100 dark:bg-white/8" : "hover:bg-zinc-50 dark:hover:bg-white/5"
                 }`}
               >
                 <Check
-                  className={`size-3.5 shrink-0 text-[#2563EB] dark:text-blue-400 ${index === selected ? "" : "opacity-0"}`}
+                  className={`size-3.5 shrink-0 text-[#FA243E] dark:text-rose-400 ${index === selected ? "" : "opacity-0"}`}
                   strokeWidth={2.5}
                 />
                 <span className="min-w-0">

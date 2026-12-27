@@ -73,12 +73,12 @@ function RunTree({ state }: { state?: State }) {
           : focused.result;
 
   const action =
-    "flex h-7 shrink-0 items-center gap-1.5 rounded-[10px] border border-zinc-200 px-2.5 text-xs font-medium transition hover:bg-zinc-50 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-white/[0.1] dark:hover:bg-white/[0.06]";
+    "flex h-7 shrink-0 items-center gap-1.5 rounded-[10px] border border-zinc-200 px-2.5 text-xs font-medium transition hover:bg-zinc-50 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:border-white/[0.1] dark:hover:bg-white/[0.06]";
 
   return (
     <section
       aria-label="Subagent run"
-      className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
     >
       <header className="flex h-10 items-center gap-2.5">
         <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900">
@@ -116,7 +116,7 @@ function RunTree({ state }: { state?: State }) {
                 initial={false}
                 animate={{ opacity: visible ? 1 : 0.4, x: visible || reduce ? 0 : -6 }}
                 transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.28, bounce: 0.12 }}
-                className={`flex h-9 w-full items-center gap-2 rounded-[10px] px-2 text-left text-xs transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ${
+                className={`flex h-9 w-full items-center gap-2 rounded-[10px] px-2 text-left text-xs transition-colors focus-visible:outline-2 focus-visible:outline-rose-600 ${
                   focus === i ? "bg-zinc-100 dark:bg-white/[0.07]" : "hover:bg-zinc-50 dark:hover:bg-white/[0.04]"
                 }`}
               >
@@ -169,7 +169,7 @@ function StatusIcon({ status }: { status: Status }) {
     return (
       <LoaderCircle
         aria-label="Running"
-        className="size-3.5 shrink-0 animate-spin text-blue-500 motion-reduce:animate-none"
+        className="size-3.5 shrink-0 animate-spin text-rose-500 motion-reduce:animate-none"
       />
     );
   if (status === "done")

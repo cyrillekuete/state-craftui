@@ -102,7 +102,7 @@ export default function VoiceWaveformOrb({ state }: { state?: "idle" | "running"
   const color = `rgb(${current.rgb})`;
   const pick = (i: number) => { setAuto(false); setTurn(i); };
   return (
-    <section className="w-full max-w-[430px] rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6" aria-label="Voice turn state demo">
+    <section className="w-full max-w-none rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6 h-[440px]" aria-label="Voice turn state demo">
       <div className="flex flex-col items-center pb-6 pt-4">
         <div className="relative grid size-32 place-items-center">
           <span ref={glow} aria-hidden className="absolute -inset-3 rounded-full blur-2xl transition-colors duration-700" style={{ backgroundColor: color }} />
@@ -111,7 +111,7 @@ export default function VoiceWaveformOrb({ state }: { state?: "idle" | "running"
               const on = !done && i === turn;
               return <Icon key={name} aria-hidden className="col-start-1 row-start-1 size-8 transition-all duration-500 motion-reduce:transition-none" style={{ opacity: on ? 1 : 0, transform: on ? "none" : "scale(.5) rotate(-30deg)", transitionTimingFunction: spring }} />;
             })}
-            {done && <Check aria-hidden className="col-start-1 row-start-1 size-9 animate-in zoom-in-50 duration-300" />}
+          {done && <Check aria-hidden className="col-start-1 row-start-1 size-9 animate-in zoom-in-50 duration-300 motion-reduce:animate-none" />}
           </span>
         </div>
         <div className="mt-6 flex h-12 items-center gap-1" aria-hidden>

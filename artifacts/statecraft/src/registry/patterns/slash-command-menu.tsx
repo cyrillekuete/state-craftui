@@ -139,7 +139,7 @@ export default function SlashCommandMenu({
   }
 
   return (
-    <div className="mx-auto flex h-[230px] w-full max-w-md flex-col gap-2 text-left text-zinc-950 dark:text-zinc-50">
+    <div className="mx-auto flex h-[440px] w-full max-w-none flex-col gap-2 text-left text-zinc-950 dark:text-zinc-50">
       <div className="relative min-h-0 flex-1">
         <AnimatePresence initial={false}>
           {open ? (
@@ -149,7 +149,7 @@ export default function SlashCommandMenu({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.98 }}
               transition={spring}
-              className="absolute inset-x-0 bottom-0 flex max-h-full origin-bottom flex-col overflow-hidden rounded-[18px] border border-zinc-200 bg-white shadow-lg shadow-zinc-900/6 dark:border-white/[0.08] dark:bg-[#111113] dark:shadow-black/30"
+              className="absolute inset-x-0 bottom-0 flex max-h-full origin-bottom flex-col overflow-hidden rounded-[18px] border border-zinc-200 bg-white shadow-lg shadow-zinc-900/6 dark:border-white/[0.08] dark:bg-[#111113] dark:shadow-black/30 [corner-shape:squircle]"
             >
               <div
                 ref={list}
@@ -175,7 +175,7 @@ export default function SlashCommandMenu({
                       }}
                       onClick={() => choose(item)}
                       className={`flex h-8 cursor-pointer items-center gap-2 rounded-[10px] px-2 text-xs ${
-                        index === active ? "bg-zinc-100 dark:bg-white/8" : ""
+                        index === active ? "bg-zinc-100 dark:bg-white/8" : "hover:bg-zinc-50 dark:hover:bg-white/5"
                       }`}
                     >
                       <item.Icon className="size-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
@@ -224,7 +224,7 @@ export default function SlashCommandMenu({
         </AnimatePresence>
       </div>
 
-      <div className="flex h-11 shrink-0 items-center gap-2 rounded-[14px] border border-zinc-200 bg-white px-3 shadow-sm shadow-zinc-900/4 transition-colors focus-within:border-[#2563EB] dark:border-white/[0.08] dark:bg-[#111113] dark:focus-within:border-blue-500">
+      <div className="flex h-11 shrink-0 items-center gap-2 rounded-[14px] border border-zinc-200 bg-white px-3 shadow-sm shadow-zinc-900/4 transition-colors focus-within:border-[#FA243E] dark:border-white/[0.08] dark:bg-[#111113] dark:focus-within:border-rose-500">
         <AnimatePresence initial={false}>
           {command && (
             <motion.span
@@ -232,7 +232,7 @@ export default function SlashCommandMenu({
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={spring}
-              className="shrink-0 rounded-lg bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 dark:bg-blue-500/12 dark:text-blue-300"
+              className="shrink-0 rounded-lg bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"
             >
               /{command.name}
             </motion.span>
@@ -265,7 +265,7 @@ export default function SlashCommandMenu({
           aria-label="Run"
           disabled={open || (!command && !value.trim())}
           onClick={run}
-          className="grid size-7 shrink-0 place-items-center rounded-[10px] bg-[#2563EB] text-white transition-[opacity,background-color,transform] outline-none hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] active:scale-95 disabled:bg-zinc-100 disabled:text-zinc-500 dark:disabled:bg-white/8 dark:disabled:text-zinc-400"
+          className="grid size-7 shrink-0 place-items-center rounded-[10px] bg-[#FA243E] text-white shadow-sm shadow-rose-500/20 transition-[opacity,background-color,transform,box-shadow] outline-none hover:-translate-y-px hover:bg-rose-700 hover:shadow-md hover:shadow-rose-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E] active:scale-95 motion-reduce:transition-none motion-reduce:hover:translate-y-0 disabled:bg-zinc-100 disabled:text-zinc-500 disabled:shadow-none dark:disabled:bg-white/8 dark:disabled:text-zinc-400"
         >
           <CornerDownLeft className="size-3.5" />
         </button>

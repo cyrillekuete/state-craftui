@@ -61,8 +61,8 @@ const COMPACTED: Usage = [8_200, 24_100, 15_900];
 
 const SEGMENTS = [
   { label: "System", color: "bg-zinc-800 dark:bg-zinc-200" },
-  { label: "Files", color: "bg-[#2563EB] dark:bg-blue-500" },
-  { label: "Messages", color: "bg-blue-300 dark:bg-blue-300/60" },
+  { label: "Files", color: "bg-[#FA243E] dark:bg-rose-500" },
+  { label: "Messages", color: "bg-rose-300 dark:bg-rose-300/60" },
 ];
 
 const sum = (usage: Usage) => usage[0] + usage[1] + usage[2];
@@ -167,7 +167,7 @@ export default function ContextWindowMeter({
   };
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-[18px] border border-zinc-200 bg-white p-4 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+    <div className="mx-auto w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-4 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]">
       <div className="flex items-end justify-between">
         <div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Context used</p>
@@ -183,10 +183,10 @@ export default function ContextWindowMeter({
           type="button"
           disabled={phase === "running" || phase === "filling"}
           onClick={() => (phase === "done" ? restore() : compact())}
-          className="flex h-8 w-[112px] items-center justify-center gap-1.5 rounded-[10px] border border-zinc-200 text-xs font-medium transition-[background-color,transform,opacity] outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] active:scale-[0.97] disabled:pointer-events-none disabled:text-zinc-500 dark:border-white/10 dark:hover:bg-white/5 dark:disabled:text-zinc-400"
+          className="flex h-8 w-[112px] items-center justify-center gap-1.5 rounded-[10px] border border-zinc-200 text-xs font-medium transition-[background-color,transform,opacity] outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E] active:scale-[0.97] disabled:pointer-events-none disabled:text-zinc-500 dark:border-white/10 dark:hover:bg-white/5 dark:disabled:text-zinc-400"
         >
           {phase === "running" ? (
-            <LoaderCircle className="size-3.5 animate-spin text-blue-500 motion-reduce:animate-none" />
+            <LoaderCircle className="size-3.5 animate-spin text-rose-500 motion-reduce:animate-none" />
           ) : phase === "done" ? (
             <Undo2 className="size-3.5" />
           ) : (

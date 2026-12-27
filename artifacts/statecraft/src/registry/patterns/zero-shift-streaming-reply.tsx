@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowUp, Check, Copy, RefreshCw, Square } from "lucide-react";
+import { ArrowUp, Check, Copy, RefreshCw, Sparkles, Square } from "lucide-react";
 
 type Phase = "idle" | "running" | "done";
 
@@ -19,7 +19,7 @@ const TOKENS = REPLY.match(/\S+\s*/g) ?? [];
 const TOKEN_MS = 75;
 
 const BUTTON =
-  "flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-zinc-600 transition-colors outline-none hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:text-zinc-300 dark:hover:bg-white/8 dark:hover:text-zinc-50";
+  "flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-zinc-600 transition-colors outline-none hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-[#FA243E] dark:text-zinc-300 dark:hover:bg-white/8 dark:hover:text-zinc-50";
 
 function Words({ text }: { text: string }) {
   return text
@@ -163,7 +163,7 @@ export default function ZeroShiftStreamingReply({
   }
 
   return (
-    <div className="mx-auto flex h-[230px] w-full max-w-md flex-col overflow-hidden rounded-[18px] border border-zinc-200 bg-white text-left shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113]">
+    <div className="mx-auto flex h-[440px] w-full max-w-none flex-col overflow-hidden rounded-[18px] border border-zinc-200 bg-white text-left shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] [corner-shape:squircle]">
       <div
         ref={body}
         aria-busy={phase === "running"}
@@ -173,6 +173,18 @@ export default function ZeroShiftStreamingReply({
         }}
         className="min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-2 text-[13px] leading-5 text-zinc-700 [scrollbar-width:thin] dark:text-zinc-300"
       >
+        <div className="mb-2.5 flex h-5 items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+          <span className="grid size-5 place-items-center rounded-md bg-rose-50 text-[#FA243E] dark:bg-rose-500/10 dark:text-rose-300">
+            <Sparkles className="size-3" />
+          </span>
+          Assistant
+          {phase === "running" && (
+            <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-medium text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">
+              <span className="size-1.5 animate-pulse rounded-full bg-[#FA243E] motion-reduce:animate-none" />
+              Streaming
+            </span>
+          )}
+        </div>
         {phase === "idle" ? (
           <div className="flex h-full flex-col justify-end">
             <p className="text-lg leading-6 font-medium tracking-tight text-balance text-zinc-950 dark:text-zinc-50">
@@ -183,7 +195,7 @@ export default function ZeroShiftStreamingReply({
           <>
             <Markdown text={text} />
             {phase === "running" && count === 0 && (
-              <span className="mt-1 block size-2 animate-pulse rounded-full bg-blue-500 motion-reduce:animate-none" />
+              <span className="mt-1 block size-2 animate-pulse rounded-full bg-rose-500 motion-reduce:animate-none" />
             )}
           </>
         )}
@@ -194,7 +206,7 @@ export default function ZeroShiftStreamingReply({
           <button
             type="button"
             onClick={() => stream()}
-            className="ml-1.5 flex h-7 items-center gap-1.5 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white transition-colors outline-none hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+            className="ml-1.5 flex h-7 items-center gap-1.5 rounded-lg bg-[#FA243E] px-2.5 text-xs font-medium text-white transition-colors outline-none hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]"
           >
             <ArrowUp className="size-3.5" />
             Ask

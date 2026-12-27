@@ -98,7 +98,7 @@ export default function AutonomyLevelSwitcher(_props: { state?: State }) {
   }
 
   return (
-    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]">
       <h3 id={`${id}-label`} className="text-[13px] font-medium">
         Agent autonomy
       </h3>
@@ -121,7 +121,7 @@ export default function AutonomyLevelSwitcher(_props: { state?: State }) {
             aria-checked={value === i}
             tabIndex={value === i ? 0 : -1}
             onClick={() => setValue(i)}
-            className={`relative h-8 whitespace-nowrap rounded-[9px] px-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 ${
+            className={`relative h-8 whitespace-nowrap rounded-[9px] px-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-rose-600 ${
               value === i
                 ? "text-zinc-950 dark:text-zinc-50"
                 : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"

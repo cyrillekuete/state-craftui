@@ -72,7 +72,7 @@ function Shelf({ state }: { state?: State }) {
   return (
     <section
       aria-label="Sources"
-      className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
     >
       <header className="flex h-6 items-center gap-2 px-0.5">
         <Library aria-hidden className="size-3.5 text-zinc-500 dark:text-zinc-400" />
@@ -90,7 +90,7 @@ function Shelf({ state }: { state?: State }) {
         <span className="ml-auto flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
           {mode === "running" && (
             <>
-              <span className="size-1.5 animate-pulse rounded-full bg-blue-500 motion-reduce:animate-none" />
+              <span className="size-1.5 animate-pulse rounded-full bg-rose-500 motion-reduce:animate-none" />
               Reading
               <span className="font-mono tabular-nums">{(ms / 1000).toFixed(1)}s</span>
             </>
@@ -132,7 +132,7 @@ function Shelf({ state }: { state?: State }) {
               initial={reduce || mode === "done" ? false : { opacity: 0, x: 28 }}
               animate={{ opacity: 1, x: 0 }}
               transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.28, bounce: 0.12 }}
-              className={`flex h-[100px] w-[128px] shrink-0 flex-col rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${
+              className={`flex h-[100px] w-[128px] shrink-0 flex-col rounded-xl border p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-600 ${
                 activeIndex === i
                   ? "border-zinc-400 bg-zinc-50 dark:border-white/25 dark:bg-white/[0.06]"
                   : "border-zinc-200 hover:border-zinc-300 dark:border-white/[0.08] dark:hover:border-white/[0.16]"
@@ -146,7 +146,7 @@ function Shelf({ state }: { state?: State }) {
                   <span
                     role="img"
                     aria-label="Reading"
-                    className="size-1.5 animate-pulse rounded-full bg-blue-500 motion-reduce:animate-none"
+                    className="size-1.5 animate-pulse rounded-full bg-rose-500 motion-reduce:animate-none"
                   />
                 )}
               </span>

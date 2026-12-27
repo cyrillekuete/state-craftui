@@ -101,7 +101,7 @@ function RetryCard({ state }: { state?: State }) {
   return (
     <section
       aria-label="Tool call search_web"
-      className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
     >
       <header className="flex h-7 items-center gap-2.5">
         <span className="relative grid size-7 shrink-0 place-items-center">
@@ -117,7 +117,7 @@ function RetryCard({ state }: { state?: State }) {
                   ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
                   : phase === "done"
                     ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                    : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
               }`}
             >
               {phase === "error" && <TriangleAlert aria-hidden className="size-3.5" />}
@@ -206,7 +206,7 @@ function RetryCard({ state }: { state?: State }) {
               type="button"
               aria-expanded={details}
               onClick={() => setDetails((v) => !v)}
-              className="-ml-1.5 flex h-8 items-center gap-1 rounded-[10px] px-2 text-xs text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-zinc-400 dark:hover:bg-white/[0.06]"
+              className="-ml-1.5 flex h-8 items-center gap-1 rounded-[10px] px-2 text-xs text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-rose-600 dark:text-zinc-400 dark:hover:bg-white/[0.06]"
             >
               Response
               <ChevronDown
@@ -223,7 +223,7 @@ function RetryCard({ state }: { state?: State }) {
               <button
                 type="button"
                 onClick={retry}
-                className="flex h-8 items-center gap-1.5 rounded-[10px] bg-zinc-900 px-3 text-xs font-medium text-zinc-50 transition active:scale-[0.97] hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-300"
+                className="flex h-8 items-center gap-1.5 rounded-[10px] bg-zinc-900 px-3 text-xs font-medium text-zinc-50 transition active:scale-[0.97] hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-300"
               >
                 <RotateCw aria-hidden className="size-3" />
                 Retry

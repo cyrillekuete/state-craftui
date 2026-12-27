@@ -17,7 +17,7 @@ const DEFAULT_CHIPS: Chip[] = [
 ];
 const MENTION = /(^|\s)@([\w.-]*)$/;
 const FOCUS =
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]";
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#FA243E]";
 
 export default function SmartAgentComposer({
   state,
@@ -157,7 +157,7 @@ export default function SmartAgentComposer({
   }
 
   return (
-    <div className="relative mx-auto flex h-[228px] w-full max-w-md flex-col justify-end gap-2.5 text-left">
+    <div className="relative mx-auto flex h-[440px] w-full max-w-none flex-col justify-end gap-2.5 text-left">
       <div className="flex min-h-0 flex-1 flex-col items-end justify-end overflow-hidden px-1" aria-live="polite">
         <AnimatePresence initial={false}>
           {sent && (
@@ -197,7 +197,7 @@ export default function SmartAgentComposer({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={spring}
-            className="absolute top-0 left-0 z-10 w-52 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg shadow-zinc-900/8 dark:border-white/10 dark:bg-zinc-900 dark:shadow-black/40"
+            className="absolute top-0 left-0 z-10 w-52 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg shadow-zinc-900/8 dark:border-white/10 dark:bg-zinc-900 dark:shadow-black/40 [corner-shape:squircle]"
           >
             {matches.map((file, index) => (
               <li
@@ -221,7 +221,7 @@ export default function SmartAgentComposer({
         )}
       </AnimatePresence>
 
-      <div className="shrink-0 rounded-[18px] border border-zinc-200 bg-white p-2.5 shadow-sm shadow-zinc-900/4 transition-colors focus-within:border-zinc-400 dark:border-white/[0.08] dark:bg-[#111113] dark:focus-within:border-white/25">
+      <div className="group flex min-h-0 flex-1 flex-col rounded-[18px] border border-zinc-200 bg-white p-4 shadow-sm shadow-zinc-900/4 focus-within:border-[#FA243E]/50 focus-within:shadow-[0_0_0_3px_rgba(250,36,62,0.08)] dark:border-white/[0.08] dark:bg-[#111113] dark:focus-within:border-rose-400/50">
         <div className="mb-2 flex h-6 gap-1.5 overflow-x-auto [scrollbar-width:none]">
           <AnimatePresence initial={false}>
             {chips.map((chip) => (
@@ -233,7 +233,7 @@ export default function SmartAgentComposer({
                 transition={spring}
                 className={`flex h-6 shrink-0 items-center gap-1 rounded-lg pr-0.5 pl-1.5 text-[11px] font-medium ${
                   chip.kind === "context"
-                    ? "bg-blue-50 text-blue-700 dark:bg-blue-500/12 dark:text-blue-300"
+                    ? "bg-rose-50 text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"
                     : "bg-zinc-100 text-zinc-700 dark:bg-white/8 dark:text-zinc-300"
                 }`}
               >
@@ -278,7 +278,7 @@ export default function SmartAgentComposer({
             setText(event.target.value);
           }}
           onKeyDown={onKeyDown}
-          className="block w-full resize-none bg-transparent px-1 text-[13px] leading-5 text-zinc-950 outline-none placeholder:text-zinc-500 dark:text-zinc-50 dark:placeholder:text-zinc-400"
+          className="block min-h-[180px] w-full flex-1 resize-none bg-transparent px-1 text-[13px] leading-5 text-zinc-950 outline-none placeholder:text-zinc-500 dark:text-zinc-50 dark:placeholder:text-zinc-400"
         />
 
         <div className="mt-1.5 flex items-center gap-0.5">
@@ -306,7 +306,7 @@ export default function SmartAgentComposer({
             onClick={() => send(text, chips.length)}
             className={`grid size-7 place-items-center rounded-[10px] transition-[background-color,color,transform] active:scale-95 ${FOCUS} ${
               canSend
-                ? "bg-[#2563EB] text-white hover:bg-blue-700"
+                ? "bg-[#FA243E] text-white shadow-sm shadow-rose-500/20 hover:-translate-y-px hover:bg-rose-700 hover:shadow-md hover:shadow-rose-500/25 motion-reduce:hover:translate-y-0"
                 : phase === "done"
                   ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
                   : "bg-zinc-100 text-zinc-500 dark:bg-white/8 dark:text-zinc-400"

@@ -63,15 +63,15 @@ const INITIAL: Params = {
 };
 
 const button =
-  "flex h-8 items-center justify-center gap-1.5 rounded-[10px] px-3 text-xs font-medium transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
-const primary = `${button} bg-blue-600 text-zinc-50 hover:bg-blue-700`;
+  "flex h-8 items-center justify-center gap-1.5 rounded-[10px] px-3 text-xs font-medium transition active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600";
+const primary = `${button} bg-rose-600 text-zinc-50 hover:bg-rose-700`;
 const secondary = `${button} border border-zinc-200 hover:bg-zinc-50 dark:border-white/[0.1] dark:hover:bg-white/[0.06]`;
 const quiet = `${button} text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/[0.06]`;
 
 const STATUS: Record<Phase, { label: string; dot: string }> = {
   pending: { label: "Needs approval", dot: "bg-amber-500" },
   editing: { label: "Editing", dot: "bg-amber-500" },
-  sending: { label: "Sending", dot: "bg-blue-500 animate-pulse motion-reduce:animate-none" },
+  sending: { label: "Sending", dot: "bg-rose-500 animate-pulse motion-reduce:animate-none" },
   sent: { label: "Sent", dot: "bg-emerald-500" },
   denied: { label: "Denied", dot: "bg-rose-500" },
 };
@@ -124,7 +124,7 @@ function ApprovalCard({ state }: { state?: State }) {
         }
       }}
       aria-label="Approve send_email"
-      className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
     >
       <header className="flex h-7 items-center gap-2.5">
         <span className="grid size-7 place-items-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300">
@@ -152,7 +152,7 @@ function ApprovalCard({ state }: { state?: State }) {
                 type={field === "to" ? "email" : "text"}
                 value={draft[field]}
                 onChange={(e) => setDraft({ ...draft, [field]: e.target.value })}
-                className="-ml-1.5 h-6 min-w-0 rounded-md border border-zinc-300 bg-white px-1.5 outline-none focus-visible:border-blue-600 focus-visible:ring-1 focus-visible:ring-blue-600 dark:border-white/[0.14] dark:bg-[#111113]"
+                className="-ml-1.5 h-6 min-w-0 rounded-md border border-zinc-300 bg-white px-1.5 outline-none focus-visible:border-rose-600 focus-visible:ring-1 focus-visible:ring-rose-600 dark:border-white/[0.14] dark:bg-[#111113]"
               />
             ) : (
               <span title={params[field]} className={`truncate ${phase === "denied" ? "line-through" : ""}`}>
@@ -207,7 +207,7 @@ function ApprovalCard({ state }: { state?: State }) {
             )}
             {phase === "sending" && (
               <span className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
-                <LoaderCircle aria-hidden className="size-3.5 animate-spin text-blue-500 motion-reduce:animate-none" />
+                <LoaderCircle aria-hidden className="size-3.5 animate-spin text-rose-500 motion-reduce:animate-none" />
                 Approved, sending now
               </span>
             )}

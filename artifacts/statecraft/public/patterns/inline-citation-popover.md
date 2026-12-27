@@ -83,7 +83,7 @@ const POPOVER_WIDTH = 236;
 const POPOVER_HEIGHT = 104;
 
 const FOCUS =
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]";
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#FA243E]";
 
 export default function InlineCitationPopover({
   state,
@@ -183,7 +183,7 @@ export default function InlineCitationPopover({
           setPopover(null);
         }
       }}
-      className="relative mx-auto flex h-[230px] w-full max-w-md flex-col rounded-[18px] border border-zinc-200 bg-white px-4 pt-3.5 pb-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="relative mx-auto flex h-[440px] w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white px-4 pt-3.5 pb-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]"
     >
       {phase === "idle" ? (
         <>
@@ -193,7 +193,7 @@ export default function InlineCitationPopover({
           <button
             type="button"
             onClick={() => stream()}
-            className={`mt-3 flex h-7 items-center gap-1.5 self-start rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 ${FOCUS}`}
+            className={`mt-3 flex h-7 items-center gap-1.5 self-start rounded-lg bg-[#FA243E] px-2.5 text-xs font-medium text-white transition-colors hover:bg-rose-700 ${FOCUS}`}
           >
             <ArrowUp className="size-3.5" />
             Ask
@@ -234,7 +234,7 @@ export default function InlineCitationPopover({
                     onClick={() => show(index)}
                     className={`inline-grid h-[18px] min-w-[18px] place-items-center rounded-md px-1 align-[1px] font-mono text-[11px] leading-none tabular-nums transition-colors ${FOCUS} ${
                       selected
-                        ? "bg-[#2563EB] text-white"
+                        ? "bg-[#FA243E] text-white"
                         : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-white/10 dark:text-zinc-200 dark:hover:bg-white/15"
                     }`}
                   >
@@ -247,7 +247,7 @@ export default function InlineCitationPopover({
           <p className="mt-2 flex h-4 shrink-0 items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
             <span
               className={`size-1.5 rounded-full ${
-                phase === "running" ? "animate-pulse bg-blue-500 motion-reduce:animate-none" : "bg-emerald-500"
+                phase === "running" ? "animate-pulse bg-rose-500 motion-reduce:animate-none" : "bg-emerald-500"
               }`}
             />
             {cited} {cited === 1 ? "source" : "sources"} cited

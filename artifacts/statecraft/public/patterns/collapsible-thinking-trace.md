@@ -62,7 +62,7 @@ const STEPS = [
 const TOTAL = 6400;
 
 const FOCUS =
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]";
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]";
 
 export default function CollapsibleThinkingTrace({
   state,
@@ -118,7 +118,7 @@ export default function CollapsibleThinkingTrace({
   const seconds = `${(elapsed / 1000).toFixed(1)}s`;
 
   return (
-    <div className="mx-auto flex h-[230px] w-full max-w-md flex-col rounded-[18px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+    <div className="mx-auto flex h-[440px] w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       {phase === "idle" ? (
         <button
           type="button"
@@ -136,14 +136,14 @@ export default function CollapsibleThinkingTrace({
           onClick={() => setOpen((value) => !value)}
           className={`flex h-8 shrink-0 items-center gap-2 self-start rounded-full border px-3 text-xs font-medium transition-colors ${FOCUS} ${
             phase === "running"
-              ? "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100/70 dark:border-blue-400/20 dark:bg-blue-500/10 dark:text-blue-200 dark:hover:bg-blue-500/15"
+              ? "border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100/70 dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/15"
               : "border-zinc-200 hover:bg-zinc-50 dark:border-white/10 dark:hover:bg-white/5"
           }`}
         >
           <span
             className={`size-2 rounded-full ${
               phase === "running"
-                ? "animate-pulse bg-blue-500 motion-reduce:animate-none"
+                ? "animate-pulse bg-rose-500 motion-reduce:animate-none"
                 : "bg-emerald-500"
             }`}
           />
@@ -179,11 +179,13 @@ export default function CollapsibleThinkingTrace({
                     {index < visible.length - 1 && (
                       <span className="absolute top-5 bottom-0.5 left-[7px] w-px bg-zinc-200 dark:bg-white/12" />
                     )}
-                    <step.Icon
-                      className={`mt-px size-[15px] shrink-0 ${
-                        working ? "text-blue-500" : "text-zinc-500 dark:text-zinc-400"
+                    <span
+                      className={`relative z-[1] grid size-[15px] shrink-0 place-items-center rounded-full bg-white ring-4 ring-white dark:bg-[#111113] dark:ring-[#111113] ${
+                        working ? "text-rose-500" : "text-zinc-500 dark:text-zinc-400"
                       }`}
-                    />
+                    >
+                      <step.Icon className="size-[13px]" />
+                    </span>
                     <span className="min-w-0">
                       <span className="block truncate text-[13px] leading-[17px] font-medium">{step.title}</span>
                       <span className="block truncate text-xs leading-4 text-zinc-500 dark:text-zinc-400">

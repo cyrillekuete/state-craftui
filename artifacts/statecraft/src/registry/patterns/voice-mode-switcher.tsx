@@ -1,28 +1,56 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Mic, MicOff, PhoneOff, Type, AudioLines } from "lucide-react";
+import { ArrowUp, AudioLines, Check, Mic, MicOff, Pause, Phone, PhoneOff, Play, Type } from "lucide-react";
 
-type Mode = "Text" | "Voice Memo" | "Live Call";
-const bars = [8, 14, 10, 20, 13, 17, 9, 22, 12, 16, 8, 19, 11, 15, 9, 20, 13, 7, 16, 10, 18, 11, 15, 8];
-const clock = (n: number) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+const modes = [{ name: "Text", Icon: Type }, { name: "Voice memo", Icon: Mic }, { name: "Live call", Icon: AudioLines }] as const;
+const clock = (n: number) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, "0")}`;
+const press = "grid size-10 shrink-0 place-items-center rounded-full transition duration-200 hover:scale-105 active:scale-90 disabled:opacity-40 motion-reduce:transform-none";
 
-export default function VoiceModeSwitcher() {
-  const [mode, setMode] = useState<Mode>("Voice Memo");
-  const [seconds, setSeconds] = useState(0);
+export default function VoiceModeSwitcher({ state }: { state?: "idle" | "running" | "done" }) {
+  const [mode, setMode] = useState(1);
+  const [ticks, setTicks] = useState(0); // fifths of a second
+  const [on, setOn] = useState(state !== "idle" && state !== "done");
   const [muted, setMuted] = useState(false);
-  const [ended, setEnded] = useState(false);
+  const [text, setText] = useState("");
+  const [sent, setSent] = useState("");
+
+  const select = (i: number) => { setMode(i); setTicks(0); setOn(i > 0); setMuted(false); };
   useEffect(() => {
-    if (mode !== "Voice Memo" || ended) return;
-    const id = window.setInterval(() => setSeconds((n) => n + 1), 1000);
+    setMode(1); setOn(state !== "idle" && state !== "done"); setTicks(0);
+    setSent(state === "done" ? "Voice memo added, 0:12" : "");
+  }, [state]);
+  useEffect(() => {
+    if (!on) return;
+    const id = window.setInterval(() => setTicks((n) => n + 1), 200);
     return () => window.clearInterval(id);
-  }, [mode, ended]);
-  const select = (item: Mode) => { setMode(item); setEnded(false); };
-  return <section className="w-full max-w-[470px] rounded-2xl border bg-card p-4 text-card-foreground shadow-sm sm:p-5" aria-label="Voice mode selector">
-    <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold">Message composer</p><p className="mt-1 text-xs text-muted-foreground">Choose how you want to respond</p></div><span className="rounded-full border px-2.5 py-1 text-[11px] text-muted-foreground">Ready</span></div>
-    <div className="mt-5 grid grid-cols-3 rounded-xl border bg-well p-1" role="group" aria-label="Response mode">{(["Text", "Voice Memo", "Live Call"] as const).map((item) => <button key={item} type="button" onClick={() => select(item)} aria-pressed={mode === item} className="flex items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 text-xs font-medium text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"><span className="hidden sm:inline">{item === "Text" ? <Type className="size-3.5" /> : item === "Voice Memo" ? <Mic className="size-3.5" /> : <AudioLines className="size-3.5" />}</span>{item}</button>)}</div>
-    <div className="mt-4 min-h-[92px] rounded-xl border bg-background p-4">
-      {mode === "Text" ? <div className="flex items-center gap-3 text-sm text-muted-foreground"><span className="grid size-8 place-items-center rounded-lg border"><Type className="size-4" /></span>Write a message… <span className="ml-auto rounded-md border px-2 py-1 text-[10px]">↵</span></div> : mode === "Voice Memo" ? <div className="flex h-full items-center gap-3"><button type="button" onClick={() => setEnded((v) => !v)} aria-label={ended ? "Resume recording" : "Pause recording"} className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><span className={`size-2.5 rounded-sm bg-current ${ended ? "" : "animate-pulse motion-reduce:animate-none"}`} /></button><div className="min-w-0 flex-1"><div className="flex items-center justify-between"><span className="text-xs font-medium">{ended ? "Recording paused" : "Recording"}</span><span className="font-mono text-xs tabular-nums text-muted-foreground">{clock(seconds)}</span></div><div className="mt-3 flex h-6 items-center justify-between gap-[3px]" role="img" aria-label="Voice memo waveform">{bars.map((h, i) => <span key={i} className={`w-1 rounded-full ${i < (seconds % bars.length) ? "bg-primary" : "bg-border"}`} style={{ height: `${h}px` }} />)}</div></div><button type="button" onClick={() => { setEnded(true); setMode("Text"); }} aria-label="Finish voice memo" className="rounded-lg border p-2 hover:bg-well"><Check className="size-4" /></button></div> : <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className={`grid size-9 place-items-center rounded-full ${ended ? "bg-well text-muted-foreground" : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"}`}><AudioLines className="size-4" /></span><div><p className="text-xs font-medium">{ended ? "Call ended" : "Live call connected"}</p><p className="mt-1 font-mono text-[11px] tabular-nums text-muted-foreground">{ended ? "00:42" : "00:42 · Alex"}</p></div></div><div className="flex gap-2"><button type="button" onClick={() => setMuted((v) => !v)} aria-label={muted ? "Unmute microphone" : "Mute microphone"} aria-pressed={muted} className="grid size-9 place-items-center rounded-full border hover:bg-well">{muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}</button><button type="button" onClick={() => setEnded(true)} aria-label="End call" className="grid size-9 place-items-center rounded-full bg-rose-600 text-white hover:bg-rose-700"><PhoneOff className="size-4" /></button></div></div>}
-    </div><p className="mt-3 text-center text-[11px] text-muted-foreground">{mode === "Voice Memo" ? "Recording is simulated locally" : mode === "Live Call" ? "Call controls are a local preview" : "Your message stays in this composer"}</p>
+  }, [on]);
+  const finish = (note: string) => { setSent(note); setOn(false); setTicks(0); };
+  const time = clock(ticks / 5);
+
+  return <section className="w-full max-w-[470px] rounded-3xl border bg-card p-4 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-5" aria-label="Voice mode selector">
+    <div className="relative grid grid-cols-3 rounded-2xl bg-well p-1" role="group" aria-label="Response mode">
+      <span aria-hidden className="absolute inset-y-1 left-1 w-[calc((100%-.5rem)/3)] rounded-xl bg-card shadow-sm transition-transform duration-500 ease-[cubic-bezier(.34,1.4,.64,1)] motion-reduce:transition-none" style={{ transform: `translateX(${mode * 100}%)` }} />
+      {modes.map(({ name, Icon }, i) => <button key={name} type="button" onClick={() => select(i)} aria-pressed={mode === i} className="relative flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-muted-foreground transition active:scale-95 aria-pressed:text-foreground"><Icon className="size-3.5" />{name}</button>)}
+    </div>
+    <div key={mode} className="mt-3 flex h-20 items-center gap-3 rounded-2xl border bg-background px-3 animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none">
+      {mode === 0 ? <form className="flex w-full items-center gap-3" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { finish("Message sent"); setText(""); } }}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message" aria-label="Message" className="min-w-0 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground" />
+        <button disabled={!text.trim()} aria-label="Send message" className={`${press} bg-foreground text-background`}><ArrowUp className="size-4" /></button>
+      </form> : mode === 1 ? <>
+        <button type="button" onClick={() => setOn(!on)} aria-label={on ? "Pause recording" : "Start recording"} className={`${press} bg-primary text-primary-foreground`}>{on ? <Pause className="size-4" /> : <Play className="size-4" />}</button>
+        <div className="flex h-9 min-w-0 flex-1 items-center justify-end gap-[3px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_30%)]" aria-hidden>
+          {Array.from({ length: 36 }, (_, i) => { const n = ticks - 35 + i; return <span key={n} className={`w-[3px] shrink-0 rounded-full transition-all duration-200 ${n > 0 ? "bg-primary" : "bg-border"}`} style={{ height: n > 0 ? 6 + Math.abs(Math.sin(n * 1.7) * Math.cos(n * 0.6)) * 28 : 4 }} />; })}
+        </div>
+        <span className="font-mono text-xs tabular-nums text-muted-foreground">{time}</span>
+        <button type="button" disabled={!ticks} onClick={() => finish(`Voice memo added, ${time}`)} aria-label="Finish voice memo" className={`${press} border`}><Check className="size-4" /></button>
+      </> : <>
+        <span className="relative grid size-10 shrink-0 place-items-center">{on && <span aria-hidden className="absolute inset-0 rounded-full bg-emerald-500/40 blur-md animate-pulse motion-reduce:animate-none" />}<AudioLines className={`relative size-5 ${on ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`} /></span>
+        <div className="min-w-0 flex-1"><p className="text-sm font-medium">{!on ? "Call ended" : muted ? "You’re muted" : "Alex is on the line"}</p><p className="font-mono text-xs tabular-nums text-muted-foreground">{time}</p></div>
+        <button type="button" disabled={!on} onClick={() => setMuted(!muted)} aria-label={muted ? "Unmute microphone" : "Mute microphone"} aria-pressed={muted} className={`${press} border aria-pressed:bg-foreground aria-pressed:text-background`}>{muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}</button>
+        <button type="button" onClick={() => { if (!on) setTicks(0); setOn(!on); setMuted(false); }} aria-label={on ? "End call" : "Call again"} className={`${press} text-white ${on ? "bg-rose-600" : "bg-emerald-600"}`}>{on ? <PhoneOff className="size-4" /> : <Phone className="size-4" />}</button>
+      </>}
+    </div>
+    <p aria-live="polite" className="mt-3 h-4 text-center text-xs text-muted-foreground">{sent && <span key={sent} className="inline-flex items-center gap-1 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none"><Check className="size-3 text-emerald-600" />{sent}</span>}</p>
   </section>;
 }

@@ -32,13 +32,13 @@ Install Live Transcript & Interruption Stream with the shadcn CLI: npx shadcn@la
 
 ## Props
 
-- `none`: `—` (optional) — This pattern owns its own interactive state. No props are required.
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
 
 ## Usage
 
 1. Install the pattern with the shadcn CLI command above.
 2. Import the default export from `@/components/statecraft/live-transcript-interruption`.
-3. Render the component and lift any selection it owns into your app state.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
 4. Replace the demo data in the file with live messages, tool calls, or citations.
 
 ## Source
@@ -47,23 +47,44 @@ Install Live Transcript & Interruption Stream with the shadcn CLI: npx shadcn@la
 "use client";
 
 import { useEffect, useState } from "react";
-import { AudioLines, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 
-export default function LiveTranscriptInterruption() {
-  const [interrupted, setInterrupted] = useState(false);
-  const [tick, setTick] = useState(0);
+const reply = "That works. I’ll make sure the release notes include the onboarding changes, and I can also prepare a short customer update for the launch.".split(" ");
+const CUT = 13; // words spoken before the barge-in
+const END = CUT + 6;
+const enter = "animate-in fade-in slide-in-from-bottom-2 duration-500 ease-[cubic-bezier(.34,1.4,.64,1)] motion-reduce:animate-none";
+
+function Line({ time, who, tone = "text-muted-foreground", children }: { time: string; who: string; tone?: string; children: React.ReactNode }) {
+  return <div className={`flex gap-3 ${enter}`}><time className="w-10 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">{time}</time><div className="min-w-0"><p className={`text-xs font-medium ${tone}`}>{who}</p><p className="mt-1 text-sm leading-6">{children}</p></div></div>;
+}
+
+export default function LiveTranscriptInterruption({ state }: { state?: "idle" | "running" | "done" }) {
+  const first = state === "done" ? END : 0;
+  const [step, setStep] = useState(first);
+  useEffect(() => setStep(first), [first]);
   useEffect(() => {
-    if (interrupted) return;
-    const timer = window.setTimeout(() => setInterrupted(true), 2500);
-    return () => window.clearTimeout(timer);
-  }, [interrupted, tick]);
-  const replay = () => { setInterrupted(false); setTick((n) => n + 1); };
-  return <section className="w-full max-w-[470px] rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6" aria-label="Live transcript demo">
-    <header className="flex items-center justify-between border-b pb-4"><div><p className="text-sm font-semibold">Live transcript</p><p className="mt-1 text-xs text-muted-foreground">Product planning · 2 participants</p></div><span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="size-1.5 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" />LIVE</span></header>
-    <div className="space-y-5 py-5" aria-live="polite"><div className="flex gap-3"><time className="w-10 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">00:14</time><div><p className="text-[11px] font-medium text-muted-foreground">MAYA</p><p className="mt-1 text-sm leading-6">We can ship the updated flow on Thursday.</p></div></div>
-      <div className="flex gap-3"><time className="w-10 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">00:18</time><div className="min-w-0"><p className="text-[11px] font-medium text-muted-foreground">ASSISTANT</p><p className="mt-1 text-sm leading-6">That works. I’ll make sure the release notes include the onboarding changes{interrupted ? <><span className="text-muted-foreground">— and I can also prepare a short customer update for the launch.</span><span className="ml-2 inline-flex rounded-full border px-2 py-0.5 align-middle text-[10px] font-medium text-muted-foreground">Interrupted</span></> : <span className="ml-0.5 inline-block h-4 w-px animate-pulse bg-foreground align-middle motion-reduce:animate-none" />}</p></div></div>
-      {interrupted && <div className="animate-in slide-in-from-bottom-1 fade-in duration-300 motion-reduce:animate-none flex gap-3"><time className="w-10 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">00:21</time><div><p className="text-[11px] font-medium text-sky-600 dark:text-sky-400">YOU</p><p className="mt-1 text-sm leading-6">Wait, can we move it to Friday?</p></div></div>}
-    </div><footer className="flex items-center justify-between border-t pt-4"><span className="flex items-center gap-2 text-xs text-muted-foreground"><AudioLines className="size-4" /> Voice activity detected</span><button type="button" onClick={replay} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-well"><RotateCcw className="size-3.5" /> Replay</button></footer>
+    if (state === "idle" || step >= END) return;
+    const id = window.setTimeout(() => setStep((s) => s + 1), step === CUT ? 450 : 170);
+    return () => window.clearTimeout(id);
+  }, [step, state]);
+  const cut = step > CUT;
+  const live = step < END && state !== "idle";
+
+  return <section className="w-full max-w-[470px] rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6" aria-label="Live transcript demo">
+    <header className="flex items-center justify-between border-b pb-4"><p className="text-sm font-semibold">Product planning</p><span className="flex items-center gap-2 text-xs text-muted-foreground"><span className="relative flex size-2">{live && <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500 motion-reduce:hidden" />}<span className={`relative size-2 rounded-full transition-colors ${live ? "bg-emerald-500" : "bg-border"}`} /></span>{live ? "Live" : state === "idle" ? "Waiting" : "Captured"}</span></header>
+    {/* Fixed height, so arriving captions never push the footer. */}
+    <div className="h-[18.5rem] space-y-5 overflow-y-auto py-5" aria-live="polite" aria-busy={live}>
+      <Line time="00:14" who="Maya">We can ship the updated flow on Thursday.</Line>
+      {step > 0 && <Line time="00:18" who="Assistant">
+        {reply.map((word, i) => <span key={i} className={`transition-all duration-500 motion-reduce:transition-none ${i >= step && !cut ? "opacity-0" : cut && i >= CUT ? "text-muted-foreground line-through opacity-40" : "opacity-100"}`}>{word} </span>)}
+        {cut && <span className="inline-block rounded-full bg-sky-500/10 px-2 text-[11px] font-medium text-sky-600 animate-in zoom-in-50 fade-in dark:text-sky-400">Interrupted</span>}
+      </Line>}
+      {cut && <Line time="00:21" who="You" tone="text-sky-600 dark:text-sky-400">Wait, can we move it to Friday?</Line>}
+    </div>
+    <footer className="flex items-center justify-between border-t pt-4">
+      <span className="flex items-center gap-2 text-xs text-muted-foreground"><span className="flex h-4 items-center gap-0.5" aria-hidden>{[0, 1, 2, 3].map((i) => <span key={i} className={`w-0.5 rounded-full transition-all duration-300 ${live ? "h-4 animate-pulse motion-reduce:animate-none" : "h-1"} ${cut ? "bg-sky-500" : "bg-emerald-500"}`} style={{ animationDelay: `${i * 160}ms` }} />)}</span>{!live ? "Mic idle" : cut ? "You’re speaking" : "Assistant speaking"}</span>
+      <button type="button" onClick={() => setStep(state === "idle" ? END : 0)} className="group inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition hover:bg-well active:scale-95"><RotateCcw className="size-3.5 transition-transform duration-500 group-active:-rotate-180" />Replay</button>
+    </footer>
   </section>;
 }
 ```

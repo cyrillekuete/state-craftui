@@ -5079,13 +5079,13 @@ Install Voice Waveform & Turn-State Orb with the shadcn CLI: npx shadcn@latest a
 
 ## Props
 
-- `none`: `—` (optional) — This pattern owns its own interactive state. No props are required.
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
 
 ## Usage
 
 1. Install the pattern with the shadcn CLI command above.
 2. Import the default export from `@/components/statecraft/voice-waveform-orb`.
-3. Render the component and lift any selection it owns into your app state.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
 4. Replace the demo data in the file with live messages, tool calls, or citations.
 
 ## Source
@@ -5093,29 +5093,86 @@ Install Voice Waveform & Turn-State Orb with the shadcn CLI: npx shadcn@latest a
 ```tsx
 "use client";
 
-import { useState } from "react";
-import { Headphones, Play, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Headphones, RotateCcw, Sparkles, Volume2 } from "lucide-react";
 
-const states = ["Listening", "Thinking", "Speaking"] as const;
-const bars = [10, 18, 13, 24, 16, 30, 20, 26, 12, 22, 15, 28, 17, 10, 21, 14, 25, 12];
+const turns = [
+  { name: "Listening", hint: "Go ahead, I’m listening", rgb: "14 165 233", Icon: Headphones },
+  { name: "Thinking", hint: "Working out a reply", rgb: "139 92 246", Icon: Sparkles },
+  { name: "Speaking", hint: "Reading the reply aloud", rgb: "16 185 129", Icon: Volume2 },
+] as const;
+const BARS = 25;
+const spring = "cubic-bezier(.34,1.4,.64,1)";
 
-export default function VoiceWaveformOrb() {
-  const [state, setState] = useState<(typeof states)[number]>("Listening");
-  const [replay, setReplay] = useState(0);
-  const index = states.indexOf(state);
-  const colors = ["bg-sky-500", "bg-violet-500", "bg-emerald-500"];
+export default function VoiceWaveformOrb({ state }: { state?: "idle" | "running" | "done" }) {
+  const [turn, setTurn] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const bars = useRef<(HTMLSpanElement | null)[]>([]);
+  const glow = useRef<HTMLSpanElement>(null);
+  const done = state === "done" && auto;
+  const quiet = done || (state === "idle" && auto);
+
+  useEffect(() => { setAuto(true); setTurn(0); }, [state]);
+  useEffect(() => {
+    if (!auto || quiet) return;
+    const id = window.setTimeout(() => setTurn((t) => (t + 1) % 3), [3200, 1800, 3600][turn]);
+    return () => window.clearTimeout(id);
+  }, [auto, quiet, turn]);
+
+  // One frame loop; each bar eases toward its target so turn changes morph instead of jumping.
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const level = Array<number>(BARS).fill(0.1);
+    let frame = 0;
+    const draw = (ms: number) => {
+      const t = still ? 0 : ms / 1000;
+      let sum = 0;
+      for (let i = 0; i < BARS; i++) {
+        const centre = Math.sin((Math.PI * (i + 0.5)) / BARS);
+        const target = quiet ? 0.1
+          : turn === 0 ? 0.12 + centre * 0.5 * Math.abs(Math.sin(t * 3.1 + i * 0.7) * Math.sin(t * 1.3 + i * 0.23))
+          : turn === 1 ? 0.12 + 0.45 * Math.max(0, Math.cos(t * 4 - i * 0.34)) ** 6
+          : 0.15 + centre * 0.85 * Math.abs(Math.sin(t * 6 + i * 0.55) * Math.cos(t * 2.2 - i * 0.31));
+        level[i] += (target - level[i]) * (still ? 1 : 0.16);
+        sum += level[i];
+        const bar = bars.current[i];
+        if (bar) bar.style.transform = `scaleY(${level[i]})`;
+      }
+      if (glow.current) glow.current.style.opacity = String(0.18 + (sum / BARS) * 0.7);
+      if (!still) frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [turn, quiet]);
+
+  const current = turns[turn];
+  const color = `rgb(${current.rgb})`;
+  const pick = (i: number) => { setAuto(false); setTurn(i); };
   return (
-    <section className="w-full max-w-[430px] rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6" aria-label="Voice turn state demo">
-      <header className="flex items-center justify-between"><div><p className="text-sm font-semibold">Voice session</p><p className="mt-1 text-xs text-muted-foreground">Turn state visualization</p></div><span className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs text-muted-foreground"><span className={`size-1.5 rounded-full ${colors[index]}`} />{state}</span></header>
-      <div className="flex flex-col items-center py-8">
-        <div key={`${state}-${replay}`} className={`relative grid size-32 place-items-center rounded-full border bg-background transition-all duration-500 motion-reduce:transition-none ${index === 0 ? "border-sky-500/30 shadow-[0_0_0_12px_color-mix(in_oklab,var(--color-sky-500)_8%,transparent)]" : index === 1 ? "border-violet-500/40 shadow-[0_0_0_12px_color-mix(in_oklab,var(--color-violet-500)_8%,transparent)]" : "border-emerald-500/40 shadow-[0_0_0_12px_color-mix(in_oklab,var(--color-emerald-500)_8%,transparent)]"}`}>
-          <span className={`absolute inset-3 rounded-full opacity-20 blur-xl transition-colors duration-500 ${colors[index]}`} /><span className={`relative grid size-[4.25rem] place-items-center rounded-full text-white transition-all duration-500 motion-reduce:transition-none ${colors[index]} ${index === 0 ? "animate-pulse motion-reduce:animate-none" : ""}`}>{index === 0 ? <Headphones className="size-7" /> : <span className="text-xl font-semibold">{index === 1 ? "···" : "〰"}</span>}</span>
+    <section className="w-full max-w-[430px] rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6" aria-label="Voice turn state demo">
+      <div className="flex flex-col items-center pb-6 pt-4">
+        <div className="relative grid size-32 place-items-center">
+          <span ref={glow} aria-hidden className="absolute -inset-3 rounded-full blur-2xl transition-colors duration-700" style={{ backgroundColor: color }} />
+          <span className="relative grid size-24 place-items-center rounded-[2rem] text-white shadow-[inset_0_1px_0_rgb(255_255_255/.35)] transition-colors duration-700 [corner-shape:squircle]" style={{ backgroundColor: color }}>
+            {turns.map(({ name, Icon }, i) => {
+              const on = !done && i === turn;
+              return <Icon key={name} aria-hidden className="col-start-1 row-start-1 size-8 transition-all duration-500 motion-reduce:transition-none" style={{ opacity: on ? 1 : 0, transform: on ? "none" : "scale(.5) rotate(-30deg)", transitionTimingFunction: spring }} />;
+            })}
+            {done && <Check aria-hidden className="col-start-1 row-start-1 size-9 animate-in zoom-in-50 duration-300" />}
+          </span>
         </div>
-        <div className="mt-7 flex h-9 items-center gap-1.5" aria-label={`${state} waveform`} role="img">{bars.map((height, i) => <span key={i} className={`w-1 rounded-full transition-all duration-500 motion-reduce:transition-none ${colors[index]} ${index === 2 && i % 2 === 0 ? "animate-pulse motion-reduce:animate-none" : ""}`} style={{ height: `${height * (index === 1 ? 0.55 : 1)}px`, opacity: index === 1 ? 0.5 : 0.8, transitionDelay: `${i * 18}ms` }} />)}</div>
-        <p className="mt-3 text-xs text-muted-foreground">{index === 0 ? "Listening for your voice" : index === 1 ? "Preparing a response" : "Speaking response aloud"}</p>
+        <div className="mt-6 flex h-12 items-center gap-1" aria-hidden>
+          {Array.from({ length: BARS }, (_, i) => <span key={i} ref={(el) => { bars.current[i] = el; }} className="h-full w-1 rounded-full transition-colors duration-700" style={{ backgroundColor: color, transform: "scaleY(.1)" }} />)}
+        </div>
+        <p aria-live="polite" key={done ? "done" : turn} className="mt-4 text-sm font-medium animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">{done ? "Turn complete" : current.hint}</p>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t pt-4"><div className="inline-flex rounded-xl border bg-well p-1" role="group" aria-label="Choose voice state">{states.map((item) => <button key={item} type="button" onClick={() => setState(item)} aria-pressed={item === state} className="rounded-lg px-2.5 py-1.5 text-xs text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm">{item}</button>)}</div><button type="button" onClick={() => { setState("Listening"); setReplay((n) => n + 1); }} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors hover:bg-well"><RotateCcw className="size-3.5" /> Replay</button></div>
-      <span className="sr-only" aria-live="polite">{state} state selected</span><Play className="sr-only" />
+      <div className="flex items-center gap-2">
+        <div className="relative grid flex-1 grid-cols-3 rounded-2xl bg-well p-1" role="group" aria-label="Choose voice state">
+          <span aria-hidden className="absolute inset-y-1 left-1 w-[calc((100%-.5rem)/3)] rounded-xl bg-card shadow-sm transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${turn * 100}%)`, transitionTimingFunction: spring }} />
+          {turns.map(({ name }, i) => <button key={name} type="button" onClick={() => pick(i)} aria-pressed={i === turn} className="relative rounded-xl py-2 text-xs font-medium text-muted-foreground transition active:scale-95 aria-pressed:text-foreground">{name}</button>)}
+        </div>
+        <button type="button" onClick={() => { setAuto(true); setTurn(0); }} aria-label="Replay the voice turn" className="group grid size-10 place-items-center rounded-2xl border transition hover:bg-well active:scale-90"><RotateCcw className="size-4 transition-transform duration-500 group-active:-rotate-180" /></button>
+      </div>
     </section>
   );
 }
@@ -5157,13 +5214,13 @@ Install Live Transcript & Interruption Stream with the shadcn CLI: npx shadcn@la
 
 ## Props
 
-- `none`: `—` (optional) — This pattern owns its own interactive state. No props are required.
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
 
 ## Usage
 
 1. Install the pattern with the shadcn CLI command above.
 2. Import the default export from `@/components/statecraft/live-transcript-interruption`.
-3. Render the component and lift any selection it owns into your app state.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
 4. Replace the demo data in the file with live messages, tool calls, or citations.
 
 ## Source
@@ -5172,23 +5229,44 @@ Install Live Transcript & Interruption Stream with the shadcn CLI: npx shadcn@la
 "use client";
 
 import { useEffect, useState } from "react";
-import { AudioLines, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 
-export default function LiveTranscriptInterruption() {
-  const [interrupted, setInterrupted] = useState(false);
-  const [tick, setTick] = useState(0);
+const reply = "That works. I’ll make sure the release notes include the onboarding changes, and I can also prepare a short customer update for the launch.".split(" ");
+const CUT = 13; // words spoken before the barge-in
+const END = CUT + 6;
+const enter = "animate-in fade-in slide-in-from-bottom-2 duration-500 ease-[cubic-bezier(.34,1.4,.64,1)] motion-reduce:animate-none";
+
+function Line({ time, who, tone = "text-muted-foreground", children }: { time: string; who: string; tone?: string; children: React.ReactNode }) {
+  return <div className={`flex gap-3 ${enter}`}><time className="w-10 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">{time}</time><div className="min-w-0"><p className={`text-xs font-medium ${tone}`}>{who}</p><p className="mt-1 text-sm leading-6">{children}</p></div></div>;
+}
+
+export default function LiveTranscriptInterruption({ state }: { state?: "idle" | "running" | "done" }) {
+  const first = state === "done" ? END : 0;
+  const [step, setStep] = useState(first);
+  useEffect(() => setStep(first), [first]);
   useEffect(() => {
-    if (interrupted) return;
-    const timer = window.setTimeout(() => setInterrupted(true), 2500);
-    return () => window.clearTimeout(timer);
-  }, [interrupted, tick]);
-  const replay = () => { setInterrupted(false); setTick((n) => n + 1); };
-  return <section className="w-full max-w-[470px] rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6" aria-label="Live transcript demo">
-    <header className="flex items-center justify-between border-b pb-4"><div><p className="text-sm font-semibold">Live transcript</p><p className="mt-1 text-xs text-muted-foreground">Product planning · 2 participants</p></div><span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="size-1.5 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" />LIVE</span></header>
-    <div className="space-y-5 py-5" aria-live="polite"><div className="flex gap-3"><time className="w-10 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">00:14</time><div><p className="text-[11px] font-medium text-muted-foreground">MAYA</p><p className="mt-1 text-sm leading-6">We can ship the updated flow on Thursday.</p></div></div>
-      <div className="flex gap-3"><time className="w-10 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">00:18</time><div className="min-w-0"><p className="text-[11px] font-medium text-muted-foreground">ASSISTANT</p><p className="mt-1 text-sm leading-6">That works. I’ll make sure the release notes include the onboarding changes{interrupted ? <><span className="text-muted-foreground">— and I can also prepare a short customer update for the launch.</span><span className="ml-2 inline-flex rounded-full border px-2 py-0.5 align-middle text-[10px] font-medium text-muted-foreground">Interrupted</span></> : <span className="ml-0.5 inline-block h-4 w-px animate-pulse bg-foreground align-middle motion-reduce:animate-none" />}</p></div></div>
-      {interrupted && <div className="animate-in slide-in-from-bottom-1 fade-in duration-300 motion-reduce:animate-none flex gap-3"><time className="w-10 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">00:21</time><div><p className="text-[11px] font-medium text-sky-600 dark:text-sky-400">YOU</p><p className="mt-1 text-sm leading-6">Wait, can we move it to Friday?</p></div></div>}
-    </div><footer className="flex items-center justify-between border-t pt-4"><span className="flex items-center gap-2 text-xs text-muted-foreground"><AudioLines className="size-4" /> Voice activity detected</span><button type="button" onClick={replay} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-well"><RotateCcw className="size-3.5" /> Replay</button></footer>
+    if (state === "idle" || step >= END) return;
+    const id = window.setTimeout(() => setStep((s) => s + 1), step === CUT ? 450 : 170);
+    return () => window.clearTimeout(id);
+  }, [step, state]);
+  const cut = step > CUT;
+  const live = step < END && state !== "idle";
+
+  return <section className="w-full max-w-[470px] rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6" aria-label="Live transcript demo">
+    <header className="flex items-center justify-between border-b pb-4"><p className="text-sm font-semibold">Product planning</p><span className="flex items-center gap-2 text-xs text-muted-foreground"><span className="relative flex size-2">{live && <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500 motion-reduce:hidden" />}<span className={`relative size-2 rounded-full transition-colors ${live ? "bg-emerald-500" : "bg-border"}`} /></span>{live ? "Live" : state === "idle" ? "Waiting" : "Captured"}</span></header>
+    {/* Fixed height, so arriving captions never push the footer. */}
+    <div className="h-[18.5rem] space-y-5 overflow-y-auto py-5" aria-live="polite" aria-busy={live}>
+      <Line time="00:14" who="Maya">We can ship the updated flow on Thursday.</Line>
+      {step > 0 && <Line time="00:18" who="Assistant">
+        {reply.map((word, i) => <span key={i} className={`transition-all duration-500 motion-reduce:transition-none ${i >= step && !cut ? "opacity-0" : cut && i >= CUT ? "text-muted-foreground line-through opacity-40" : "opacity-100"}`}>{word} </span>)}
+        {cut && <span className="inline-block rounded-full bg-sky-500/10 px-2 text-[11px] font-medium text-sky-600 animate-in zoom-in-50 fade-in dark:text-sky-400">Interrupted</span>}
+      </Line>}
+      {cut && <Line time="00:21" who="You" tone="text-sky-600 dark:text-sky-400">Wait, can we move it to Friday?</Line>}
+    </div>
+    <footer className="flex items-center justify-between border-t pt-4">
+      <span className="flex items-center gap-2 text-xs text-muted-foreground"><span className="flex h-4 items-center gap-0.5" aria-hidden>{[0, 1, 2, 3].map((i) => <span key={i} className={`w-0.5 rounded-full transition-all duration-300 ${live ? "h-4 animate-pulse motion-reduce:animate-none" : "h-1"} ${cut ? "bg-sky-500" : "bg-emerald-500"}`} style={{ animationDelay: `${i * 160}ms` }} />)}</span>{!live ? "Mic idle" : cut ? "You’re speaking" : "Assistant speaking"}</span>
+      <button type="button" onClick={() => setStep(state === "idle" ? END : 0)} className="group inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition hover:bg-well active:scale-95"><RotateCcw className="size-3.5 transition-transform duration-500 group-active:-rotate-180" />Replay</button>
+    </footer>
   </section>;
 }
 ```
@@ -5229,13 +5307,13 @@ Install Voice Mode Switcher Bar with the shadcn CLI: npx shadcn@latest add https
 
 ## Props
 
-- `none`: `—` (optional) — This pattern owns its own interactive state. No props are required.
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
 
 ## Usage
 
 1. Install the pattern with the shadcn CLI command above.
 2. Import the default export from `@/components/statecraft/voice-mode-switcher`.
-3. Render the component and lift any selection it owns into your app state.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
 4. Replace the demo data in the file with live messages, tool calls, or citations.
 
 ## Source
@@ -5244,29 +5322,57 @@ Install Voice Mode Switcher Bar with the shadcn CLI: npx shadcn@latest add https
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Mic, MicOff, PhoneOff, Type, AudioLines } from "lucide-react";
+import { ArrowUp, AudioLines, Check, Mic, MicOff, Pause, Phone, PhoneOff, Play, Type } from "lucide-react";
 
-type Mode = "Text" | "Voice Memo" | "Live Call";
-const bars = [8, 14, 10, 20, 13, 17, 9, 22, 12, 16, 8, 19, 11, 15, 9, 20, 13, 7, 16, 10, 18, 11, 15, 8];
-const clock = (n: number) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+const modes = [{ name: "Text", Icon: Type }, { name: "Voice memo", Icon: Mic }, { name: "Live call", Icon: AudioLines }] as const;
+const clock = (n: number) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, "0")}`;
+const press = "grid size-10 shrink-0 place-items-center rounded-full transition duration-200 hover:scale-105 active:scale-90 disabled:opacity-40 motion-reduce:transform-none";
 
-export default function VoiceModeSwitcher() {
-  const [mode, setMode] = useState<Mode>("Voice Memo");
-  const [seconds, setSeconds] = useState(0);
+export default function VoiceModeSwitcher({ state }: { state?: "idle" | "running" | "done" }) {
+  const [mode, setMode] = useState(1);
+  const [ticks, setTicks] = useState(0); // fifths of a second
+  const [on, setOn] = useState(state !== "idle" && state !== "done");
   const [muted, setMuted] = useState(false);
-  const [ended, setEnded] = useState(false);
+  const [text, setText] = useState("");
+  const [sent, setSent] = useState("");
+
+  const select = (i: number) => { setMode(i); setTicks(0); setOn(i > 0); setMuted(false); };
   useEffect(() => {
-    if (mode !== "Voice Memo" || ended) return;
-    const id = window.setInterval(() => setSeconds((n) => n + 1), 1000);
+    setMode(1); setOn(state !== "idle" && state !== "done"); setTicks(0);
+    setSent(state === "done" ? "Voice memo added, 0:12" : "");
+  }, [state]);
+  useEffect(() => {
+    if (!on) return;
+    const id = window.setInterval(() => setTicks((n) => n + 1), 200);
     return () => window.clearInterval(id);
-  }, [mode, ended]);
-  const select = (item: Mode) => { setMode(item); setEnded(false); };
-  return <section className="w-full max-w-[470px] rounded-2xl border bg-card p-4 text-card-foreground shadow-sm sm:p-5" aria-label="Voice mode selector">
-    <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold">Message composer</p><p className="mt-1 text-xs text-muted-foreground">Choose how you want to respond</p></div><span className="rounded-full border px-2.5 py-1 text-[11px] text-muted-foreground">Ready</span></div>
-    <div className="mt-5 grid grid-cols-3 rounded-xl border bg-well p-1" role="group" aria-label="Response mode">{(["Text", "Voice Memo", "Live Call"] as const).map((item) => <button key={item} type="button" onClick={() => select(item)} aria-pressed={mode === item} className="flex items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 text-xs font-medium text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"><span className="hidden sm:inline">{item === "Text" ? <Type className="size-3.5" /> : item === "Voice Memo" ? <Mic className="size-3.5" /> : <AudioLines className="size-3.5" />}</span>{item}</button>)}</div>
-    <div className="mt-4 min-h-[92px] rounded-xl border bg-background p-4">
-      {mode === "Text" ? <div className="flex items-center gap-3 text-sm text-muted-foreground"><span className="grid size-8 place-items-center rounded-lg border"><Type className="size-4" /></span>Write a message… <span className="ml-auto rounded-md border px-2 py-1 text-[10px]">↵</span></div> : mode === "Voice Memo" ? <div className="flex h-full items-center gap-3"><button type="button" onClick={() => setEnded((v) => !v)} aria-label={ended ? "Resume recording" : "Pause recording"} className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><span className={`size-2.5 rounded-sm bg-current ${ended ? "" : "animate-pulse motion-reduce:animate-none"}`} /></button><div className="min-w-0 flex-1"><div className="flex items-center justify-between"><span className="text-xs font-medium">{ended ? "Recording paused" : "Recording"}</span><span className="font-mono text-xs tabular-nums text-muted-foreground">{clock(seconds)}</span></div><div className="mt-3 flex h-6 items-center justify-between gap-[3px]" role="img" aria-label="Voice memo waveform">{bars.map((h, i) => <span key={i} className={`w-1 rounded-full ${i < (seconds % bars.length) ? "bg-primary" : "bg-border"}`} style={{ height: `${h}px` }} />)}</div></div><button type="button" onClick={() => { setEnded(true); setMode("Text"); }} aria-label="Finish voice memo" className="rounded-lg border p-2 hover:bg-well"><Check className="size-4" /></button></div> : <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className={`grid size-9 place-items-center rounded-full ${ended ? "bg-well text-muted-foreground" : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"}`}><AudioLines className="size-4" /></span><div><p className="text-xs font-medium">{ended ? "Call ended" : "Live call connected"}</p><p className="mt-1 font-mono text-[11px] tabular-nums text-muted-foreground">{ended ? "00:42" : "00:42 · Alex"}</p></div></div><div className="flex gap-2"><button type="button" onClick={() => setMuted((v) => !v)} aria-label={muted ? "Unmute microphone" : "Mute microphone"} aria-pressed={muted} className="grid size-9 place-items-center rounded-full border hover:bg-well">{muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}</button><button type="button" onClick={() => setEnded(true)} aria-label="End call" className="grid size-9 place-items-center rounded-full bg-rose-600 text-white hover:bg-rose-700"><PhoneOff className="size-4" /></button></div></div>}
-    </div><p className="mt-3 text-center text-[11px] text-muted-foreground">{mode === "Voice Memo" ? "Recording is simulated locally" : mode === "Live Call" ? "Call controls are a local preview" : "Your message stays in this composer"}</p>
+  }, [on]);
+  const finish = (note: string) => { setSent(note); setOn(false); setTicks(0); };
+  const time = clock(ticks / 5);
+
+  return <section className="w-full max-w-[470px] rounded-3xl border bg-card p-4 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-5" aria-label="Voice mode selector">
+    <div className="relative grid grid-cols-3 rounded-2xl bg-well p-1" role="group" aria-label="Response mode">
+      <span aria-hidden className="absolute inset-y-1 left-1 w-[calc((100%-.5rem)/3)] rounded-xl bg-card shadow-sm transition-transform duration-500 ease-[cubic-bezier(.34,1.4,.64,1)] motion-reduce:transition-none" style={{ transform: `translateX(${mode * 100}%)` }} />
+      {modes.map(({ name, Icon }, i) => <button key={name} type="button" onClick={() => select(i)} aria-pressed={mode === i} className="relative flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-muted-foreground transition active:scale-95 aria-pressed:text-foreground"><Icon className="size-3.5" />{name}</button>)}
+    </div>
+    <div key={mode} className="mt-3 flex h-20 items-center gap-3 rounded-2xl border bg-background px-3 animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none">
+      {mode === 0 ? <form className="flex w-full items-center gap-3" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { finish("Message sent"); setText(""); } }}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message" aria-label="Message" className="min-w-0 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground" />
+        <button disabled={!text.trim()} aria-label="Send message" className={`${press} bg-foreground text-background`}><ArrowUp className="size-4" /></button>
+      </form> : mode === 1 ? <>
+        <button type="button" onClick={() => setOn(!on)} aria-label={on ? "Pause recording" : "Start recording"} className={`${press} bg-primary text-primary-foreground`}>{on ? <Pause className="size-4" /> : <Play className="size-4" />}</button>
+        <div className="flex h-9 min-w-0 flex-1 items-center justify-end gap-[3px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_30%)]" aria-hidden>
+          {Array.from({ length: 36 }, (_, i) => { const n = ticks - 35 + i; return <span key={n} className={`w-[3px] shrink-0 rounded-full transition-all duration-200 ${n > 0 ? "bg-primary" : "bg-border"}`} style={{ height: n > 0 ? 6 + Math.abs(Math.sin(n * 1.7) * Math.cos(n * 0.6)) * 28 : 4 }} />; })}
+        </div>
+        <span className="font-mono text-xs tabular-nums text-muted-foreground">{time}</span>
+        <button type="button" disabled={!ticks} onClick={() => finish(`Voice memo added, ${time}`)} aria-label="Finish voice memo" className={`${press} border`}><Check className="size-4" /></button>
+      </> : <>
+        <span className="relative grid size-10 shrink-0 place-items-center">{on && <span aria-hidden className="absolute inset-0 rounded-full bg-emerald-500/40 blur-md animate-pulse motion-reduce:animate-none" />}<AudioLines className={`relative size-5 ${on ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`} /></span>
+        <div className="min-w-0 flex-1"><p className="text-sm font-medium">{!on ? "Call ended" : muted ? "You’re muted" : "Alex is on the line"}</p><p className="font-mono text-xs tabular-nums text-muted-foreground">{time}</p></div>
+        <button type="button" disabled={!on} onClick={() => setMuted(!muted)} aria-label={muted ? "Unmute microphone" : "Mute microphone"} aria-pressed={muted} className={`${press} border aria-pressed:bg-foreground aria-pressed:text-background`}>{muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}</button>
+        <button type="button" onClick={() => { if (!on) setTicks(0); setOn(!on); setMuted(false); }} aria-label={on ? "End call" : "Call again"} className={`${press} text-white ${on ? "bg-rose-600" : "bg-emerald-600"}`}>{on ? <PhoneOff className="size-4" /> : <Phone className="size-4" />}</button>
+      </>}
+    </div>
+    <p aria-live="polite" className="mt-3 h-4 text-center text-xs text-muted-foreground">{sent && <span key={sent} className="inline-flex items-center gap-1 animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none"><Check className="size-3 text-emerald-600" />{sent}</span>}</p>
   </section>;
 }
 ```
@@ -5307,13 +5413,13 @@ Install Call Summary & Action-Item Card with the shadcn CLI: npx shadcn@latest a
 
 ## Props
 
-- `none`: `—` (optional) — This pattern owns its own interactive state. No props are required.
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
 
 ## Usage
 
 1. Install the pattern with the shadcn CLI command above.
 2. Import the default export from `@/components/statecraft/call-summary-action-card`.
-3. Render the component and lift any selection it owns into your app state.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
 4. Replace the demo data in the file with live messages, tool calls, or citations.
 
 ## Source
@@ -5321,21 +5427,63 @@ Install Call Summary & Action-Item Card with the shadcn CLI: npx shadcn@latest a
 ```tsx
 "use client";
 
-import { useState } from "react";
-import { Check, CirclePlay, ListPlus, Send } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, ListPlus, LoaderCircle, Pause, Play, Send } from "lucide-react";
 
-const duration = 138;
-const time = (n: number) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+const LENGTH = 138;
+const BARS = 44;
+const time = (n: number) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, "0")}`;
+const decisions = [
+  { at: 24, text: "Launch the refreshed onboarding flow on Friday." },
+  { at: 67, text: "Keep the first-run checklist to three steps." },
+  { at: 109, text: "Review activation metrics after the first week." },
+];
+const actions = [
+  { idle: "Create task", done: "Task created", Icon: ListPlus },
+  { idle: "Send recap", done: "Recap sent", Icon: Send },
+];
+type Status = "idle" | "busy" | "done";
 
-export default function CallSummaryActionCard() {
-  const [position, setPosition] = useState(36);
-  const [done, setDone] = useState<string[]>([]);
-  const complete = (label: string) => setDone((items) => items.includes(label) ? items : [...items, label]);
-  return <section className="w-full max-w-[480px] rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6" aria-label="Call summary">
-    <header className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold">Call summary</p><p className="mt-1 text-xs text-muted-foreground">Product sync · Today, 10:32 AM</p></div><span className="rounded-full border px-2.5 py-1 text-[11px] text-muted-foreground">2 participants</span></header>
-    <div className="mt-5 rounded-xl border bg-well p-3.5"><div className="flex items-center gap-3"><button type="button" onClick={() => setPosition((n) => n >= duration ? 0 : Math.min(duration, n + 10))} aria-label="Advance audio playback" className="grid size-9 shrink-0 place-items-center rounded-full border bg-card hover:bg-background"><CirclePlay className="size-4" /></button><div className="min-w-0 flex-1"><div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-muted-foreground"><span>{time(position)}</span><span>02:18</span></div><input type="range" min="0" max={duration} value={position} onChange={(e) => setPosition(Number(e.target.value))} aria-label="Call audio position" className="mt-2 h-1.5 w-full cursor-pointer accent-foreground" /></div></div><div className="mt-2 flex items-center gap-1"><span className="size-1.5 rounded-full bg-emerald-500" /><span className="text-[10px] text-muted-foreground">Recording available · 2:18</span></div></div>
-    <div className="mt-5"><h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Key decisions</h3><ul className="mt-3 space-y-3 text-sm leading-5"><li className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground/50" />Launch the refreshed onboarding flow on Friday.</li><li className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground/50" />Keep the first-run checklist to three steps.</li><li className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground/50" />Review activation metrics after the first week.</li></ul></div>
-    <div className="mt-5 flex flex-wrap gap-2 border-t pt-4"><button type="button" onClick={() => complete("task")} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors hover:bg-well">{done.includes("task") ? <Check className="size-3.5 text-emerald-600" /> : <ListPlus className="size-3.5" />}{done.includes("task") ? "Task created" : "Create task"}</button><button type="button" onClick={() => complete("recap")} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors hover:bg-well">{done.includes("recap") ? <Check className="size-3.5 text-emerald-600" /> : <Send className="size-3.5" />}{done.includes("recap") ? "Recap sent" : "Send recap"}</button></div>
+export default function CallSummaryActionCard({ state }: { state?: "idle" | "running" | "done" }) {
+  const [position, setPosition] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [status, setStatus] = useState<Status[]>(["idle", "idle"]);
+  useEffect(() => {
+    setPlaying(state === "running");
+    setPosition(state === "done" ? LENGTH : 0);
+    setStatus(state === "done" ? ["done", "done"] : ["idle", "idle"]);
+  }, [state]);
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setInterval(() => setPosition((p) => Math.min(LENGTH, p + 0.5)), 100); // 5x demo speed
+    return () => window.clearInterval(id);
+  }, [playing]);
+  useEffect(() => { if (position >= LENGTH) setPlaying(false); }, [position]);
+  useEffect(() => {
+    if (!status.includes("busy")) return;
+    const id = window.setTimeout(() => setStatus((s) => s.map((v) => (v === "busy" ? "done" : v))), 900);
+    return () => window.clearTimeout(id);
+  }, [status]);
+  const active = decisions.reduce((found, d, i) => (position >= d.at ? i : found), -1);
+
+  return <section className="w-full max-w-[480px] rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6" aria-label="Call summary">
+    <header><p className="text-sm font-semibold">Product sync</p><p className="mt-1 text-xs text-muted-foreground">Today at 10:32, 2 participants</p></header>
+    <div className="mt-4 flex items-center gap-3 rounded-2xl bg-well p-3">
+      <button type="button" onClick={() => { if (position >= LENGTH) setPosition(0); setPlaying(!playing); }} aria-label={playing ? "Pause recording" : "Play recording"} className="grid size-11 shrink-0 place-items-center rounded-full bg-foreground text-background transition hover:scale-105 active:scale-90"><span key={String(playing)} className="animate-in zoom-in-50 duration-200">{playing ? <Pause className="size-4" /> : <Play className="size-4" />}</span></button>
+      <label className="relative flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-between rounded-lg focus-within:ring-2 focus-within:ring-ring">
+        {Array.from({ length: BARS }, (_, i) => <span key={i} aria-hidden className={`w-0.5 rounded-full transition-all duration-200 ${(i / BARS) * LENGTH < position ? "bg-foreground" : "bg-foreground/20"}`} style={{ height: 6 + Math.abs(Math.sin(i * 1.3) * Math.cos(i * 0.37)) * 26 }} />)}
+        <input type="range" min={0} max={LENGTH} step={1} value={position} onChange={(e) => setPosition(Number(e.target.value))} aria-label="Call audio position" aria-valuetext={time(position)} className="absolute inset-0 w-full cursor-pointer opacity-0" />
+      </label>
+      <span className="w-16 text-right font-mono text-[11px] tabular-nums text-muted-foreground">{time(position)} / 2:18</span>
+    </div>
+    <h3 className="mt-5 text-sm font-semibold">Key decisions</h3>
+    <ul className="mt-2 space-y-1">{decisions.map((d, i) => <li key={d.at}><button type="button" onClick={() => { setPosition(d.at); setPlaying(true); }} className={`flex w-full items-start gap-3 rounded-xl px-2 py-2 text-left text-sm leading-5 transition-all duration-300 hover:bg-well active:scale-[.98] ${i === active ? "bg-well" : ""}`}><span className={`mt-px rounded-md px-1.5 font-mono text-[11px] tabular-nums transition-colors duration-300 ${i === active ? "bg-foreground text-background" : "text-muted-foreground"}`}>{time(d.at)}</span>{d.text}</button></li>)}</ul>
+    <div className="mt-4 grid grid-cols-2 gap-2 border-t pt-4">{actions.map(({ idle, done, Icon }, i) => {
+      const s = status[i];
+      return <button key={idle} type="button" disabled={s !== "idle"} onClick={() => setStatus((all) => all.map((v, j) => (j === i ? "busy" : v)))} className={`inline-flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-medium transition-all duration-300 active:scale-95 ${s === "done" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 shadow-[0_0_16px_rgb(16_185_129/.2)] dark:text-emerald-400" : "hover:bg-well"}`}>
+        <span key={s} className="animate-in zoom-in-50 fade-in duration-300 motion-reduce:animate-none">{s === "busy" ? <LoaderCircle className="size-3.5 animate-spin" /> : s === "done" ? <Check className="size-3.5" /> : <Icon className="size-3.5" />}</span><span aria-live="polite">{s === "done" ? done : idle}</span>
+      </button>;
+    })}</div>
   </section>;
 }
 ```

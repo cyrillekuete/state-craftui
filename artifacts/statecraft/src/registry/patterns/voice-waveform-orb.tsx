@@ -1,28 +1,85 @@
 "use client";
 
-import { useState } from "react";
-import { Headphones, Play, RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Headphones, RotateCcw, Sparkles, Volume2 } from "lucide-react";
 
-const states = ["Listening", "Thinking", "Speaking"] as const;
-const bars = [10, 18, 13, 24, 16, 30, 20, 26, 12, 22, 15, 28, 17, 10, 21, 14, 25, 12];
+const turns = [
+  { name: "Listening", hint: "Go ahead, I’m listening", rgb: "14 165 233", Icon: Headphones },
+  { name: "Thinking", hint: "Working out a reply", rgb: "139 92 246", Icon: Sparkles },
+  { name: "Speaking", hint: "Reading the reply aloud", rgb: "16 185 129", Icon: Volume2 },
+] as const;
+const BARS = 25;
+const spring = "cubic-bezier(.34,1.4,.64,1)";
 
-export default function VoiceWaveformOrb() {
-  const [state, setState] = useState<(typeof states)[number]>("Listening");
-  const [replay, setReplay] = useState(0);
-  const index = states.indexOf(state);
-  const colors = ["bg-sky-500", "bg-violet-500", "bg-emerald-500"];
+export default function VoiceWaveformOrb({ state }: { state?: "idle" | "running" | "done" }) {
+  const [turn, setTurn] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const bars = useRef<(HTMLSpanElement | null)[]>([]);
+  const glow = useRef<HTMLSpanElement>(null);
+  const done = state === "done" && auto;
+  const quiet = done || (state === "idle" && auto);
+
+  useEffect(() => { setAuto(true); setTurn(0); }, [state]);
+  useEffect(() => {
+    if (!auto || quiet) return;
+    const id = window.setTimeout(() => setTurn((t) => (t + 1) % 3), [3200, 1800, 3600][turn]);
+    return () => window.clearTimeout(id);
+  }, [auto, quiet, turn]);
+
+  // One frame loop; each bar eases toward its target so turn changes morph instead of jumping.
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const level = Array<number>(BARS).fill(0.1);
+    let frame = 0;
+    const draw = (ms: number) => {
+      const t = still ? 0 : ms / 1000;
+      let sum = 0;
+      for (let i = 0; i < BARS; i++) {
+        const centre = Math.sin((Math.PI * (i + 0.5)) / BARS);
+        const target = quiet ? 0.1
+          : turn === 0 ? 0.12 + centre * 0.5 * Math.abs(Math.sin(t * 3.1 + i * 0.7) * Math.sin(t * 1.3 + i * 0.23))
+          : turn === 1 ? 0.12 + 0.45 * Math.max(0, Math.cos(t * 4 - i * 0.34)) ** 6
+          : 0.15 + centre * 0.85 * Math.abs(Math.sin(t * 6 + i * 0.55) * Math.cos(t * 2.2 - i * 0.31));
+        level[i] += (target - level[i]) * (still ? 1 : 0.16);
+        sum += level[i];
+        const bar = bars.current[i];
+        if (bar) bar.style.transform = `scaleY(${level[i]})`;
+      }
+      if (glow.current) glow.current.style.opacity = String(0.18 + (sum / BARS) * 0.7);
+      if (!still) frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [turn, quiet]);
+
+  const current = turns[turn];
+  const color = `rgb(${current.rgb})`;
+  const pick = (i: number) => { setAuto(false); setTurn(i); };
   return (
-    <section className="w-full max-w-[430px] rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6" aria-label="Voice turn state demo">
-      <header className="flex items-center justify-between"><div><p className="text-sm font-semibold">Voice session</p><p className="mt-1 text-xs text-muted-foreground">Turn state visualization</p></div><span className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs text-muted-foreground"><span className={`size-1.5 rounded-full ${colors[index]}`} />{state}</span></header>
-      <div className="flex flex-col items-center py-8">
-        <div key={`${state}-${replay}`} className={`relative grid size-32 place-items-center rounded-full border bg-background transition-all duration-500 motion-reduce:transition-none ${index === 0 ? "border-sky-500/30 shadow-[0_0_0_12px_color-mix(in_oklab,var(--color-sky-500)_8%,transparent)]" : index === 1 ? "border-violet-500/40 shadow-[0_0_0_12px_color-mix(in_oklab,var(--color-violet-500)_8%,transparent)]" : "border-emerald-500/40 shadow-[0_0_0_12px_color-mix(in_oklab,var(--color-emerald-500)_8%,transparent)]"}`}>
-          <span className={`absolute inset-3 rounded-full opacity-20 blur-xl transition-colors duration-500 ${colors[index]}`} /><span className={`relative grid size-[4.25rem] place-items-center rounded-full text-white transition-all duration-500 motion-reduce:transition-none ${colors[index]} ${index === 0 ? "animate-pulse motion-reduce:animate-none" : ""}`}>{index === 0 ? <Headphones className="size-7" /> : <span className="text-xl font-semibold">{index === 1 ? "···" : "〰"}</span>}</span>
+    <section className="w-full max-w-[430px] rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6" aria-label="Voice turn state demo">
+      <div className="flex flex-col items-center pb-6 pt-4">
+        <div className="relative grid size-32 place-items-center">
+          <span ref={glow} aria-hidden className="absolute -inset-3 rounded-full blur-2xl transition-colors duration-700" style={{ backgroundColor: color }} />
+          <span className="relative grid size-24 place-items-center rounded-[2rem] text-white shadow-[inset_0_1px_0_rgb(255_255_255/.35)] transition-colors duration-700 [corner-shape:squircle]" style={{ backgroundColor: color }}>
+            {turns.map(({ name, Icon }, i) => {
+              const on = !done && i === turn;
+              return <Icon key={name} aria-hidden className="col-start-1 row-start-1 size-8 transition-all duration-500 motion-reduce:transition-none" style={{ opacity: on ? 1 : 0, transform: on ? "none" : "scale(.5) rotate(-30deg)", transitionTimingFunction: spring }} />;
+            })}
+            {done && <Check aria-hidden className="col-start-1 row-start-1 size-9 animate-in zoom-in-50 duration-300" />}
+          </span>
         </div>
-        <div className="mt-7 flex h-9 items-center gap-1.5" aria-label={`${state} waveform`} role="img">{bars.map((height, i) => <span key={i} className={`w-1 rounded-full transition-all duration-500 motion-reduce:transition-none ${colors[index]} ${index === 2 && i % 2 === 0 ? "animate-pulse motion-reduce:animate-none" : ""}`} style={{ height: `${height * (index === 1 ? 0.55 : 1)}px`, opacity: index === 1 ? 0.5 : 0.8, transitionDelay: `${i * 18}ms` }} />)}</div>
-        <p className="mt-3 text-xs text-muted-foreground">{index === 0 ? "Listening for your voice" : index === 1 ? "Preparing a response" : "Speaking response aloud"}</p>
+        <div className="mt-6 flex h-12 items-center gap-1" aria-hidden>
+          {Array.from({ length: BARS }, (_, i) => <span key={i} ref={(el) => { bars.current[i] = el; }} className="h-full w-1 rounded-full transition-colors duration-700" style={{ backgroundColor: color, transform: "scaleY(.1)" }} />)}
+        </div>
+        <p aria-live="polite" key={done ? "done" : turn} className="mt-4 text-sm font-medium animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none">{done ? "Turn complete" : current.hint}</p>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t pt-4"><div className="inline-flex rounded-xl border bg-well p-1" role="group" aria-label="Choose voice state">{states.map((item) => <button key={item} type="button" onClick={() => setState(item)} aria-pressed={item === state} className="rounded-lg px-2.5 py-1.5 text-xs text-muted-foreground transition-colors aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm">{item}</button>)}</div><button type="button" onClick={() => { setState("Listening"); setReplay((n) => n + 1); }} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors hover:bg-well"><RotateCcw className="size-3.5" /> Replay</button></div>
-      <span className="sr-only" aria-live="polite">{state} state selected</span><Play className="sr-only" />
+      <div className="flex items-center gap-2">
+        <div className="relative grid flex-1 grid-cols-3 rounded-2xl bg-well p-1" role="group" aria-label="Choose voice state">
+          <span aria-hidden className="absolute inset-y-1 left-1 w-[calc((100%-.5rem)/3)] rounded-xl bg-card shadow-sm transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `translateX(${turn * 100}%)`, transitionTimingFunction: spring }} />
+          {turns.map(({ name }, i) => <button key={name} type="button" onClick={() => pick(i)} aria-pressed={i === turn} className="relative rounded-xl py-2 text-xs font-medium text-muted-foreground transition active:scale-95 aria-pressed:text-foreground">{name}</button>)}
+        </div>
+        <button type="button" onClick={() => { setAuto(true); setTurn(0); }} aria-label="Replay the voice turn" className="group grid size-10 place-items-center rounded-2xl border transition hover:bg-well active:scale-90"><RotateCcw className="size-4 transition-transform duration-500 group-active:-rotate-180" /></button>
+      </div>
     </section>
   );
 }

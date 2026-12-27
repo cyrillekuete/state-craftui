@@ -17,6 +17,7 @@ import { track } from "@/lib/analytics";
 import { btn, errorMessage, safeUrl, scrollToId } from "@/lib/site";
 import { isTier, tierById, tiers } from "@/lib/sponsor-tiers";
 import { cn } from "@/lib/utils";
+import seo from "@/generated/seo.json";
 import { categories } from "@/registry/meta";
 
 const webAddress = (message: string) =>
@@ -52,9 +53,10 @@ function fromSearch(search: string) {
 
 export default function Sponsor() {
   usePageMeta({
-    title: "Sponsor Statecraft: reach engineers building AI agents",
-    description: "Book a native spot in the Statecraft gallery. Category, featured, headline and quarterly sponsorships from $99.",
+    title: seo.sponsor.title,
+    description: seo.sponsor.description,
     path: "/sponsor",
+    jsonLd: seo.sponsor.jsonLd,
   });
   const search = useSearch();
   const { theme: siteTheme } = useTheme();

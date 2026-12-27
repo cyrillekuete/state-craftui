@@ -2,6 +2,7 @@ type EventName =
   | "pattern_replay"
   | "pattern_copy_cli"
   | "pattern_copy_code"
+  | "pattern_copy_prompt"
   | "sponsor_click"
   | "sponsor_checkout_start";
 

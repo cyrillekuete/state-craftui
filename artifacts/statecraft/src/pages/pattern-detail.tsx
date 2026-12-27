@@ -10,11 +10,13 @@ import { usePageMeta } from "@/hooks/use-page-meta";
 import { useSponsors } from "@/hooks/use-sponsors";
 import { useTheme, type Theme } from "@/hooks/use-theme";
 import { track } from "@/lib/analytics";
+import { patternAgentPrompt } from "@/lib/ai-prompt";
 import { asset } from "@/lib/site";
 import { wireSnippet } from "@/lib/snippets";
 import { cn } from "@/lib/utils";
 import NotFound from "@/pages/not-found";
 import { getPatternSource } from "@/registry";
+import seo from "@/generated/seo.json";
 import { categories, installCommand, patterns, type PatternMeta, type PatternState } from "@/registry/meta";
 
 const container = "mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8";
@@ -76,10 +78,14 @@ function PatternPage({ pattern }: { pattern: PatternMeta }) {
   const snippet = wireSnippet(pattern);
   const related = patterns.filter((item) => item.category === pattern.category && item.slug !== pattern.slug);
 
+  const page = seo.patterns[pattern.slug as keyof typeof seo.patterns];
   usePageMeta({
-    title: `${pattern.name}: React UI for AI agents | Statecraft`,
-    description: `${pattern.description} Free single-file React and Tailwind component with a shadcn install command.`,
+    title: page.title,
+    description: page.description,
     path: `/patterns/${pattern.slug}`,
+    markdownPath: `/patterns/${pattern.slug}.md`,
+    ogType: "article",
+    jsonLd: page.jsonLd,
   });
 
   return (
@@ -101,6 +107,22 @@ function PatternPage({ pattern }: { pattern: PatternMeta }) {
 
       <Stage pattern={pattern} />
 
+      <section className="mt-12 grid gap-6 md:grid-cols-3" aria-labelledby="pattern-answers">
+        <h2 id="pattern-answers" className="sr-only">About this pattern</h2>
+        <article>
+          <h3 className="text-sm font-medium">What is {pattern.name}?</h3>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{page.answers.what}</p>
+        </article>
+        <article>
+          <h3 className="text-sm font-medium">When to use it</h3>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{page.answers.when}</p>
+        </article>
+        <article>
+          <h3 className="text-sm font-medium">How to install it with shadcn/CLI</h3>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{page.answers.install}</p>
+        </article>
+      </section>
+
       <Tabs.Root defaultValue="cli" className="mt-12">
         <Tabs.List aria-label="Install and code" className="scrollbar-none flex gap-7 overflow-x-auto overflow-y-hidden border-b">
           <Tabs.Trigger value="cli" className={tabClass} data-testid="tab-cli">CLI</Tabs.Trigger>
@@ -112,8 +134,19 @@ function PatternPage({ pattern }: { pattern: PatternMeta }) {
         <div className="min-h-[220px] pt-6">
           <Tabs.Content value="cli" className="space-y-4">
             <CommandLine command={installCommand(pattern.slug)} testId="button-copy-cli" onCopy={() => track("pattern_copy_cli", { pattern: pattern.slug })} />
+            <div className="flex flex-wrap items-center gap-3">
+              <CopyButton
+                text={patternAgentPrompt(pattern)}
+                label="Copy prompt for AI"
+                testId="button-copy-ai-prompt"
+                onCopy={() => track("pattern_copy_prompt", { pattern: pattern.slug })}
+              />
+              <p className="text-sm leading-6 text-muted-foreground">
+                A ready prompt for Cursor, Claude Code, Codex, or ChatGPT.
+              </p>
+            </div>
             <p className="text-sm leading-6 text-muted-foreground">
-              Adds one file to your project. You can also read the <a href={asset(`r/${pattern.slug}.json`)} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground" data-testid="link-registry-json">registry JSON</a> it installs from.
+              Adds one file to your project. You can also read the <a href={asset(`r/${pattern.slug}.json`)} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground" data-testid="link-registry-json">registry JSON</a> it installs from, the <a href={asset(`patterns/${pattern.slug}.md`)} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground" data-testid="link-pattern-markdown">Markdown</a> reference, or connect a coding agent through <a href={asset("llms.txt")} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground">llms.txt</a> or <a href={asset("api/mcp")} className="text-foreground underline decoration-input underline-offset-4 hover:decoration-foreground" data-testid="link-mcp">/api/mcp</a>.
             </p>
           </Tabs.Content>
           <Tabs.Content value="code">

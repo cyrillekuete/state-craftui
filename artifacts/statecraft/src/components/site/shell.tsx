@@ -205,6 +205,7 @@ function Footer() {
         <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-3">
           <SectionLink section="patterns" className={linkClass} testId="link-footer-patterns">Patterns</SectionLink>
           <a href={asset("llms.txt")} className={linkClass} data-testid="link-footer-llms">llms.txt</a>
+          <a href={asset("llms-full.txt")} className={linkClass} data-testid="link-footer-llms-full">llms-full.txt</a>
           <Link href="/sponsor" className={linkClass} data-testid="link-footer-sponsor">Sponsor</Link>
           <a href="https://x.com/cyrillekuete" target="_blank" rel="noopener noreferrer" className={linkClass} data-testid="link-footer-x">@cyrillekuete on X</a>
           <a href="https://www.logoman.dev" target="_blank" rel="noopener noreferrer" className={linkClass} data-testid="link-footer-more">More by Cyrille</a>

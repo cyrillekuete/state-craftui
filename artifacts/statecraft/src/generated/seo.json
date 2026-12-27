@@ -8,7 +8,7 @@
   "faqs": [
     {
       "question": "What is Statecraft?",
-      "answer": "Statecraft is a free gallery and shadcn-compatible registry of 24 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, and voice."
+      "answer": "Statecraft is a free gallery and shadcn-compatible registry of 50 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows."
     },
     {
       "question": "Are Statecraft patterns free?",
@@ -67,7 +67,7 @@
         "description": "Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.",
         "mainEntity": {
           "@type": "ItemList",
-          "numberOfItems": 24,
+          "numberOfItems": 50,
           "itemListElement": [
             {
               "@type": "ListItem",
@@ -236,6 +236,188 @@
               "url": "https://statecraft.dev/patterns/call-summary-action-card",
               "name": "Call Summary & Action-Item Card",
               "description": "Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions."
+            },
+            {
+              "@type": "ListItem",
+              "position": 25,
+              "url": "https://statecraft.dev/patterns/memory-remembered-toast",
+              "name": "Memory Pill & Remembered Toast",
+              "description": "Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions."
+            },
+            {
+              "@type": "ListItem",
+              "position": 26,
+              "url": "https://statecraft.dev/patterns/knowledge-base-indexing",
+              "name": "Knowledge Base Indexing Drawer",
+              "description": "Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures."
+            },
+            {
+              "@type": "ListItem",
+              "position": 27,
+              "url": "https://statecraft.dev/patterns/persona-instruction-switcher",
+              "name": "Persona & Instruction Switcher",
+              "description": "Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge."
+            },
+            {
+              "@type": "ListItem",
+              "position": 28,
+              "url": "https://statecraft.dev/patterns/context-pinning-rail",
+              "name": "Context Pinning Rail",
+              "description": "Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin."
+            },
+            {
+              "@type": "ListItem",
+              "position": 29,
+              "url": "https://statecraft.dev/patterns/mcp-tool-connector-pill",
+              "name": "MCP Server & Tool Connector Pill",
+              "description": "Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state."
+            },
+            {
+              "@type": "ListItem",
+              "position": 30,
+              "url": "https://statecraft.dev/patterns/computer-use-peek-card",
+              "name": "Web Browser / Computer-Use Peek Card",
+              "description": "Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer."
+            },
+            {
+              "@type": "ListItem",
+              "position": 31,
+              "url": "https://statecraft.dev/patterns/live-sql-code-sandbox",
+              "name": "Live SQL & Code Execution Sandbox",
+              "description": "Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table."
+            },
+            {
+              "@type": "ListItem",
+              "position": 32,
+              "url": "https://statecraft.dev/patterns/clarifying-question-card",
+              "name": "Interactive Clarifying Question Card",
+              "description": "Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip."
+            },
+            {
+              "@type": "ListItem",
+              "position": 33,
+              "url": "https://statecraft.dev/patterns/mid-run-steering-bar",
+              "name": "Mid-Run Steering / Interrupt Bar",
+              "description": "Live running agent status bar with an inline redirect input that injects a course correction without canceling the run."
+            },
+            {
+              "@type": "ListItem",
+              "position": 34,
+              "url": "https://statecraft.dev/patterns/agent-swimlane-timeline",
+              "name": "Agent Swimlane Timeline",
+              "description": "Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors."
+            },
+            {
+              "@type": "ListItem",
+              "position": 35,
+              "url": "https://statecraft.dev/patterns/agent-inbox-triage",
+              "name": "Agent Inbox & Triage List",
+              "description": "Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect."
+            },
+            {
+              "@type": "ListItem",
+              "position": 36,
+              "url": "https://statecraft.dev/patterns/inline-selection-ai-toolbar",
+              "name": "Inline Text Selection AI Toolbar",
+              "description": "Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard."
+            },
+            {
+              "@type": "ListItem",
+              "position": 37,
+              "url": "https://statecraft.dev/patterns/scheduled-routine-card",
+              "name": "Scheduled Routine & Trigger Card",
+              "description": "Automation card with a cron trigger, last-run status, active toggle and expandable run log."
+            },
+            {
+              "@type": "ListItem",
+              "position": 38,
+              "url": "https://statecraft.dev/patterns/generative-form-card",
+              "name": "Generative Form / Action Card",
+              "description": "Structured mini-form rendered inside a chat turn with validation and a submitted summary state."
+            },
+            {
+              "@type": "ListItem",
+              "position": 39,
+              "url": "https://statecraft.dev/patterns/model-eval-arena",
+              "name": "Side-by-Side Model Eval Arena",
+              "description": "Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button."
+            },
+            {
+              "@type": "ListItem",
+              "position": 40,
+              "url": "https://statecraft.dev/patterns/canvas-history-scrubber",
+              "name": "Canvas Version Diff & History Scrubber",
+              "description": "Compact timeline slider that scrubs through AI-generated document revisions with live change badges."
+            },
+            {
+              "@type": "ListItem",
+              "position": 41,
+              "url": "https://statecraft.dev/patterns/ai-onboarding-suggestions",
+              "name": "AI Onboarding & Suggestion Grid",
+              "description": "Two-by-two starter-prompt grid with tool icons that populates a mini composer on click."
+            },
+            {
+              "@type": "ListItem",
+              "position": 42,
+              "url": "https://statecraft.dev/patterns/feedback-eval-drawer",
+              "name": "Feedback & Eval Thumbs Drawer",
+              "description": "Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation."
+            },
+            {
+              "@type": "ListItem",
+              "position": 43,
+              "url": "https://statecraft.dev/patterns/prompt-variable-chips",
+              "name": "Prompt Variable & Template Chips",
+              "description": "Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets."
+            },
+            {
+              "@type": "ListItem",
+              "position": 44,
+              "url": "https://statecraft.dev/patterns/multimodal-attachment-strip",
+              "name": "Multi-Modal Attachment Strip",
+              "description": "Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states."
+            },
+            {
+              "@type": "ListItem",
+              "position": 45,
+              "url": "https://statecraft.dev/patterns/prompt-enhancer-toggle",
+              "name": "Prompt Enhancer Toggle",
+              "description": "One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo."
+            },
+            {
+              "@type": "ListItem",
+              "position": 46,
+              "url": "https://statecraft.dev/patterns/streaming-structured-table",
+              "name": "Streaming Structured Table",
+              "description": "Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift."
+            },
+            {
+              "@type": "ListItem",
+              "position": 47,
+              "url": "https://statecraft.dev/patterns/confidence-uncertainty-badge",
+              "name": "Confidence & Uncertainty Badge",
+              "description": "Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer."
+            },
+            {
+              "@type": "ListItem",
+              "position": 48,
+              "url": "https://statecraft.dev/patterns/branching-reply-navigator",
+              "name": "Branching Reply Navigator",
+              "description": "Inline switcher for cycling regenerated answer variants with a smooth crossfade."
+            },
+            {
+              "@type": "ListItem",
+              "position": 49,
+              "url": "https://statecraft.dev/patterns/guardrail-policy-notice",
+              "name": "Guardrail & Policy Block Notice",
+              "description": "Calm warning card explaining why a rule paused an action, with a Request override button."
+            },
+            {
+              "@type": "ListItem",
+              "position": 50,
+              "url": "https://statecraft.dev/patterns/incident-rollback-card",
+              "name": "Incident & Rollback Alert Card",
+              "description": "Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback."
             }
           ]
         }
@@ -248,7 +430,7 @@
             "name": "What is Statecraft?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Statecraft is a free gallery and shadcn-compatible registry of 24 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, and voice."
+              "text": "Statecraft is a free gallery and shadcn-compatible registry of 50 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows."
             }
           },
           {
@@ -2410,6 +2592,2294 @@
                 "position": 3,
                 "name": "Call Summary & Action-Item Card",
                 "item": "https://statecraft.dev/patterns/call-summary-action-card"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "memory-remembered-toast": {
+      "title": "Memory Pill & Remembered Toast: React UI for AI agents | Statecraft",
+      "description": "Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Memory Pill & Remembered Toast is a free Statecraft pattern in Memory & Context. Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions.",
+        "when": "Use Memory Pill & Remembered Toast when an agent needs to remember facts, index sources, switch personas, or pin session context.",
+        "install": "Install Memory Pill & Remembered Toast with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/memory-remembered-toast.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/memory-remembered-toast.md or call https://statecraft.dev/api/patterns/memory-remembered-toast."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Memory Pill & Remembered Toast",
+            "description": "Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions.",
+            "url": "https://statecraft.dev/patterns/memory-remembered-toast",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Memory Pill & Remembered Toast",
+            "description": "Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions.",
+            "url": "https://statecraft.dev/patterns/memory-remembered-toast",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Memory Pill & Remembered Toast is a free Statecraft pattern in Memory & Context. Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Memory Pill & Remembered Toast with shadcn",
+            "description": "Install Memory Pill & Remembered Toast with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/memory-remembered-toast.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/memory-remembered-toast.md or call https://statecraft.dev/api/patterns/memory-remembered-toast.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/memory-remembered-toast.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/memory-remembered-toast.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Memory & Context",
+                "item": "https://statecraft.dev/?category=memory-context"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Memory Pill & Remembered Toast",
+                "item": "https://statecraft.dev/patterns/memory-remembered-toast"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "knowledge-base-indexing": {
+      "title": "Knowledge Base Indexing Drawer: React UI for AI agents | Statecraft",
+      "description": "Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Knowledge Base Indexing Drawer is a free Statecraft pattern in Memory & Context. Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures.",
+        "when": "Use Knowledge Base Indexing Drawer when an agent needs to remember facts, index sources, switch personas, or pin session context.",
+        "install": "Install Knowledge Base Indexing Drawer with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/knowledge-base-indexing.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/knowledge-base-indexing.md or call https://statecraft.dev/api/patterns/knowledge-base-indexing."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Knowledge Base Indexing Drawer",
+            "description": "Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures.",
+            "url": "https://statecraft.dev/patterns/knowledge-base-indexing",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Knowledge Base Indexing Drawer",
+            "description": "Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures.",
+            "url": "https://statecraft.dev/patterns/knowledge-base-indexing",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Knowledge Base Indexing Drawer is a free Statecraft pattern in Memory & Context. Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Knowledge Base Indexing Drawer with shadcn",
+            "description": "Install Knowledge Base Indexing Drawer with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/knowledge-base-indexing.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/knowledge-base-indexing.md or call https://statecraft.dev/api/patterns/knowledge-base-indexing.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/knowledge-base-indexing.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/knowledge-base-indexing.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Memory & Context",
+                "item": "https://statecraft.dev/?category=memory-context"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Knowledge Base Indexing Drawer",
+                "item": "https://statecraft.dev/patterns/knowledge-base-indexing"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "persona-instruction-switcher": {
+      "title": "Persona & Instruction Switcher: React UI for AI agents | Statecraft",
+      "description": "Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Persona & Instruction Switcher is a free Statecraft pattern in Memory & Context. Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge.",
+        "when": "Use Persona & Instruction Switcher when an agent needs to remember facts, index sources, switch personas, or pin session context.",
+        "install": "Install Persona & Instruction Switcher with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/persona-instruction-switcher.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/persona-instruction-switcher.md or call https://statecraft.dev/api/patterns/persona-instruction-switcher."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Persona & Instruction Switcher",
+            "description": "Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge.",
+            "url": "https://statecraft.dev/patterns/persona-instruction-switcher",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Persona & Instruction Switcher",
+            "description": "Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge.",
+            "url": "https://statecraft.dev/patterns/persona-instruction-switcher",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Persona & Instruction Switcher is a free Statecraft pattern in Memory & Context. Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Persona & Instruction Switcher with shadcn",
+            "description": "Install Persona & Instruction Switcher with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/persona-instruction-switcher.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/persona-instruction-switcher.md or call https://statecraft.dev/api/patterns/persona-instruction-switcher.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/persona-instruction-switcher.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/persona-instruction-switcher.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Memory & Context",
+                "item": "https://statecraft.dev/?category=memory-context"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Persona & Instruction Switcher",
+                "item": "https://statecraft.dev/patterns/persona-instruction-switcher"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "context-pinning-rail": {
+      "title": "Context Pinning Rail: React UI for AI agents | Statecraft",
+      "description": "Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Context Pinning Rail is a free Statecraft pattern in Memory & Context. Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin.",
+        "when": "Use Context Pinning Rail when an agent needs to remember facts, index sources, switch personas, or pin session context.",
+        "install": "Install Context Pinning Rail with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/context-pinning-rail.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/context-pinning-rail.md or call https://statecraft.dev/api/patterns/context-pinning-rail."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Context Pinning Rail",
+            "description": "Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin.",
+            "url": "https://statecraft.dev/patterns/context-pinning-rail",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Context Pinning Rail",
+            "description": "Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin.",
+            "url": "https://statecraft.dev/patterns/context-pinning-rail",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Context Pinning Rail is a free Statecraft pattern in Memory & Context. Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Context Pinning Rail with shadcn",
+            "description": "Install Context Pinning Rail with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/context-pinning-rail.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/context-pinning-rail.md or call https://statecraft.dev/api/patterns/context-pinning-rail.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/context-pinning-rail.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/context-pinning-rail.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Memory & Context",
+                "item": "https://statecraft.dev/?category=memory-context"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Context Pinning Rail",
+                "item": "https://statecraft.dev/patterns/context-pinning-rail"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "mcp-tool-connector-pill": {
+      "title": "MCP Server & Tool Connector Pill: React UI for AI agents | Statecraft",
+      "description": "Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "MCP Server & Tool Connector Pill is a free Statecraft pattern in Tool Calls & Citations. Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state.",
+        "when": "Use MCP Server & Tool Connector Pill when an agent calls tools or cites sources and people need to inspect that work.",
+        "install": "Install MCP Server & Tool Connector Pill with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/mcp-tool-connector-pill.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/mcp-tool-connector-pill.md or call https://statecraft.dev/api/patterns/mcp-tool-connector-pill."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "MCP Server & Tool Connector Pill",
+            "description": "Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state.",
+            "url": "https://statecraft.dev/patterns/mcp-tool-connector-pill",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "MCP Server & Tool Connector Pill",
+            "description": "Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state.",
+            "url": "https://statecraft.dev/patterns/mcp-tool-connector-pill",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "MCP Server & Tool Connector Pill is a free Statecraft pattern in Tool Calls & Citations. Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install MCP Server & Tool Connector Pill with shadcn",
+            "description": "Install MCP Server & Tool Connector Pill with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/mcp-tool-connector-pill.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/mcp-tool-connector-pill.md or call https://statecraft.dev/api/patterns/mcp-tool-connector-pill.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/mcp-tool-connector-pill.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/mcp-tool-connector-pill.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tool Calls & Citations",
+                "item": "https://statecraft.dev/?category=tool-calls-citations"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "MCP Server & Tool Connector Pill",
+                "item": "https://statecraft.dev/patterns/mcp-tool-connector-pill"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "computer-use-peek-card": {
+      "title": "Web Browser / Computer-Use Peek Card: React UI for AI agents | Statecraft",
+      "description": "Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Web Browser / Computer-Use Peek Card is a free Statecraft pattern in Tool Calls & Citations. Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer.",
+        "when": "Use Web Browser / Computer-Use Peek Card when an agent calls tools or cites sources and people need to inspect that work.",
+        "install": "Install Web Browser / Computer-Use Peek Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/computer-use-peek-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/computer-use-peek-card.md or call https://statecraft.dev/api/patterns/computer-use-peek-card."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Web Browser / Computer-Use Peek Card",
+            "description": "Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer.",
+            "url": "https://statecraft.dev/patterns/computer-use-peek-card",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Web Browser / Computer-Use Peek Card",
+            "description": "Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer.",
+            "url": "https://statecraft.dev/patterns/computer-use-peek-card",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Web Browser / Computer-Use Peek Card is a free Statecraft pattern in Tool Calls & Citations. Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Web Browser / Computer-Use Peek Card with shadcn",
+            "description": "Install Web Browser / Computer-Use Peek Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/computer-use-peek-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/computer-use-peek-card.md or call https://statecraft.dev/api/patterns/computer-use-peek-card.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/computer-use-peek-card.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/computer-use-peek-card.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tool Calls & Citations",
+                "item": "https://statecraft.dev/?category=tool-calls-citations"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Web Browser / Computer-Use Peek Card",
+                "item": "https://statecraft.dev/patterns/computer-use-peek-card"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "live-sql-code-sandbox": {
+      "title": "Live SQL & Code Execution Sandbox: React UI for AI agents | Statecraft",
+      "description": "Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Live SQL & Code Execution Sandbox is a free Statecraft pattern in Tool Calls & Citations. Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table.",
+        "when": "Use Live SQL & Code Execution Sandbox when an agent calls tools or cites sources and people need to inspect that work.",
+        "install": "Install Live SQL & Code Execution Sandbox with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/live-sql-code-sandbox.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/live-sql-code-sandbox.md or call https://statecraft.dev/api/patterns/live-sql-code-sandbox."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Live SQL & Code Execution Sandbox",
+            "description": "Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table.",
+            "url": "https://statecraft.dev/patterns/live-sql-code-sandbox",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Live SQL & Code Execution Sandbox",
+            "description": "Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table.",
+            "url": "https://statecraft.dev/patterns/live-sql-code-sandbox",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Live SQL & Code Execution Sandbox is a free Statecraft pattern in Tool Calls & Citations. Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Live SQL & Code Execution Sandbox with shadcn",
+            "description": "Install Live SQL & Code Execution Sandbox with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/live-sql-code-sandbox.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/live-sql-code-sandbox.md or call https://statecraft.dev/api/patterns/live-sql-code-sandbox.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/live-sql-code-sandbox.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/live-sql-code-sandbox.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Tool Calls & Citations",
+                "item": "https://statecraft.dev/?category=tool-calls-citations"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Live SQL & Code Execution Sandbox",
+                "item": "https://statecraft.dev/patterns/live-sql-code-sandbox"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "clarifying-question-card": {
+      "title": "Interactive Clarifying Question Card: React UI for AI agents | Statecraft",
+      "description": "Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Interactive Clarifying Question Card is a free Statecraft pattern in Approvals & Control. Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip.",
+        "when": "Use Interactive Clarifying Question Card when a person must approve, reject, or roll back an agent action.",
+        "install": "Install Interactive Clarifying Question Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/clarifying-question-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/clarifying-question-card.md or call https://statecraft.dev/api/patterns/clarifying-question-card."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Interactive Clarifying Question Card",
+            "description": "Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip.",
+            "url": "https://statecraft.dev/patterns/clarifying-question-card",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Interactive Clarifying Question Card",
+            "description": "Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip.",
+            "url": "https://statecraft.dev/patterns/clarifying-question-card",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Interactive Clarifying Question Card is a free Statecraft pattern in Approvals & Control. Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Interactive Clarifying Question Card with shadcn",
+            "description": "Install Interactive Clarifying Question Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/clarifying-question-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/clarifying-question-card.md or call https://statecraft.dev/api/patterns/clarifying-question-card.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/clarifying-question-card.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/clarifying-question-card.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Approvals & Control",
+                "item": "https://statecraft.dev/?category=approvals-control"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Interactive Clarifying Question Card",
+                "item": "https://statecraft.dev/patterns/clarifying-question-card"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "mid-run-steering-bar": {
+      "title": "Mid-Run Steering / Interrupt Bar: React UI for AI agents | Statecraft",
+      "description": "Live running agent status bar with an inline redirect input that injects a course correction without canceling the run. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Mid-Run Steering / Interrupt Bar is a free Statecraft pattern in Approvals & Control. Live running agent status bar with an inline redirect input that injects a course correction without canceling the run.",
+        "when": "Use Mid-Run Steering / Interrupt Bar when a person must approve, reject, or roll back an agent action.",
+        "install": "Install Mid-Run Steering / Interrupt Bar with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/mid-run-steering-bar.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/mid-run-steering-bar.md or call https://statecraft.dev/api/patterns/mid-run-steering-bar."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Mid-Run Steering / Interrupt Bar",
+            "description": "Live running agent status bar with an inline redirect input that injects a course correction without canceling the run.",
+            "url": "https://statecraft.dev/patterns/mid-run-steering-bar",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Mid-Run Steering / Interrupt Bar",
+            "description": "Live running agent status bar with an inline redirect input that injects a course correction without canceling the run.",
+            "url": "https://statecraft.dev/patterns/mid-run-steering-bar",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Mid-Run Steering / Interrupt Bar is a free Statecraft pattern in Approvals & Control. Live running agent status bar with an inline redirect input that injects a course correction without canceling the run."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Mid-Run Steering / Interrupt Bar with shadcn",
+            "description": "Install Mid-Run Steering / Interrupt Bar with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/mid-run-steering-bar.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/mid-run-steering-bar.md or call https://statecraft.dev/api/patterns/mid-run-steering-bar.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/mid-run-steering-bar.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/mid-run-steering-bar.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Approvals & Control",
+                "item": "https://statecraft.dev/?category=approvals-control"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Mid-Run Steering / Interrupt Bar",
+                "item": "https://statecraft.dev/patterns/mid-run-steering-bar"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "agent-swimlane-timeline": {
+      "title": "Agent Swimlane Timeline: React UI for AI agents | Statecraft",
+      "description": "Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Agent Swimlane Timeline is a free Statecraft pattern in Multi-Agent & Artifacts. Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors.",
+        "when": "Use Agent Swimlane Timeline when several agents, traces, artifacts, or spend signals need a compact status view.",
+        "install": "Install Agent Swimlane Timeline with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/agent-swimlane-timeline.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/agent-swimlane-timeline.md or call https://statecraft.dev/api/patterns/agent-swimlane-timeline."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Agent Swimlane Timeline",
+            "description": "Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors.",
+            "url": "https://statecraft.dev/patterns/agent-swimlane-timeline",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Agent Swimlane Timeline",
+            "description": "Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors.",
+            "url": "https://statecraft.dev/patterns/agent-swimlane-timeline",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Agent Swimlane Timeline is a free Statecraft pattern in Multi-Agent & Artifacts. Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Agent Swimlane Timeline with shadcn",
+            "description": "Install Agent Swimlane Timeline with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/agent-swimlane-timeline.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/agent-swimlane-timeline.md or call https://statecraft.dev/api/patterns/agent-swimlane-timeline.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/agent-swimlane-timeline.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/agent-swimlane-timeline.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Multi-Agent & Artifacts",
+                "item": "https://statecraft.dev/?category=multi-agent-artifacts"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Agent Swimlane Timeline",
+                "item": "https://statecraft.dev/patterns/agent-swimlane-timeline"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "agent-inbox-triage": {
+      "title": "Agent Inbox & Triage List: React UI for AI agents | Statecraft",
+      "description": "Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Agent Inbox & Triage List is a free Statecraft pattern in Multi-Agent & Artifacts. Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect.",
+        "when": "Use Agent Inbox & Triage List when several agents, traces, artifacts, or spend signals need a compact status view.",
+        "install": "Install Agent Inbox & Triage List with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/agent-inbox-triage.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/agent-inbox-triage.md or call https://statecraft.dev/api/patterns/agent-inbox-triage."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Agent Inbox & Triage List",
+            "description": "Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect.",
+            "url": "https://statecraft.dev/patterns/agent-inbox-triage",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Agent Inbox & Triage List",
+            "description": "Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect.",
+            "url": "https://statecraft.dev/patterns/agent-inbox-triage",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Agent Inbox & Triage List is a free Statecraft pattern in Multi-Agent & Artifacts. Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Agent Inbox & Triage List with shadcn",
+            "description": "Install Agent Inbox & Triage List with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/agent-inbox-triage.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/agent-inbox-triage.md or call https://statecraft.dev/api/patterns/agent-inbox-triage.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/agent-inbox-triage.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/agent-inbox-triage.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Multi-Agent & Artifacts",
+                "item": "https://statecraft.dev/?category=multi-agent-artifacts"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Agent Inbox & Triage List",
+                "item": "https://statecraft.dev/patterns/agent-inbox-triage"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "inline-selection-ai-toolbar": {
+      "title": "Inline Text Selection AI Toolbar: React UI for AI agents | Statecraft",
+      "description": "Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Inline Text Selection AI Toolbar is a free Statecraft pattern in Workflows & Canvas. Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard.",
+        "when": "Use Inline Text Selection AI Toolbar when a workflow, canvas, eval, or generative UI needs a compact interactive control.",
+        "install": "Install Inline Text Selection AI Toolbar with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/inline-selection-ai-toolbar.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/inline-selection-ai-toolbar.md or call https://statecraft.dev/api/patterns/inline-selection-ai-toolbar."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Inline Text Selection AI Toolbar",
+            "description": "Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard.",
+            "url": "https://statecraft.dev/patterns/inline-selection-ai-toolbar",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Inline Text Selection AI Toolbar",
+            "description": "Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard.",
+            "url": "https://statecraft.dev/patterns/inline-selection-ai-toolbar",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Inline Text Selection AI Toolbar is a free Statecraft pattern in Workflows & Canvas. Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Inline Text Selection AI Toolbar with shadcn",
+            "description": "Install Inline Text Selection AI Toolbar with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/inline-selection-ai-toolbar.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/inline-selection-ai-toolbar.md or call https://statecraft.dev/api/patterns/inline-selection-ai-toolbar.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/inline-selection-ai-toolbar.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/inline-selection-ai-toolbar.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Workflows & Canvas",
+                "item": "https://statecraft.dev/?category=workflows-canvas"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Inline Text Selection AI Toolbar",
+                "item": "https://statecraft.dev/patterns/inline-selection-ai-toolbar"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "scheduled-routine-card": {
+      "title": "Scheduled Routine & Trigger Card: React UI for AI agents | Statecraft",
+      "description": "Automation card with a cron trigger, last-run status, active toggle and expandable run log. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Scheduled Routine & Trigger Card is a free Statecraft pattern in Workflows & Canvas. Automation card with a cron trigger, last-run status, active toggle and expandable run log.",
+        "when": "Use Scheduled Routine & Trigger Card when a workflow, canvas, eval, or generative UI needs a compact interactive control.",
+        "install": "Install Scheduled Routine & Trigger Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/scheduled-routine-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/scheduled-routine-card.md or call https://statecraft.dev/api/patterns/scheduled-routine-card."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Scheduled Routine & Trigger Card",
+            "description": "Automation card with a cron trigger, last-run status, active toggle and expandable run log.",
+            "url": "https://statecraft.dev/patterns/scheduled-routine-card",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Scheduled Routine & Trigger Card",
+            "description": "Automation card with a cron trigger, last-run status, active toggle and expandable run log.",
+            "url": "https://statecraft.dev/patterns/scheduled-routine-card",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Scheduled Routine & Trigger Card is a free Statecraft pattern in Workflows & Canvas. Automation card with a cron trigger, last-run status, active toggle and expandable run log."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Scheduled Routine & Trigger Card with shadcn",
+            "description": "Install Scheduled Routine & Trigger Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/scheduled-routine-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/scheduled-routine-card.md or call https://statecraft.dev/api/patterns/scheduled-routine-card.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/scheduled-routine-card.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/scheduled-routine-card.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Workflows & Canvas",
+                "item": "https://statecraft.dev/?category=workflows-canvas"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Scheduled Routine & Trigger Card",
+                "item": "https://statecraft.dev/patterns/scheduled-routine-card"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "generative-form-card": {
+      "title": "Generative Form / Action Card: React UI for AI agents | Statecraft",
+      "description": "Structured mini-form rendered inside a chat turn with validation and a submitted summary state. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Generative Form / Action Card is a free Statecraft pattern in Workflows & Canvas. Structured mini-form rendered inside a chat turn with validation and a submitted summary state.",
+        "when": "Use Generative Form / Action Card when a workflow, canvas, eval, or generative UI needs a compact interactive control.",
+        "install": "Install Generative Form / Action Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/generative-form-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/generative-form-card.md or call https://statecraft.dev/api/patterns/generative-form-card."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Generative Form / Action Card",
+            "description": "Structured mini-form rendered inside a chat turn with validation and a submitted summary state.",
+            "url": "https://statecraft.dev/patterns/generative-form-card",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Generative Form / Action Card",
+            "description": "Structured mini-form rendered inside a chat turn with validation and a submitted summary state.",
+            "url": "https://statecraft.dev/patterns/generative-form-card",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Generative Form / Action Card is a free Statecraft pattern in Workflows & Canvas. Structured mini-form rendered inside a chat turn with validation and a submitted summary state."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Generative Form / Action Card with shadcn",
+            "description": "Install Generative Form / Action Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/generative-form-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/generative-form-card.md or call https://statecraft.dev/api/patterns/generative-form-card.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/generative-form-card.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/generative-form-card.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Workflows & Canvas",
+                "item": "https://statecraft.dev/?category=workflows-canvas"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Generative Form / Action Card",
+                "item": "https://statecraft.dev/patterns/generative-form-card"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "model-eval-arena": {
+      "title": "Side-by-Side Model Eval Arena: React UI for AI agents | Statecraft",
+      "description": "Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Side-by-Side Model Eval Arena is a free Statecraft pattern in Workflows & Canvas. Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button.",
+        "when": "Use Side-by-Side Model Eval Arena when a workflow, canvas, eval, or generative UI needs a compact interactive control.",
+        "install": "Install Side-by-Side Model Eval Arena with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/model-eval-arena.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/model-eval-arena.md or call https://statecraft.dev/api/patterns/model-eval-arena."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Side-by-Side Model Eval Arena",
+            "description": "Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button.",
+            "url": "https://statecraft.dev/patterns/model-eval-arena",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Side-by-Side Model Eval Arena",
+            "description": "Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button.",
+            "url": "https://statecraft.dev/patterns/model-eval-arena",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Side-by-Side Model Eval Arena is a free Statecraft pattern in Workflows & Canvas. Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Side-by-Side Model Eval Arena with shadcn",
+            "description": "Install Side-by-Side Model Eval Arena with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/model-eval-arena.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/model-eval-arena.md or call https://statecraft.dev/api/patterns/model-eval-arena.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/model-eval-arena.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/model-eval-arena.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Workflows & Canvas",
+                "item": "https://statecraft.dev/?category=workflows-canvas"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Side-by-Side Model Eval Arena",
+                "item": "https://statecraft.dev/patterns/model-eval-arena"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "canvas-history-scrubber": {
+      "title": "Canvas Version Diff & History Scrubber: React UI for AI agents | Statecraft",
+      "description": "Compact timeline slider that scrubs through AI-generated document revisions with live change badges. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Canvas Version Diff & History Scrubber is a free Statecraft pattern in Workflows & Canvas. Compact timeline slider that scrubs through AI-generated document revisions with live change badges.",
+        "when": "Use Canvas Version Diff & History Scrubber when a workflow, canvas, eval, or generative UI needs a compact interactive control.",
+        "install": "Install Canvas Version Diff & History Scrubber with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/canvas-history-scrubber.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/canvas-history-scrubber.md or call https://statecraft.dev/api/patterns/canvas-history-scrubber."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Canvas Version Diff & History Scrubber",
+            "description": "Compact timeline slider that scrubs through AI-generated document revisions with live change badges.",
+            "url": "https://statecraft.dev/patterns/canvas-history-scrubber",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Canvas Version Diff & History Scrubber",
+            "description": "Compact timeline slider that scrubs through AI-generated document revisions with live change badges.",
+            "url": "https://statecraft.dev/patterns/canvas-history-scrubber",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Canvas Version Diff & History Scrubber is a free Statecraft pattern in Workflows & Canvas. Compact timeline slider that scrubs through AI-generated document revisions with live change badges."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Canvas Version Diff & History Scrubber with shadcn",
+            "description": "Install Canvas Version Diff & History Scrubber with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/canvas-history-scrubber.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/canvas-history-scrubber.md or call https://statecraft.dev/api/patterns/canvas-history-scrubber.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/canvas-history-scrubber.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/canvas-history-scrubber.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Workflows & Canvas",
+                "item": "https://statecraft.dev/?category=workflows-canvas"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Canvas Version Diff & History Scrubber",
+                "item": "https://statecraft.dev/patterns/canvas-history-scrubber"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ai-onboarding-suggestions": {
+      "title": "AI Onboarding & Suggestion Grid: React UI for AI agents | Statecraft",
+      "description": "Two-by-two starter-prompt grid with tool icons that populates a mini composer on click. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "AI Onboarding & Suggestion Grid is a free Statecraft pattern in Workflows & Canvas. Two-by-two starter-prompt grid with tool icons that populates a mini composer on click.",
+        "when": "Use AI Onboarding & Suggestion Grid when a workflow, canvas, eval, or generative UI needs a compact interactive control.",
+        "install": "Install AI Onboarding & Suggestion Grid with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/ai-onboarding-suggestions.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/ai-onboarding-suggestions.md or call https://statecraft.dev/api/patterns/ai-onboarding-suggestions."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "AI Onboarding & Suggestion Grid",
+            "description": "Two-by-two starter-prompt grid with tool icons that populates a mini composer on click.",
+            "url": "https://statecraft.dev/patterns/ai-onboarding-suggestions",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "AI Onboarding & Suggestion Grid",
+            "description": "Two-by-two starter-prompt grid with tool icons that populates a mini composer on click.",
+            "url": "https://statecraft.dev/patterns/ai-onboarding-suggestions",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "AI Onboarding & Suggestion Grid is a free Statecraft pattern in Workflows & Canvas. Two-by-two starter-prompt grid with tool icons that populates a mini composer on click."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install AI Onboarding & Suggestion Grid with shadcn",
+            "description": "Install AI Onboarding & Suggestion Grid with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/ai-onboarding-suggestions.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/ai-onboarding-suggestions.md or call https://statecraft.dev/api/patterns/ai-onboarding-suggestions.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/ai-onboarding-suggestions.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/ai-onboarding-suggestions.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Workflows & Canvas",
+                "item": "https://statecraft.dev/?category=workflows-canvas"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "AI Onboarding & Suggestion Grid",
+                "item": "https://statecraft.dev/patterns/ai-onboarding-suggestions"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "feedback-eval-drawer": {
+      "title": "Feedback & Eval Thumbs Drawer: React UI for AI agents | Statecraft",
+      "description": "Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Feedback & Eval Thumbs Drawer is a free Statecraft pattern in Workflows & Canvas. Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation.",
+        "when": "Use Feedback & Eval Thumbs Drawer when a workflow, canvas, eval, or generative UI needs a compact interactive control.",
+        "install": "Install Feedback & Eval Thumbs Drawer with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/feedback-eval-drawer.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/feedback-eval-drawer.md or call https://statecraft.dev/api/patterns/feedback-eval-drawer."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Feedback & Eval Thumbs Drawer",
+            "description": "Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation.",
+            "url": "https://statecraft.dev/patterns/feedback-eval-drawer",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Feedback & Eval Thumbs Drawer",
+            "description": "Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation.",
+            "url": "https://statecraft.dev/patterns/feedback-eval-drawer",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Feedback & Eval Thumbs Drawer is a free Statecraft pattern in Workflows & Canvas. Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Feedback & Eval Thumbs Drawer with shadcn",
+            "description": "Install Feedback & Eval Thumbs Drawer with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/feedback-eval-drawer.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/feedback-eval-drawer.md or call https://statecraft.dev/api/patterns/feedback-eval-drawer.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/feedback-eval-drawer.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/feedback-eval-drawer.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Workflows & Canvas",
+                "item": "https://statecraft.dev/?category=workflows-canvas"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Feedback & Eval Thumbs Drawer",
+                "item": "https://statecraft.dev/patterns/feedback-eval-drawer"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "prompt-variable-chips": {
+      "title": "Prompt Variable & Template Chips: React UI for AI agents | Statecraft",
+      "description": "Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Prompt Variable & Template Chips is a free Statecraft pattern in Prompt & Input. Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets.",
+        "when": "Use Prompt Variable & Template Chips when an AI product needs a clearer prompt, model, command, or context control.",
+        "install": "Install Prompt Variable & Template Chips with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/prompt-variable-chips.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/prompt-variable-chips.md or call https://statecraft.dev/api/patterns/prompt-variable-chips."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Prompt Variable & Template Chips",
+            "description": "Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets.",
+            "url": "https://statecraft.dev/patterns/prompt-variable-chips",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Prompt Variable & Template Chips",
+            "description": "Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets.",
+            "url": "https://statecraft.dev/patterns/prompt-variable-chips",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Prompt Variable & Template Chips is a free Statecraft pattern in Prompt & Input. Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Prompt Variable & Template Chips with shadcn",
+            "description": "Install Prompt Variable & Template Chips with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/prompt-variable-chips.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/prompt-variable-chips.md or call https://statecraft.dev/api/patterns/prompt-variable-chips.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/prompt-variable-chips.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/prompt-variable-chips.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Prompt & Input",
+                "item": "https://statecraft.dev/?category=prompt-input"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Prompt Variable & Template Chips",
+                "item": "https://statecraft.dev/patterns/prompt-variable-chips"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "multimodal-attachment-strip": {
+      "title": "Multi-Modal Attachment Strip: React UI for AI agents | Statecraft",
+      "description": "Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Multi-Modal Attachment Strip is a free Statecraft pattern in Prompt & Input. Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states.",
+        "when": "Use Multi-Modal Attachment Strip when an AI product needs a clearer prompt, model, command, or context control.",
+        "install": "Install Multi-Modal Attachment Strip with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/multimodal-attachment-strip.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/multimodal-attachment-strip.md or call https://statecraft.dev/api/patterns/multimodal-attachment-strip."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Multi-Modal Attachment Strip",
+            "description": "Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states.",
+            "url": "https://statecraft.dev/patterns/multimodal-attachment-strip",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Multi-Modal Attachment Strip",
+            "description": "Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states.",
+            "url": "https://statecraft.dev/patterns/multimodal-attachment-strip",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Multi-Modal Attachment Strip is a free Statecraft pattern in Prompt & Input. Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Multi-Modal Attachment Strip with shadcn",
+            "description": "Install Multi-Modal Attachment Strip with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/multimodal-attachment-strip.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/multimodal-attachment-strip.md or call https://statecraft.dev/api/patterns/multimodal-attachment-strip.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/multimodal-attachment-strip.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/multimodal-attachment-strip.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Prompt & Input",
+                "item": "https://statecraft.dev/?category=prompt-input"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Multi-Modal Attachment Strip",
+                "item": "https://statecraft.dev/patterns/multimodal-attachment-strip"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "prompt-enhancer-toggle": {
+      "title": "Prompt Enhancer Toggle: React UI for AI agents | Statecraft",
+      "description": "One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Prompt Enhancer Toggle is a free Statecraft pattern in Prompt & Input. One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo.",
+        "when": "Use Prompt Enhancer Toggle when an AI product needs a clearer prompt, model, command, or context control.",
+        "install": "Install Prompt Enhancer Toggle with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/prompt-enhancer-toggle.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/prompt-enhancer-toggle.md or call https://statecraft.dev/api/patterns/prompt-enhancer-toggle."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Prompt Enhancer Toggle",
+            "description": "One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo.",
+            "url": "https://statecraft.dev/patterns/prompt-enhancer-toggle",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Prompt Enhancer Toggle",
+            "description": "One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo.",
+            "url": "https://statecraft.dev/patterns/prompt-enhancer-toggle",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Prompt Enhancer Toggle is a free Statecraft pattern in Prompt & Input. One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Prompt Enhancer Toggle with shadcn",
+            "description": "Install Prompt Enhancer Toggle with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/prompt-enhancer-toggle.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/prompt-enhancer-toggle.md or call https://statecraft.dev/api/patterns/prompt-enhancer-toggle.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/prompt-enhancer-toggle.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/prompt-enhancer-toggle.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Prompt & Input",
+                "item": "https://statecraft.dev/?category=prompt-input"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Prompt Enhancer Toggle",
+                "item": "https://statecraft.dev/patterns/prompt-enhancer-toggle"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "streaming-structured-table": {
+      "title": "Streaming Structured Table: React UI for AI agents | Statecraft",
+      "description": "Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Streaming Structured Table is a free Statecraft pattern in Streaming & Reasoning. Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift.",
+        "when": "Use Streaming Structured Table when an agent streams tokens, reasoning, or a live plan and the UI must stay stable.",
+        "install": "Install Streaming Structured Table with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/streaming-structured-table.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/streaming-structured-table.md or call https://statecraft.dev/api/patterns/streaming-structured-table."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Streaming Structured Table",
+            "description": "Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift.",
+            "url": "https://statecraft.dev/patterns/streaming-structured-table",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Streaming Structured Table",
+            "description": "Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift.",
+            "url": "https://statecraft.dev/patterns/streaming-structured-table",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Streaming Structured Table is a free Statecraft pattern in Streaming & Reasoning. Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Streaming Structured Table with shadcn",
+            "description": "Install Streaming Structured Table with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/streaming-structured-table.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/streaming-structured-table.md or call https://statecraft.dev/api/patterns/streaming-structured-table.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/streaming-structured-table.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/streaming-structured-table.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Streaming & Reasoning",
+                "item": "https://statecraft.dev/?category=streaming-reasoning"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Streaming Structured Table",
+                "item": "https://statecraft.dev/patterns/streaming-structured-table"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "confidence-uncertainty-badge": {
+      "title": "Confidence & Uncertainty Badge: React UI for AI agents | Statecraft",
+      "description": "Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Confidence & Uncertainty Badge is a free Statecraft pattern in Streaming & Reasoning. Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer.",
+        "when": "Use Confidence & Uncertainty Badge when an agent streams tokens, reasoning, or a live plan and the UI must stay stable.",
+        "install": "Install Confidence & Uncertainty Badge with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/confidence-uncertainty-badge.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/confidence-uncertainty-badge.md or call https://statecraft.dev/api/patterns/confidence-uncertainty-badge."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Confidence & Uncertainty Badge",
+            "description": "Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer.",
+            "url": "https://statecraft.dev/patterns/confidence-uncertainty-badge",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Confidence & Uncertainty Badge",
+            "description": "Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer.",
+            "url": "https://statecraft.dev/patterns/confidence-uncertainty-badge",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Confidence & Uncertainty Badge is a free Statecraft pattern in Streaming & Reasoning. Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Confidence & Uncertainty Badge with shadcn",
+            "description": "Install Confidence & Uncertainty Badge with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/confidence-uncertainty-badge.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/confidence-uncertainty-badge.md or call https://statecraft.dev/api/patterns/confidence-uncertainty-badge.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/confidence-uncertainty-badge.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/confidence-uncertainty-badge.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Streaming & Reasoning",
+                "item": "https://statecraft.dev/?category=streaming-reasoning"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Confidence & Uncertainty Badge",
+                "item": "https://statecraft.dev/patterns/confidence-uncertainty-badge"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "branching-reply-navigator": {
+      "title": "Branching Reply Navigator: React UI for AI agents | Statecraft",
+      "description": "Inline switcher for cycling regenerated answer variants with a smooth crossfade. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Branching Reply Navigator is a free Statecraft pattern in Streaming & Reasoning. Inline switcher for cycling regenerated answer variants with a smooth crossfade.",
+        "when": "Use Branching Reply Navigator when an agent streams tokens, reasoning, or a live plan and the UI must stay stable.",
+        "install": "Install Branching Reply Navigator with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/branching-reply-navigator.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/branching-reply-navigator.md or call https://statecraft.dev/api/patterns/branching-reply-navigator."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Branching Reply Navigator",
+            "description": "Inline switcher for cycling regenerated answer variants with a smooth crossfade.",
+            "url": "https://statecraft.dev/patterns/branching-reply-navigator",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Branching Reply Navigator",
+            "description": "Inline switcher for cycling regenerated answer variants with a smooth crossfade.",
+            "url": "https://statecraft.dev/patterns/branching-reply-navigator",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Branching Reply Navigator is a free Statecraft pattern in Streaming & Reasoning. Inline switcher for cycling regenerated answer variants with a smooth crossfade."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Branching Reply Navigator with shadcn",
+            "description": "Install Branching Reply Navigator with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/branching-reply-navigator.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/branching-reply-navigator.md or call https://statecraft.dev/api/patterns/branching-reply-navigator.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/branching-reply-navigator.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/branching-reply-navigator.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Streaming & Reasoning",
+                "item": "https://statecraft.dev/?category=streaming-reasoning"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Branching Reply Navigator",
+                "item": "https://statecraft.dev/patterns/branching-reply-navigator"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "guardrail-policy-notice": {
+      "title": "Guardrail & Policy Block Notice: React UI for AI agents | Statecraft",
+      "description": "Calm warning card explaining why a rule paused an action, with a Request override button. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Guardrail & Policy Block Notice is a free Statecraft pattern in Approvals & Control. Calm warning card explaining why a rule paused an action, with a Request override button.",
+        "when": "Use Guardrail & Policy Block Notice when a person must approve, reject, or roll back an agent action.",
+        "install": "Install Guardrail & Policy Block Notice with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/guardrail-policy-notice.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/guardrail-policy-notice.md or call https://statecraft.dev/api/patterns/guardrail-policy-notice."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Guardrail & Policy Block Notice",
+            "description": "Calm warning card explaining why a rule paused an action, with a Request override button.",
+            "url": "https://statecraft.dev/patterns/guardrail-policy-notice",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Guardrail & Policy Block Notice",
+            "description": "Calm warning card explaining why a rule paused an action, with a Request override button.",
+            "url": "https://statecraft.dev/patterns/guardrail-policy-notice",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Guardrail & Policy Block Notice is a free Statecraft pattern in Approvals & Control. Calm warning card explaining why a rule paused an action, with a Request override button."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Guardrail & Policy Block Notice with shadcn",
+            "description": "Install Guardrail & Policy Block Notice with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/guardrail-policy-notice.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/guardrail-policy-notice.md or call https://statecraft.dev/api/patterns/guardrail-policy-notice.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/guardrail-policy-notice.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/guardrail-policy-notice.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Approvals & Control",
+                "item": "https://statecraft.dev/?category=approvals-control"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Guardrail & Policy Block Notice",
+                "item": "https://statecraft.dev/patterns/guardrail-policy-notice"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "incident-rollback-card": {
+      "title": "Incident & Rollback Alert Card: React UI for AI agents | Statecraft",
+      "description": "Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback. Free single-file React and Tailwind component with a shadcn install command.",
+      "answers": {
+        "what": "Incident & Rollback Alert Card is a free Statecraft pattern in Multi-Agent & Artifacts. Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback.",
+        "when": "Use Incident & Rollback Alert Card when several agents, traces, artifacts, or spend signals need a compact status view.",
+        "install": "Install Incident & Rollback Alert Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/incident-rollback-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/incident-rollback-card.md or call https://statecraft.dev/api/patterns/incident-rollback-card."
+      },
+      "jsonLd": {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "Incident & Rollback Alert Card",
+            "description": "Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback.",
+            "url": "https://statecraft.dev/patterns/incident-rollback-card",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "codeSampleType": "full",
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": {
+              "@type": "CollectionPage",
+              "name": "Statecraft",
+              "url": "https://statecraft.dev"
+            }
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Incident & Rollback Alert Card",
+            "description": "Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback.",
+            "url": "https://statecraft.dev/patterns/incident-rollback-card",
+            "author": {
+              "@type": "Organization",
+              "name": "Statecraft"
+            },
+            "about": "Incident & Rollback Alert Card is a free Statecraft pattern in Multi-Agent & Artifacts. Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback."
+          },
+          {
+            "@type": "HowTo",
+            "name": "Install Incident & Rollback Alert Card with shadcn",
+            "description": "Install Incident & Rollback Alert Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/incident-rollback-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/incident-rollback-card.md or call https://statecraft.dev/api/patterns/incident-rollback-card.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Run the shadcn install command",
+                "text": "npx shadcn@latest add https://statecraft.dev/r/incident-rollback-card.json"
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Import the component",
+                "text": "Import the default export from components/statecraft/incident-rollback-card.tsx."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Wire live agent state",
+                "text": "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one."
+              }
+            ]
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Patterns",
+                "item": "https://statecraft.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Multi-Agent & Artifacts",
+                "item": "https://statecraft.dev/?category=multi-agent-artifacts"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Incident & Rollback Alert Card",
+                "item": "https://statecraft.dev/patterns/incident-rollback-card"
               }
             ]
           }

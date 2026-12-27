@@ -14,7 +14,7 @@ This file is generated from `src/registry/meta.ts` and the pattern sources. It l
 
 ### What is Statecraft?
 
-Statecraft is a free gallery and shadcn-compatible registry of 24 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, and voice.
+Statecraft is a free gallery and shadcn-compatible registry of 50 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 
 ### Are Statecraft patterns free?
 
@@ -5485,6 +5485,2816 @@ export default function CallSummaryActionCard({ state }: { state?: "idle" | "run
       </button>;
     })}</div>
   </section>;
+}
+```
+
+---
+
+# Memory Pill & Remembered Toast
+
+> Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions.
+
+- **Slug:** `memory-remembered-toast`
+- **Category:** Memory & Context (`memory-context`)
+- **Docs:** https://statecraft.dev/patterns/memory-remembered-toast
+- **Markdown:** https://statecraft.dev/patterns/memory-remembered-toast.md
+- **Registry JSON:** https://statecraft.dev/r/memory-remembered-toast.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/memory-remembered-toast.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** motion, lucide-react
+
+## What is Memory Pill & Remembered Toast?
+
+Memory Pill & Remembered Toast is a free Statecraft pattern in Memory & Context. Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions.
+
+## When to use it
+
+Use Memory Pill & Remembered Toast when an agent needs to remember facts, index sources, switch personas, or pin session context.
+
+## How to install it with shadcn/CLI
+
+Install Memory Pill & Remembered Toast with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/memory-remembered-toast.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/memory-remembered-toast.md or call https://statecraft.dev/api/patterns/memory-remembered-toast.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/memory-remembered-toast`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Bookmark, Check, Pencil, Trash2 } from "lucide-react";
+
+type State = "idle" | "running" | "done" | "error";
+type Phase = "idle" | "saving" | "saved" | "forgotten";
+
+const FACT = "Prefers concise replies and metric units.";
+const FOCUS = "outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]";
+
+export default function MemoryRememberedToast({ state }: { state?: State }) {
+  const reduce = useReducedMotion();
+  const [phase, setPhase] = useState<Phase>(state === "running" ? "saving" : state === "done" ? "saved" : "idle");
+  const [open, setOpen] = useState(state === "done");
+  const [fact, setFact] = useState(FACT);
+  const [draft, setDraft] = useState(FACT);
+  const [editing, setEditing] = useState(false);
+
+  useEffect(() => {
+    setFact(FACT);
+    setDraft(FACT);
+    setEditing(false);
+    if (state === "idle") {
+      setPhase("idle");
+      setOpen(false);
+      return;
+    }
+    if (state === "running") {
+      setPhase("saving");
+      setOpen(false);
+      return;
+    }
+    if (state === "done") {
+      setPhase("saved");
+      setOpen(true);
+      return;
+    }
+    setPhase("idle");
+    setOpen(false);
+    const save = window.setTimeout(() => setPhase("saving"), 700);
+    const done = window.setTimeout(() => {
+      setPhase("saved");
+      setOpen(true);
+    }, 1800);
+    return () => {
+      window.clearTimeout(save);
+      window.clearTimeout(done);
+    };
+  }, [state]);
+
+  const spring = reduce ? { duration: 0 } : { type: "spring" as const, duration: 0.28, bounce: 0.12 };
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Memory toast demo">
+      <p className="rounded-2xl rounded-br-md bg-zinc-900 px-3 py-2 text-[13px] leading-5 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900">
+        Remember that I like short answers and metric units.
+      </p>
+      <div className="mt-3 min-h-[92px]">
+        <AnimatePresence initial={false}>
+          {phase !== "idle" && phase !== "forgotten" && (
+            <motion.div
+              key="pill"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={spring}
+              className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/[0.08] dark:bg-[#18181B]"
+            >
+              <button
+                type="button"
+                onClick={() => phase === "saved" && setOpen((value) => !value)}
+                className={`flex h-9 w-full items-center gap-2 px-3 text-xs font-medium ${FOCUS}`}
+              >
+                {phase === "saving" ? (
+                  <span className="size-3.5 animate-spin rounded-full border-2 border-blue-500/25 border-t-blue-500 motion-reduce:animate-none" />
+                ) : (
+                  <Bookmark className="size-3.5 text-[#2563EB]" />
+                )}
+                {phase === "saving" ? "Saving to memory" : "Saved to memory"}
+                {phase === "saved" && <span className="ml-auto text-[11px] text-zinc-500 dark:text-zinc-400">{open ? "Hide" : "Show"}</span>}
+              </button>
+              <AnimatePresence initial={false}>
+                {open && phase === "saved" && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={spring} className="border-t border-zinc-200 px-3 py-2.5 dark:border-white/[0.08]">
+                    {editing ? (
+                      <input
+                        value={draft}
+                        onChange={(event) => setDraft(event.target.value)}
+                        aria-label="Edit remembered fact"
+                        className={`h-8 w-full rounded-lg border border-zinc-300 bg-white px-2 text-xs dark:border-white/[0.14] dark:bg-[#111113] ${FOCUS}`}
+                      />
+                    ) : (
+                      <p className="text-[13px] leading-5">{fact}</p>
+                    )}
+                    <div className="mt-2 flex gap-2">
+                      {editing ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFact(draft.trim() || FACT);
+                            setEditing(false);
+                          }}
+                          className={`inline-flex h-7 items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white ${FOCUS}`}
+                        >
+                          <Check className="size-3" /> Save
+                        </button>
+                      ) : (
+                        <button type="button" onClick={() => { setDraft(fact); setEditing(true); }} className={`inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 px-2.5 text-xs font-medium dark:border-white/[0.1] ${FOCUS}`}>
+                          <Pencil className="size-3" /> Edit
+                        </button>
+                      )}
+                      <button type="button" onClick={() => { setPhase("forgotten"); setOpen(false); setEditing(false); }} className={`inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-rose-600 dark:text-rose-400 ${FOCUS}`}>
+                        <Trash2 className="size-3" /> Forget
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {phase === "forgotten" && <p className="text-xs text-zinc-500 dark:text-zinc-400">Fact removed from memory.</p>}
+        {phase === "idle" && (
+          <button type="button" onClick={() => { setPhase("saving"); window.setTimeout(() => { setPhase("saved"); setOpen(true); }, 900); }} className={`mt-1 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white ${FOCUS}`}>
+            Send turn
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+# Knowledge Base Indexing Drawer
+
+> Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures.
+
+- **Slug:** `knowledge-base-indexing`
+- **Category:** Memory & Context (`memory-context`)
+- **Docs:** https://statecraft.dev/patterns/knowledge-base-indexing
+- **Markdown:** https://statecraft.dev/patterns/knowledge-base-indexing.md
+- **Registry JSON:** https://statecraft.dev/r/knowledge-base-indexing.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/knowledge-base-indexing.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** lucide-react
+
+## What is Knowledge Base Indexing Drawer?
+
+Knowledge Base Indexing Drawer is a free Statecraft pattern in Memory & Context. Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures.
+
+## When to use it
+
+Use Knowledge Base Indexing Drawer when an agent needs to remember facts, index sources, switch personas, or pin session context.
+
+## How to install it with shadcn/CLI
+
+Install Knowledge Base Indexing Drawer with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/knowledge-base-indexing.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/knowledge-base-indexing.md or call https://statecraft.dev/api/patterns/knowledge-base-indexing.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/knowledge-base-indexing`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+import { FileText } from "lucide-react";
+
+type State = "idle" | "running" | "done" | "error";
+type Stage = "Queued" | "Chunking" | "Embedding" | "Synced";
+
+const FILES = [
+  { name: "pricing-q4.pdf", chunks: 48 },
+  { name: "api-spec.md", chunks: 22 },
+  { name: "brand-guide.pdf", chunks: 36 },
+];
+const STAGES: Stage[] = ["Queued", "Chunking", "Embedding", "Synced"];
+
+export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
+  const [tick, setTick] = useState(state === "done" ? 12 : state === "idle" ? 0 : 1);
+
+  useEffect(() => {
+    if (state === "idle") {
+      setTick(0);
+      return;
+    }
+    if (state === "done") {
+      setTick(12);
+      return;
+    }
+    setTick(state === "running" ? 1 : 0);
+    const timer = window.setInterval(() => {
+      setTick((value) => {
+        if (value >= 12) {
+          if (state === "running") return 1;
+          window.clearInterval(timer);
+          return 12;
+        }
+        return value + 1;
+      });
+    }, 420);
+    return () => window.clearInterval(timer);
+  }, [state]);
+
+  const stageOf = (index: number): Stage => {
+    const start = index * 4;
+    if (tick <= start) return "Queued";
+    if (tick >= start + 4) return "Synced";
+    return STAGES[Math.min(3, tick - start)] ?? "Queued";
+  };
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Knowledge base indexing">
+      <header className="mb-3 flex items-center justify-between">
+        <div>
+          <p className="text-[13px] font-semibold">Knowledge base</p>
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Indexing 3 sources</p>
+        </div>
+        <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+          {FILES.filter((_, index) => stageOf(index) === "Synced").length}/3
+        </span>
+      </header>
+      <ul className="space-y-1.5">
+        {FILES.map((file, index) => {
+          const stage = stageOf(index);
+          const tone =
+            stage === "Synced"
+              ? "text-emerald-600 dark:text-emerald-400"
+              : stage === "Queued"
+                ? "text-zinc-500 dark:text-zinc-400"
+                : "text-blue-600 dark:text-blue-400";
+          return (
+            <li key={file.name} className="flex h-11 items-center gap-2.5 rounded-xl border border-zinc-200 px-2.5 dark:border-white/[0.08]">
+              <FileText className="size-3.5 shrink-0 text-zinc-500" />
+              <span className="min-w-0 flex-1 truncate text-[13px]">{file.name}</span>
+              <span className={`font-mono text-[11px] tabular-nums ${tone}`}>
+                {stage === "Synced" ? `${file.chunks} chunks` : stage}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {tick === 0 && (
+        <button type="button" onClick={() => setTick(1)} className="mt-3 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]">
+          Start indexing
+        </button>
+      )}
+    </section>
+  );
+}
+```
+
+---
+
+# Persona & Instruction Switcher
+
+> Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge.
+
+- **Slug:** `persona-instruction-switcher`
+- **Category:** Memory & Context (`memory-context`)
+- **Docs:** https://statecraft.dev/patterns/persona-instruction-switcher
+- **Markdown:** https://statecraft.dev/patterns/persona-instruction-switcher.md
+- **Registry JSON:** https://statecraft.dev/r/persona-instruction-switcher.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/persona-instruction-switcher.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Persona & Instruction Switcher?
+
+Persona & Instruction Switcher is a free Statecraft pattern in Memory & Context. Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge.
+
+## When to use it
+
+Use Persona & Instruction Switcher when an agent needs to remember facts, index sources, switch personas, or pin session context.
+
+## How to install it with shadcn/CLI
+
+Install Persona & Instruction Switcher with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/persona-instruction-switcher.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/persona-instruction-switcher.md or call https://statecraft.dev/api/patterns/persona-instruction-switcher.
+
+## States
+
+- `idle`
+
+## Props
+
+- `state`: `"idle" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/persona-instruction-switcher`.
+3. Pass `state` from your agent run (`idle`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+type Persona = "Concise" | "Code Reviewer" | "Design Critic";
+
+const PERSONAS: Record<Persona, { rules: string; preview: string }> = {
+  Concise: { rules: "Answer in 3 short bullets. Skip preamble.", preview: "Ship Friday. Keep 3 steps. Recheck activation." },
+  "Code Reviewer": { rules: "Flag risk, missing tests, and API drift. Cite files.", preview: "checkout.ts: totals drift by 1¢. Add a rounding test." },
+  "Design Critic": { rules: "Judge hierarchy, contrast, and empty states first.", preview: "The CTA competes with the filter pills. Raise contrast." },
+};
+
+export default function PersonaInstructionSwitcher({ state: _state }: { state?: State }) {
+  const [persona, setPersona] = useState<Persona>("Concise");
+  const current = PERSONAS[persona];
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Persona switcher">
+      <div className="grid grid-cols-3 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-white/[0.08] dark:bg-[#18181B]" role="group" aria-label="Persona">
+        {(Object.keys(PERSONAS) as Persona[]).map((item) => (
+          <button
+            key={item}
+            type="button"
+            aria-pressed={persona === item}
+            onClick={() => setPersona(item)}
+            className="rounded-lg px-1.5 py-2 text-[11px] font-medium text-zinc-500 outline-none transition-colors aria-pressed:bg-white aria-pressed:text-zinc-950 aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:text-zinc-400 dark:aria-pressed:bg-[#111113] dark:aria-pressed:text-zinc-50"
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-white/[0.08] dark:bg-[#18181B]">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">System rules</p>
+          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-500/12 dark:text-blue-300">{persona}</span>
+        </div>
+        <p className="mt-2 min-h-10 text-[13px] leading-5">{current.rules}</p>
+      </div>
+      <p className="mt-3 min-h-10 text-[13px] leading-5 text-zinc-600 dark:text-zinc-300">{current.preview}</p>
+    </section>
+  );
+}
+```
+
+---
+
+# Context Pinning Rail
+
+> Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin.
+
+- **Slug:** `context-pinning-rail`
+- **Category:** Memory & Context (`memory-context`)
+- **Docs:** https://statecraft.dev/patterns/context-pinning-rail
+- **Markdown:** https://statecraft.dev/patterns/context-pinning-rail.md
+- **Registry JSON:** https://statecraft.dev/r/context-pinning-rail.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/context-pinning-rail.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** lucide-react
+
+## What is Context Pinning Rail?
+
+Context Pinning Rail is a free Statecraft pattern in Memory & Context. Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin.
+
+## When to use it
+
+Use Context Pinning Rail when an agent needs to remember facts, index sources, switch personas, or pin session context.
+
+## How to install it with shadcn/CLI
+
+Install Context Pinning Rail with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/context-pinning-rail.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/context-pinning-rail.md or call https://statecraft.dev/api/patterns/context-pinning-rail.
+
+## States
+
+- `idle`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/context-pinning-rail`.
+3. Pass `state` from your agent run (`idle` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { FileCode2, Globe, Pin, X } from "lucide-react";
+
+type State = "idle" | "running" | "done" | "error";
+type PinItem = { id: string; label: string; kind: "file" | "url" | "entity"; tokens: string };
+
+const INITIAL: PinItem[] = [
+  { id: "checkout", label: "checkout.ts", kind: "file", tokens: "+1.2k tok" },
+  { id: "docs", label: "docs/pricing", kind: "url", tokens: "+0.8k tok" },
+  { id: "acme", label: "Acme Corp", kind: "entity", tokens: "+0.3k tok" },
+];
+
+export default function ContextPinningRail({ state }: { state?: State }) {
+  const [pins, setPins] = useState(state === "done" ? INITIAL.slice(0, 1) : INITIAL);
+  const [hover, setHover] = useState<string | null>(null);
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Pinned context rail">
+      <div className="mb-2 flex items-center justify-between">
+        <p className="flex items-center gap-1.5 text-[13px] font-semibold">
+          <Pin className="size-3.5 text-[#2563EB]" /> Session pins
+        </p>
+        <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{pins.length} pinned</span>
+      </div>
+      <div className="flex min-h-12 gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+        {pins.map((pin) => (
+          <div
+            key={pin.id}
+            onMouseEnter={() => setHover(pin.id)}
+            onMouseLeave={() => setHover(null)}
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 dark:border-white/[0.08] dark:bg-[#18181B]"
+          >
+            {pin.kind === "file" ? <FileCode2 className="size-3.5" /> : pin.kind === "url" ? <Globe className="size-3.5" /> : <span className="grid size-3.5 place-items-center rounded-full bg-zinc-300 text-[8px] dark:bg-zinc-600">E</span>}
+            <span className="text-xs font-medium">{pin.label}</span>
+            <span className="w-[58px] text-right font-mono text-[10px] tabular-nums text-zinc-500 dark:text-zinc-400">
+              {hover === pin.id ? pin.tokens : ""}
+            </span>
+            <button
+              type="button"
+              aria-label={`Unpin ${pin.label}`}
+              onClick={() => setPins((list) => list.filter((item) => item.id !== pin.id))}
+              className="grid size-6 place-items-center rounded-md text-zinc-500 outline-none hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:hover:bg-white/10"
+            >
+              <X className="size-3" />
+            </button>
+          </div>
+        ))}
+        {pins.length === 0 && <p className="flex h-10 items-center text-xs text-zinc-500">No pins attached.</p>}
+      </div>
+      {pins.length < INITIAL.length && (
+        <button type="button" onClick={() => setPins(INITIAL)} className="mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.1] dark:hover:bg-white/[0.06]">
+          Restore pins
+        </button>
+      )}
+    </section>
+  );
+}
+```
+
+---
+
+# MCP Server & Tool Connector Pill
+
+> Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state.
+
+- **Slug:** `mcp-tool-connector-pill`
+- **Category:** Tool Calls & Citations (`tool-calls-citations`)
+- **Docs:** https://statecraft.dev/patterns/mcp-tool-connector-pill
+- **Markdown:** https://statecraft.dev/patterns/mcp-tool-connector-pill.md
+- **Registry JSON:** https://statecraft.dev/r/mcp-tool-connector-pill.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/mcp-tool-connector-pill.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is MCP Server & Tool Connector Pill?
+
+MCP Server & Tool Connector Pill is a free Statecraft pattern in Tool Calls & Citations. Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state.
+
+## When to use it
+
+Use MCP Server & Tool Connector Pill when an agent calls tools or cites sources and people need to inspect that work.
+
+## How to install it with shadcn/CLI
+
+Install MCP Server & Tool Connector Pill with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/mcp-tool-connector-pill.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/mcp-tool-connector-pill.md or call https://statecraft.dev/api/patterns/mcp-tool-connector-pill.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+- `error`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | "error" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/mcp-tool-connector-pill`.
+3. Pass `state` from your agent run (`idle` | `running` | `done` | `error`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+type Tool = { id: string; name: string; on: boolean; auth?: boolean };
+
+const INITIAL: Tool[] = [
+  { id: "github", name: "GitHub", on: true },
+  { id: "supabase", name: "Supabase", on: true },
+  { id: "linear", name: "Linear", on: false },
+  { id: "stripe", name: "Stripe", on: false, auth: true },
+];
+
+export default function McpToolConnectorPill({ state }: { state?: State }) {
+  const [tools, setTools] = useState(INITIAL);
+  const [connecting, setConnecting] = useState(state === "running");
+
+  useEffect(() => {
+    if (state === "error") {
+      setTools(INITIAL.map((tool) => (tool.id === "stripe" ? { ...tool, on: false, auth: true } : tool)));
+      setConnecting(false);
+      return;
+    }
+    if (state === "done") {
+      setTools(INITIAL.map((tool) => ({ ...tool, on: true, auth: false })));
+      setConnecting(false);
+      return;
+    }
+    if (state === "running") {
+      setConnecting(true);
+      setTools(INITIAL);
+      const timer = window.setTimeout(() => setConnecting(false), 1400);
+      return () => window.clearTimeout(timer);
+    }
+    setTools(INITIAL);
+    setConnecting(false);
+    return undefined;
+  }, [state]);
+
+  const connected = tools.filter((tool) => tool.on).length;
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="MCP tool connectors">
+      <header className="mb-3 flex items-center justify-between">
+        <p className="text-[13px] font-semibold">MCP tools</p>
+        <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+          {connecting ? "Connecting" : `${connected} live`}
+        </span>
+      </header>
+      <ul className="space-y-1.5">
+        {tools.map((tool) => (
+          <li key={tool.id} className="flex h-10 items-center gap-2 rounded-xl border border-zinc-200 px-2.5 dark:border-white/[0.08]">
+            <span className={`size-1.5 rounded-full ${tool.auth && !tool.on ? "bg-amber-500" : tool.on ? "bg-emerald-500" : "bg-zinc-300 dark:bg-zinc-600"}`} />
+            <span className="flex-1 text-[13px]">{tool.name}</span>
+            {tool.auth && !tool.on && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-500/12 dark:text-amber-300">Needs Auth</span>}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={tool.on}
+              aria-label={`${tool.on ? "Disconnect" : "Connect"} ${tool.name}`}
+              onClick={() =>
+                setTools((list) =>
+                  list.map((item) =>
+                    item.id === tool.id
+                      ? item.auth && !item.on
+                        ? { ...item, on: true, auth: false }
+                        : { ...item, on: !item.on }
+                      : item,
+                  ),
+                )
+              }
+              className={`relative h-5 w-9 rounded-full transition-colors outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${tool.on ? "bg-[#2563EB]" : "bg-zinc-200 dark:bg-white/15"}`}
+            >
+              <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-transform ${tool.on ? "left-4" : "left-0.5"}`} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+```
+
+---
+
+# Web Browser / Computer-Use Peek Card
+
+> Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer.
+
+- **Slug:** `computer-use-peek-card`
+- **Category:** Tool Calls & Citations (`tool-calls-citations`)
+- **Docs:** https://statecraft.dev/patterns/computer-use-peek-card
+- **Markdown:** https://statecraft.dev/patterns/computer-use-peek-card.md
+- **Registry JSON:** https://statecraft.dev/r/computer-use-peek-card.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/computer-use-peek-card.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** motion
+
+## What is Web Browser / Computer-Use Peek Card?
+
+Web Browser / Computer-Use Peek Card is a free Statecraft pattern in Tool Calls & Citations. Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer.
+
+## When to use it
+
+Use Web Browser / Computer-Use Peek Card when an agent calls tools or cites sources and people need to inspect that work.
+
+## How to install it with shadcn/CLI
+
+Install Web Browser / Computer-Use Peek Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/computer-use-peek-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/computer-use-peek-card.md or call https://statecraft.dev/api/patterns/computer-use-peek-card.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/computer-use-peek-card`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const STEPS = [
+  { label: "Opening checkout", x: 28, y: 42 },
+  { label: "Filling form", x: 62, y: 58 },
+  { label: "Verified", x: 78, y: 74 },
+];
+
+export default function ComputerUsePeekCard({ state }: { state?: State }) {
+  const reduce = useReducedMotion();
+  const [step, setStep] = useState(state === "done" ? 2 : state === "idle" ? -1 : 0);
+  const [ms, setMs] = useState(state === "done" ? 2400 : 0);
+
+  useEffect(() => {
+    if (state === "idle") {
+      setStep(-1);
+      setMs(0);
+      return;
+    }
+    if (state === "done") {
+      setStep(2);
+      setMs(2400);
+      return;
+    }
+    setStep(0);
+    setMs(0);
+    const started = performance.now();
+    const clock = window.setInterval(() => setMs(Math.round(performance.now() - started)), 80);
+    const timers = [window.setTimeout(() => setStep(1), 900), window.setTimeout(() => setStep(2), 1800)];
+    const end = state === "running" ? undefined : window.setTimeout(() => window.clearInterval(clock), 2400);
+    return () => {
+      window.clearInterval(clock);
+      timers.forEach((id) => window.clearTimeout(id));
+      window.clearTimeout(end);
+    };
+  }, [state]);
+
+  const current = STEPS[Math.max(step, 0)] ?? STEPS[0];
+
+  return (
+    <section className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Computer use preview">
+      <header className="flex h-9 items-center gap-2 border-b border-zinc-200 px-3 dark:border-white/[0.08]">
+        <span className="flex gap-1">
+          <span className="size-2 rounded-full bg-rose-400" />
+          <span className="size-2 rounded-full bg-amber-400" />
+          <span className="size-2 rounded-full bg-emerald-400" />
+        </span>
+        <span className="truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400">checkout.acme.dev</span>
+        <span className="ml-auto font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">{(ms / 1000).toFixed(1)}s</span>
+      </header>
+      <div className="relative h-[148px] bg-zinc-50 dark:bg-[#18181B]">
+        <div className="absolute inset-x-4 top-4 h-8 rounded-lg border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]" />
+        <div className="absolute inset-x-4 top-16 h-8 rounded-lg border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]" />
+        <div className="absolute right-4 bottom-4 h-7 w-20 rounded-lg bg-[#2563EB]" />
+        {step >= 0 && (
+          <motion.span
+            aria-hidden
+            animate={{ left: `${current.x}%`, top: `${current.y}%` }}
+            transition={reduce ? { duration: 0 } : { type: "spring", duration: 0.4, bounce: 0.1 }}
+            className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-zinc-950 shadow dark:border-zinc-900 dark:bg-white"
+          />
+        )}
+      </div>
+      <footer className="flex h-10 items-center justify-between px-3 text-xs">
+        <span>{step < 0 ? "Ready to browse" : current.label}</span>
+        {step < 0 && (
+          <button type="button" onClick={() => setStep(0)} className="h-7 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white">
+            Run
+          </button>
+        )}
+      </footer>
+    </section>
+  );
+}
+```
+
+---
+
+# Live SQL & Code Execution Sandbox
+
+> Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table.
+
+- **Slug:** `live-sql-code-sandbox`
+- **Category:** Tool Calls & Citations (`tool-calls-citations`)
+- **Docs:** https://statecraft.dev/patterns/live-sql-code-sandbox
+- **Markdown:** https://statecraft.dev/patterns/live-sql-code-sandbox.md
+- **Registry JSON:** https://statecraft.dev/r/live-sql-code-sandbox.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/live-sql-code-sandbox.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Live SQL & Code Execution Sandbox?
+
+Live SQL & Code Execution Sandbox is a free Statecraft pattern in Tool Calls & Citations. Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table.
+
+## When to use it
+
+Use Live SQL & Code Execution Sandbox when an agent calls tools or cites sources and people need to inspect that work.
+
+## How to install it with shadcn/CLI
+
+Install Live SQL & Code Execution Sandbox with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/live-sql-code-sandbox.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/live-sql-code-sandbox.md or call https://statecraft.dev/api/patterns/live-sql-code-sandbox.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/live-sql-code-sandbox`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const SQL = "select plan, count(*) as seats\nfrom accounts\ngroup by plan\norder by seats desc;";
+const ROWS = [
+  ["pro", "128"],
+  ["team", "64"],
+  ["free", "41"],
+];
+
+export default function LiveSqlCodeSandbox({ state }: { state?: State }) {
+  const [chars, setChars] = useState(state === "idle" ? 0 : SQL.length);
+  const [phase, setPhase] = useState<"idle" | "running" | "done">(state === "done" ? "done" : state === "running" ? "running" : state === "idle" ? "idle" : "running");
+  const [ms, setMs] = useState(state === "done" ? 140 : 0);
+
+  useEffect(() => {
+    if (state === "idle") {
+      setChars(0);
+      setPhase("idle");
+      setMs(0);
+      return;
+    }
+    if (state === "done") {
+      setChars(SQL.length);
+      setPhase("done");
+      setMs(140);
+      return;
+    }
+    setChars(0);
+    setPhase("running");
+    setMs(0);
+    let i = 0;
+    const type = window.setInterval(() => {
+      i += 2;
+      setChars(Math.min(SQL.length, i));
+      if (i >= SQL.length) window.clearInterval(type);
+    }, 28);
+    const run = window.setTimeout(() => {
+      const start = performance.now();
+      const clock = window.setInterval(() => setMs(Math.min(140, Math.round(performance.now() - start))), 20);
+      window.setTimeout(() => {
+        window.clearInterval(clock);
+        setMs(140);
+        if (state !== "running") setPhase("done");
+      }, 140);
+    }, 900);
+    return () => {
+      window.clearInterval(type);
+      window.clearTimeout(run);
+    };
+  }, [state]);
+
+  return (
+    <section className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="SQL sandbox">
+      <header className="flex h-9 items-center justify-between border-b border-zinc-200 px-3 dark:border-white/[0.08]">
+        <span className="font-mono text-[12px]">query.sql</span>
+        <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${phase === "done" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300" : "bg-blue-50 text-blue-700 dark:bg-blue-500/12 dark:text-blue-300"}`}>
+          {phase === "idle" ? "Idle" : phase === "running" ? `Running · ${ms}ms` : `Done · ${ms}ms`}
+        </span>
+      </header>
+      <pre className="min-h-[72px] px-3 py-2 font-mono text-[11.5px] leading-[17px] text-zinc-700 dark:text-zinc-300">{SQL.slice(0, chars)}{phase === "running" && chars < SQL.length ? <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-blue-500 align-middle motion-reduce:animate-none" /> : null}</pre>
+      <div className="min-h-[92px] border-t border-zinc-200 dark:border-white/[0.08]">
+        <table className="w-full text-left text-xs">
+          <thead className="text-zinc-500 dark:text-zinc-400">
+            <tr>
+              <th className="px-3 py-1.5 font-medium">plan</th>
+              <th className="px-3 py-1.5 font-medium">seats</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(phase === "done" ? ROWS : [["—", "—"], ["—", "—"], ["—", "—"]]).map((row, index) => (
+              <tr key={index} className="border-t border-zinc-100 dark:border-white/[0.06]">
+                <td className="px-3 py-1.5 font-mono tabular-nums">{row[0]}</td>
+                <td className="px-3 py-1.5 font-mono tabular-nums">{row[1]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+# Interactive Clarifying Question Card
+
+> Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip.
+
+- **Slug:** `clarifying-question-card`
+- **Category:** Approvals & Control (`approvals-control`)
+- **Docs:** https://statecraft.dev/patterns/clarifying-question-card
+- **Markdown:** https://statecraft.dev/patterns/clarifying-question-card.md
+- **Registry JSON:** https://statecraft.dev/r/clarifying-question-card.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/clarifying-question-card.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Interactive Clarifying Question Card?
+
+Interactive Clarifying Question Card is a free Statecraft pattern in Approvals & Control. Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip.
+
+## When to use it
+
+Use Interactive Clarifying Question Card when a person must approve, reject, or roll back an agent action.
+
+## How to install it with shadcn/CLI
+
+Install Interactive Clarifying Question Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/clarifying-question-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/clarifying-question-card.md or call https://statecraft.dev/api/patterns/clarifying-question-card.
+
+## States
+
+- `idle`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/clarifying-question-card`.
+3. Pass `state` from your agent run (`idle` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const STEPS = [
+  { q: "Which environment should I update?", options: ["Staging", "Production"] },
+  { q: "Notify the on-call channel?", options: ["Yes, ping #ops", "No, stay quiet"] },
+];
+
+export default function ClarifyingQuestionCard({ state }: { state?: State }) {
+  const [step, setStep] = useState(state === "done" ? 2 : 0);
+  const [answers, setAnswers] = useState<string[]>(state === "done" ? ["Staging", "Yes, ping #ops"] : []);
+
+  const choose = (option: string) => {
+    const next = [...answers, option];
+    setAnswers(next);
+    setStep(next.length);
+  };
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Clarifying question">
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-[13px] font-semibold">Need a detail</p>
+        <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.min(step + 1, 2)} / 2</span>
+      </div>
+      {step < 2 ? (
+        <>
+          <p className="min-h-10 text-[13px] leading-5">{STEPS[step]?.q}</p>
+          <div className="mt-3 grid gap-2">
+            {STEPS[step]?.options.map((option) => (
+              <button key={option} type="button" onClick={() => choose(option)} className="h-9 rounded-xl border border-zinc-200 px-3 text-left text-xs font-medium outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.1] dark:hover:bg-white/[0.06]">
+                {option}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={() => setStep(2)} className="mt-3 text-xs text-zinc-500 outline-none hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:hover:text-zinc-50">
+            Skip
+          </button>
+        </>
+      ) : (
+        <div>
+          <p className="text-[13px] leading-5">Thanks. I’ll apply {answers[0] ?? "the default"} and {answers[1] ? answers[1].toLowerCase() : "continue"}.</p>
+          <button type="button" onClick={() => { setStep(0); setAnswers([]); }} className="mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1]">
+            Ask again
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+```
+
+---
+
+# Mid-Run Steering / Interrupt Bar
+
+> Live running agent status bar with an inline redirect input that injects a course correction without canceling the run.
+
+- **Slug:** `mid-run-steering-bar`
+- **Category:** Approvals & Control (`approvals-control`)
+- **Docs:** https://statecraft.dev/patterns/mid-run-steering-bar
+- **Markdown:** https://statecraft.dev/patterns/mid-run-steering-bar.md
+- **Registry JSON:** https://statecraft.dev/r/mid-run-steering-bar.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/mid-run-steering-bar.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** lucide-react
+
+## What is Mid-Run Steering / Interrupt Bar?
+
+Mid-Run Steering / Interrupt Bar is a free Statecraft pattern in Approvals & Control. Live running agent status bar with an inline redirect input that injects a course correction without canceling the run.
+
+## When to use it
+
+Use Mid-Run Steering / Interrupt Bar when a person must approve, reject, or roll back an agent action.
+
+## How to install it with shadcn/CLI
+
+Install Mid-Run Steering / Interrupt Bar with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/mid-run-steering-bar.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/mid-run-steering-bar.md or call https://statecraft.dev/api/patterns/mid-run-steering-bar.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/mid-run-steering-bar`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { CornerDownLeft } from "lucide-react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const STEPS = ["Scan invoices", "Match vendors", "Draft payouts"];
+
+export default function MidRunSteeringBar({ state }: { state?: State }) {
+  const [running, setRunning] = useState(state !== "idle" && state !== "done");
+  const [step, setStep] = useState(state === "done" ? 2 : 0);
+  const [note, setNote] = useState(state === "done" ? "Skip vendor matching" : "");
+  const [draft, setDraft] = useState("");
+  const [ms, setMs] = useState(0);
+
+  useEffect(() => {
+    if (state === "idle") {
+      setRunning(false);
+      setStep(0);
+      setNote("");
+      setMs(0);
+      return;
+    }
+    if (state === "done") {
+      setRunning(false);
+      setStep(2);
+      setNote("Skip vendor matching");
+      return;
+    }
+    setRunning(true);
+    setStep(0);
+    const clock = window.setInterval(() => setMs((value) => value + 100), 100);
+    const advance = window.setInterval(() => setStep((value) => Math.min(2, value + 1)), 1400);
+    return () => {
+      window.clearInterval(clock);
+      window.clearInterval(advance);
+    };
+  }, [state]);
+
+  const steer = (event: FormEvent) => {
+    event.preventDefault();
+    if (!draft.trim()) return;
+    setNote(draft.trim());
+    setDraft("");
+    setStep(2);
+  };
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Mid-run steering">
+      <div className="flex h-9 items-center gap-2">
+        <span className={`size-2 rounded-full ${running ? "animate-pulse bg-blue-500 motion-reduce:animate-none" : "bg-emerald-500"}`} />
+        <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{note ? `Redirected: ${STEPS[step]}` : STEPS[step]}</span>
+        <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{(ms / 1000).toFixed(1)}s</span>
+      </div>
+      {note && <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Course correction applied without canceling the run.</p>}
+      <form onSubmit={steer} className="mt-3 flex h-9 items-center gap-2 rounded-xl border border-zinc-200 px-2 dark:border-white/[0.08]">
+        <input
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Redirect agent…"
+          aria-label="Redirect agent"
+          className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-zinc-400"
+        />
+        <button type="submit" aria-label="Send redirect" className="grid size-7 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-white/8">
+          <CornerDownLeft className="size-3.5" />
+        </button>
+      </form>
+    </section>
+  );
+}
+```
+
+---
+
+# Agent Swimlane Timeline
+
+> Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors.
+
+- **Slug:** `agent-swimlane-timeline`
+- **Category:** Multi-Agent & Artifacts (`multi-agent-artifacts`)
+- **Docs:** https://statecraft.dev/patterns/agent-swimlane-timeline
+- **Markdown:** https://statecraft.dev/patterns/agent-swimlane-timeline.md
+- **Registry JSON:** https://statecraft.dev/r/agent-swimlane-timeline.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/agent-swimlane-timeline.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** motion
+
+## What is Agent Swimlane Timeline?
+
+Agent Swimlane Timeline is a free Statecraft pattern in Multi-Agent & Artifacts. Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors.
+
+## When to use it
+
+Use Agent Swimlane Timeline when several agents, traces, artifacts, or spend signals need a compact status view.
+
+## How to install it with shadcn/CLI
+
+Install Agent Swimlane Timeline with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/agent-swimlane-timeline.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/agent-swimlane-timeline.md or call https://statecraft.dev/api/patterns/agent-swimlane-timeline.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/agent-swimlane-timeline`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const LANES = [
+  { name: "Orchestrator", start: 0, width: 38 },
+  { name: "Researcher", start: 28, width: 42 },
+  { name: "Coder", start: 58, width: 36 },
+];
+
+export default function AgentSwimlaneTimeline({ state }: { state?: State }) {
+  const reduce = useReducedMotion();
+  const [progress, setProgress] = useState(state === "done" ? 1 : state === "idle" ? 0 : 0.15);
+
+  useEffect(() => {
+    if (state === "idle") {
+      setProgress(0);
+      return;
+    }
+    if (state === "done") {
+      setProgress(1);
+      return;
+    }
+    setProgress(0);
+    const timer = window.setInterval(() => {
+      setProgress((value) => {
+        if (value >= 1) return state === "running" ? 0 : 1;
+        return Math.min(1, value + 0.04);
+      });
+    }, 80);
+    return () => window.clearInterval(timer);
+  }, [state]);
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Agent swimlanes">
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-[13px] font-semibold">Run lanes</p>
+        <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.round(progress * 100)}%</span>
+      </div>
+      <div className="space-y-2">
+        {LANES.map((lane, index) => {
+          const local = Math.max(0, Math.min(1, (progress * 100 - lane.start) / lane.width));
+          return (
+            <div key={lane.name} className="grid grid-cols-[88px_1fr] items-center gap-2">
+              <span className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">{lane.name}</span>
+              <div className="relative h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06]">
+                <motion.div
+                  initial={false}
+                  animate={{ width: `${lane.width * local}%`, left: `${lane.start}%` }}
+                  transition={reduce ? { duration: 0 } : { duration: 0.12 }}
+                  className={`absolute top-1 h-5 rounded-md ${index === 2 ? "bg-emerald-500" : "bg-[#2563EB]"}`}
+                />
+                {index < LANES.length - 1 && progress * 100 > lane.start + lane.width - 4 && (
+                  <span className="absolute top-7 left-[68%] h-2 w-px bg-zinc-300 dark:bg-white/20" />
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+# Agent Inbox & Triage List
+
+> Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect.
+
+- **Slug:** `agent-inbox-triage`
+- **Category:** Multi-Agent & Artifacts (`multi-agent-artifacts`)
+- **Docs:** https://statecraft.dev/patterns/agent-inbox-triage
+- **Markdown:** https://statecraft.dev/patterns/agent-inbox-triage.md
+- **Registry JSON:** https://statecraft.dev/r/agent-inbox-triage.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/agent-inbox-triage.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Agent Inbox & Triage List?
+
+Agent Inbox & Triage List is a free Statecraft pattern in Multi-Agent & Artifacts. Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect.
+
+## When to use it
+
+Use Agent Inbox & Triage List when several agents, traces, artifacts, or spend signals need a compact status view.
+
+## How to install it with shadcn/CLI
+
+Install Agent Inbox & Triage List with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/agent-inbox-triage.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/agent-inbox-triage.md or call https://statecraft.dev/api/patterns/agent-inbox-triage.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/agent-inbox-triage`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+type Item = { id: string; title: string; group: "Needs review" | "Running" | "Done"; detail: string };
+
+const ITEMS: Item[] = [
+  { id: "refund", title: "Refund policy rewrite", group: "Needs review", detail: "3 files changed · waiting on you" },
+  { id: "sync", title: "Nightly CRM sync", group: "Running", detail: "Step 2 of 4 · 18s" },
+  { id: "notes", title: "Standup notes", group: "Done", detail: "Posted to #team · 2m ago" },
+];
+
+export default function AgentInboxTriage({ state }: { state?: State }) {
+  const [open, setOpen] = useState<string | null>(state === "done" ? "notes" : "refund");
+  const groups = ["Needs review", "Running", "Done"] as const;
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Agent inbox">
+      {groups.map((group) => (
+        <div key={group} className="mb-2 last:mb-0">
+          <p className="px-1.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{group}</p>
+          {ITEMS.filter((item) => item.group === group).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setOpen(item.id)}
+              className={`mb-1 flex w-full flex-col rounded-xl px-2.5 py-2 text-left outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${open === item.id ? "bg-zinc-100 dark:bg-white/[0.08]" : "hover:bg-zinc-50 dark:hover:bg-white/[0.04]"}`}
+            >
+              <span className="flex items-center gap-2 text-[13px] font-medium">
+                <span className={`size-1.5 rounded-full ${group === "Needs review" ? "bg-amber-500" : group === "Running" ? "bg-blue-500" : "bg-emerald-500"}`} />
+                {item.title}
+              </span>
+              {open === item.id && <span className="mt-1 pl-3.5 text-xs text-zinc-500 dark:text-zinc-400">{item.detail}</span>}
+            </button>
+          ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+```
+
+---
+
+# Inline Text Selection AI Toolbar
+
+> Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard.
+
+- **Slug:** `inline-selection-ai-toolbar`
+- **Category:** Workflows & Canvas (`workflows-canvas`)
+- **Docs:** https://statecraft.dev/patterns/inline-selection-ai-toolbar
+- **Markdown:** https://statecraft.dev/patterns/inline-selection-ai-toolbar.md
+- **Registry JSON:** https://statecraft.dev/r/inline-selection-ai-toolbar.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/inline-selection-ai-toolbar.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Inline Text Selection AI Toolbar?
+
+Inline Text Selection AI Toolbar is a free Statecraft pattern in Workflows & Canvas. Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard.
+
+## When to use it
+
+Use Inline Text Selection AI Toolbar when a workflow, canvas, eval, or generative UI needs a compact interactive control.
+
+## How to install it with shadcn/CLI
+
+Install Inline Text Selection AI Toolbar with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/inline-selection-ai-toolbar.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/inline-selection-ai-toolbar.md or call https://statecraft.dev/api/patterns/inline-selection-ai-toolbar.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/inline-selection-ai-toolbar`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+type Action = "Shorten" | "Rewrite" | "Explain" | "Cite";
+
+const ORIGINAL = "The launch window is flexible, but Friday still looks like the cleanest option for the team.";
+const DIFF: Record<Action, string> = {
+  Shorten: "Friday is the cleanest launch window.",
+  Rewrite: "Friday remains the strongest launch date for the team.",
+  Explain: "Friday works because QA finishes Thursday and support is staffed.",
+  Cite: "Friday is cleanest, per the release calendar and staffing plan.",
+};
+
+export default function InlineSelectionAiToolbar({ state }: { state?: State }) {
+  const [action, setAction] = useState<Action | null>(state === "done" ? "Shorten" : null);
+  const [applied, setApplied] = useState(state === "done");
+  const text = applied && action ? DIFF[action] : ORIGINAL;
+
+  return (
+    <section className="relative w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Selection toolbar">
+      <p className="text-[13px] leading-6">
+        <mark className="rounded bg-blue-100 px-0.5 text-inherit dark:bg-blue-500/20">{text}</mark>
+      </p>
+      <div className="mt-3 flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-white/[0.08] dark:bg-[#18181B]">
+        {(Object.keys(DIFF) as Action[]).map((item) => (
+          <button
+            key={item}
+            type="button"
+            onClick={() => {
+              setAction(item);
+              setApplied(false);
+            }}
+            className={`h-7 rounded-lg px-2 text-[11px] font-medium outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${action === item ? "bg-white shadow-sm dark:bg-[#111113]" : "text-zinc-500"}`}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+      {action && !applied && (
+        <div className="mt-3 rounded-xl border border-zinc-200 p-2.5 dark:border-white/[0.08]">
+          <p className="text-[11px] text-zinc-500">Preview</p>
+          <p className="mt-1 text-[13px] leading-5">{DIFF[action]}</p>
+          <div className="mt-2 flex gap-2">
+            <button type="button" onClick={() => setApplied(true)} className="h-7 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white">Replace</button>
+            <button type="button" onClick={() => setAction(null)} className="h-7 rounded-lg px-2.5 text-xs font-medium text-zinc-500">Discard</button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+```
+
+---
+
+# Scheduled Routine & Trigger Card
+
+> Automation card with a cron trigger, last-run status, active toggle and expandable run log.
+
+- **Slug:** `scheduled-routine-card`
+- **Category:** Workflows & Canvas (`workflows-canvas`)
+- **Docs:** https://statecraft.dev/patterns/scheduled-routine-card
+- **Markdown:** https://statecraft.dev/patterns/scheduled-routine-card.md
+- **Registry JSON:** https://statecraft.dev/r/scheduled-routine-card.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/scheduled-routine-card.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Scheduled Routine & Trigger Card?
+
+Scheduled Routine & Trigger Card is a free Statecraft pattern in Workflows & Canvas. Automation card with a cron trigger, last-run status, active toggle and expandable run log.
+
+## When to use it
+
+Use Scheduled Routine & Trigger Card when a workflow, canvas, eval, or generative UI needs a compact interactive control.
+
+## How to install it with shadcn/CLI
+
+Install Scheduled Routine & Trigger Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/scheduled-routine-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/scheduled-routine-card.md or call https://statecraft.dev/api/patterns/scheduled-routine-card.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/scheduled-routine-card`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const LOG = ["08:00 Started weekly digest", "08:01 Pulled 14 threads", "08:02 Sent recap to #ops"];
+
+export default function ScheduledRoutineCard({ state }: { state?: State }) {
+  const [on, setOn] = useState(state !== "idle");
+  const [open, setOpen] = useState(state === "done" || state === "running");
+  const status = !on ? "Paused" : state === "running" ? "Running" : "Last run ok";
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Scheduled routine">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[13px] font-semibold">Weekly digest</p>
+          <p className="mt-1 font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">Every Mon · 08:00</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label="Toggle routine"
+          onClick={() => setOn((value) => !value)}
+          className={`relative h-5 w-9 rounded-full outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] ${on ? "bg-[#2563EB]" : "bg-zinc-200 dark:bg-white/15"}`}
+        >
+          <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-transform ${on ? "left-4" : "left-0.5"}`} />
+        </button>
+      </div>
+      <button type="button" onClick={() => setOpen((value) => !value)} className="mt-3 flex w-full items-center gap-2 text-xs text-zinc-500">
+        <span className={`size-1.5 rounded-full ${!on ? "bg-zinc-400" : state === "running" ? "bg-blue-500" : "bg-emerald-500"}`} />
+        {status}
+        <span className="ml-auto">{open ? "Hide log" : "Show log"}</span>
+      </button>
+      {open && (
+        <ul className="mt-2 space-y-1 rounded-xl bg-zinc-50 p-2.5 font-mono text-[11px] tabular-nums text-zinc-600 dark:bg-[#18181B] dark:text-zinc-300">
+          {LOG.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+```
+
+---
+
+# Generative Form / Action Card
+
+> Structured mini-form rendered inside a chat turn with validation and a submitted summary state.
+
+- **Slug:** `generative-form-card`
+- **Category:** Workflows & Canvas (`workflows-canvas`)
+- **Docs:** https://statecraft.dev/patterns/generative-form-card
+- **Markdown:** https://statecraft.dev/patterns/generative-form-card.md
+- **Registry JSON:** https://statecraft.dev/r/generative-form-card.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/generative-form-card.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Generative Form / Action Card?
+
+Generative Form / Action Card is a free Statecraft pattern in Workflows & Canvas. Structured mini-form rendered inside a chat turn with validation and a submitted summary state.
+
+## When to use it
+
+Use Generative Form / Action Card when a workflow, canvas, eval, or generative UI needs a compact interactive control.
+
+## How to install it with shadcn/CLI
+
+Install Generative Form / Action Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/generative-form-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/generative-form-card.md or call https://statecraft.dev/api/patterns/generative-form-card.
+
+## States
+
+- `idle`
+- `done`
+- `error`
+
+## Props
+
+- `state`: `"idle" | "done" | "error" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/generative-form-card`.
+3. Pass `state` from your agent run (`idle` | `done` | `error`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState, type FormEvent } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+
+export default function GenerativeFormCard({ state }: { state?: State }) {
+  const [name, setName] = useState(state === "done" ? "Alex Chen" : "");
+  const [slot, setSlot] = useState(state === "done" ? "Thu 14:00" : "");
+  const [error, setError] = useState(state === "error" ? "Pick a time slot." : "");
+  const [sent, setSent] = useState(state === "done");
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!name.trim() || !slot) {
+      setError(!name.trim() ? "Enter a name." : "Pick a time slot.");
+      setSent(false);
+      return;
+    }
+    setError("");
+    setSent(true);
+  };
+
+  if (sent) {
+    return (
+      <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Booking submitted">
+        <p className="text-[13px] font-semibold">Booking held</p>
+        <p className="mt-2 text-[13px] leading-5">{name} · {slot}</p>
+        <button type="button" onClick={() => setSent(false)} className="mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1]">Edit</button>
+      </section>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Generative booking form">
+      <p className="text-[13px] font-semibold">Book a review</p>
+      <label className="mt-3 block text-[11px] text-zinc-500">
+        Name
+        <input value={name} onChange={(event) => setName(event.target.value)} className="mt-1 h-8 w-full rounded-lg border border-zinc-200 bg-transparent px-2 text-xs outline-none focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.1]" />
+      </label>
+      <div className="mt-2 flex gap-2">
+        {["Thu 14:00", "Fri 10:30"].map((item) => (
+          <button key={item} type="button" onClick={() => setSlot(item)} aria-pressed={slot === item} className="h-8 flex-1 rounded-lg border border-zinc-200 font-mono text-[11px] tabular-nums aria-pressed:border-[#2563EB] aria-pressed:bg-blue-50 dark:border-white/[0.1] dark:aria-pressed:bg-blue-500/12">
+            {item}
+          </button>
+        ))}
+      </div>
+      {error && <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+      <button type="submit" className="mt-3 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white">Confirm</button>
+    </form>
+  );
+}
+```
+
+---
+
+# Side-by-Side Model Eval Arena
+
+> Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button.
+
+- **Slug:** `model-eval-arena`
+- **Category:** Workflows & Canvas (`workflows-canvas`)
+- **Docs:** https://statecraft.dev/patterns/model-eval-arena
+- **Markdown:** https://statecraft.dev/patterns/model-eval-arena.md
+- **Registry JSON:** https://statecraft.dev/r/model-eval-arena.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/model-eval-arena.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Side-by-Side Model Eval Arena?
+
+Side-by-Side Model Eval Arena is a free Statecraft pattern in Workflows & Canvas. Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button.
+
+## When to use it
+
+Use Side-by-Side Model Eval Arena when a workflow, canvas, eval, or generative UI needs a compact interactive control.
+
+## How to install it with shadcn/CLI
+
+Install Side-by-Side Model Eval Arena with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/model-eval-arena.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/model-eval-arena.md or call https://statecraft.dev/api/patterns/model-eval-arena.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/model-eval-arena`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const LEFT = "Ship Friday after QA signs off.";
+const RIGHT = "Friday is viable if support coverage holds through Monday.";
+
+export default function ModelEvalArena({ state }: { state?: State }) {
+  const [left, setLeft] = useState(state === "done" ? LEFT.length : 0);
+  const [right, setRight] = useState(state === "done" ? RIGHT.length : 0);
+  const [winner, setWinner] = useState<"A" | "B" | null>(null);
+
+  useEffect(() => {
+    setWinner(null);
+    if (state === "idle") {
+      setLeft(0);
+      setRight(0);
+      return;
+    }
+    if (state === "done") {
+      setLeft(LEFT.length);
+      setRight(RIGHT.length);
+      return;
+    }
+    setLeft(0);
+    setRight(0);
+    const a = window.setInterval(() => setLeft((n) => Math.min(LEFT.length, n + 2)), 40);
+    const b = window.setInterval(() => setRight((n) => Math.min(RIGHT.length, n + 1)), 50);
+    return () => {
+      window.clearInterval(a);
+      window.clearInterval(b);
+    };
+  }, [state]);
+
+  const pane = (label: "A" | "B", text: string, shown: number, latency: string, cost: string) => (
+    <div className={`rounded-xl border p-2.5 ${winner === label ? "border-[#2563EB]" : "border-zinc-200 dark:border-white/[0.08]"}`}>
+      <div className="mb-2 flex items-center justify-between text-[11px]">
+        <span className="font-medium">Model {label}</span>
+        <span className="font-mono tabular-nums text-zinc-500">{latency} · {cost}</span>
+      </div>
+      <p className="min-h-12 text-[12px] leading-5">{text.slice(0, shown) || "Waiting…"}</p>
+      <button type="button" onClick={() => setWinner(label)} className="mt-2 h-7 rounded-lg border border-zinc-200 px-2 text-[11px] font-medium dark:border-white/[0.1]">
+        Pick winner
+      </button>
+    </div>
+  );
+
+  return (
+    <section className="grid w-full max-w-md grid-cols-2 gap-2 text-left text-zinc-950 dark:text-zinc-50" aria-label="Model eval arena">
+      {pane("A", LEFT, left, "0.8s", "$0.01")}
+      {pane("B", RIGHT, right, "1.9s", "$0.03")}
+    </section>
+  );
+}
+```
+
+---
+
+# Canvas Version Diff & History Scrubber
+
+> Compact timeline slider that scrubs through AI-generated document revisions with live change badges.
+
+- **Slug:** `canvas-history-scrubber`
+- **Category:** Workflows & Canvas (`workflows-canvas`)
+- **Docs:** https://statecraft.dev/patterns/canvas-history-scrubber
+- **Markdown:** https://statecraft.dev/patterns/canvas-history-scrubber.md
+- **Registry JSON:** https://statecraft.dev/r/canvas-history-scrubber.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/canvas-history-scrubber.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Canvas Version Diff & History Scrubber?
+
+Canvas Version Diff & History Scrubber is a free Statecraft pattern in Workflows & Canvas. Compact timeline slider that scrubs through AI-generated document revisions with live change badges.
+
+## When to use it
+
+Use Canvas Version Diff & History Scrubber when a workflow, canvas, eval, or generative UI needs a compact interactive control.
+
+## How to install it with shadcn/CLI
+
+Install Canvas Version Diff & History Scrubber with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/canvas-history-scrubber.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/canvas-history-scrubber.md or call https://statecraft.dev/api/patterns/canvas-history-scrubber.
+
+## States
+
+- `idle`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/canvas-history-scrubber`.
+3. Pass `state` from your agent run (`idle` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const VERSIONS = [
+  { v: 1, title: "Launch notes", body: "Ship the onboarding refresh next week.", badge: "Draft" },
+  { v: 2, title: "Launch notes", body: "Ship Friday. Keep the checklist to three steps.", badge: "+2 edits" },
+  { v: 3, title: "Launch notes", body: "Ship Friday. Recheck activation after week one.", badge: "+1 edit" },
+  { v: 4, title: "Launch notes", body: "Ship Friday. Recheck activation and support load.", badge: "Current" },
+];
+
+export default function CanvasHistoryScrubber({ state }: { state?: State }) {
+  const [version, setVersion] = useState(state === "done" ? 4 : 1);
+  const current = VERSIONS[version - 1] ?? VERSIONS[0];
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Canvas history">
+      <div className="flex items-center justify-between">
+        <p className="text-[13px] font-semibold">{current.title}</p>
+        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium dark:bg-white/8">{current.badge}</span>
+      </div>
+      <p className="mt-3 min-h-12 text-[13px] leading-5">{current.body}</p>
+      <label className="mt-3 block text-[11px] text-zinc-500">
+        Version v{version}
+        <input
+          type="range"
+          min={1}
+          max={4}
+          value={version}
+          onChange={(event) => setVersion(Number(event.target.value))}
+          aria-label="Scrub document versions"
+          className="mt-2 w-full accent-[#2563EB]"
+        />
+      </label>
+      <div className="mt-1 flex justify-between font-mono text-[10px] tabular-nums text-zinc-500">
+        <span>v1</span>
+        <span>v4</span>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+# AI Onboarding & Suggestion Grid
+
+> Two-by-two starter-prompt grid with tool icons that populates a mini composer on click.
+
+- **Slug:** `ai-onboarding-suggestions`
+- **Category:** Workflows & Canvas (`workflows-canvas`)
+- **Docs:** https://statecraft.dev/patterns/ai-onboarding-suggestions
+- **Markdown:** https://statecraft.dev/patterns/ai-onboarding-suggestions.md
+- **Registry JSON:** https://statecraft.dev/r/ai-onboarding-suggestions.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/ai-onboarding-suggestions.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** lucide-react
+
+## What is AI Onboarding & Suggestion Grid?
+
+AI Onboarding & Suggestion Grid is a free Statecraft pattern in Workflows & Canvas. Two-by-two starter-prompt grid with tool icons that populates a mini composer on click.
+
+## When to use it
+
+Use AI Onboarding & Suggestion Grid when a workflow, canvas, eval, or generative UI needs a compact interactive control.
+
+## How to install it with shadcn/CLI
+
+Install AI Onboarding & Suggestion Grid with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/ai-onboarding-suggestions.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/ai-onboarding-suggestions.md or call https://statecraft.dev/api/patterns/ai-onboarding-suggestions.
+
+## States
+
+- `idle`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/ai-onboarding-suggestions`.
+3. Pass `state` from your agent run (`idle` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { FileSearch, PenLine, Sparkles, Wrench } from "lucide-react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const PROMPTS = [
+  { icon: FileSearch, label: "Summarize a spec", text: "Summarize the Q4 pricing spec in 5 bullets." },
+  { icon: Wrench, label: "Debug a failure", text: "Find why checkout totals drift by a cent." },
+  { icon: PenLine, label: "Rewrite a note", text: "Rewrite this launch note for customers." },
+  { icon: Sparkles, label: "Plan a rollout", text: "Draft a Friday rollout plan with owners." },
+];
+
+export default function AiOnboardingSuggestions({ state }: { state?: State }) {
+  const [value, setValue] = useState(state === "done" ? PROMPTS[0].text : "");
+
+  return (
+    <section className="w-full max-w-md text-left text-zinc-950 dark:text-zinc-50" aria-label="Onboarding suggestions">
+      <div className="grid grid-cols-2 gap-2">
+        {PROMPTS.map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={() => setValue(item.text)}
+            className="flex h-[72px] flex-col items-start justify-between rounded-xl border border-zinc-200 bg-white p-2.5 text-left outline-none hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:border-white/[0.08] dark:bg-[#111113] dark:hover:bg-[#18181B]"
+          >
+            <item.icon className="size-3.5 text-[#2563EB]" />
+            <span className="text-[12px] font-medium">{item.label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-2 min-h-10 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-[13px] dark:border-white/[0.08] dark:bg-[#111113]">
+        {value || <span className="text-zinc-400">Pick a starter prompt</span>}
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+# Feedback & Eval Thumbs Drawer
+
+> Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation.
+
+- **Slug:** `feedback-eval-drawer`
+- **Category:** Workflows & Canvas (`workflows-canvas`)
+- **Docs:** https://statecraft.dev/patterns/feedback-eval-drawer
+- **Markdown:** https://statecraft.dev/patterns/feedback-eval-drawer.md
+- **Registry JSON:** https://statecraft.dev/r/feedback-eval-drawer.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/feedback-eval-drawer.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** lucide-react
+
+## What is Feedback & Eval Thumbs Drawer?
+
+Feedback & Eval Thumbs Drawer is a free Statecraft pattern in Workflows & Canvas. Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation.
+
+## When to use it
+
+Use Feedback & Eval Thumbs Drawer when a workflow, canvas, eval, or generative UI needs a compact interactive control.
+
+## How to install it with shadcn/CLI
+
+Install Feedback & Eval Thumbs Drawer with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/feedback-eval-drawer.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/feedback-eval-drawer.md or call https://statecraft.dev/api/patterns/feedback-eval-drawer.
+
+## States
+
+- `idle`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/feedback-eval-drawer`.
+3. Pass `state` from your agent run (`idle` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { ThumbsDown, ThumbsUp } from "lucide-react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const REASONS = ["Hallucination", "Too long", "Wrong tool", "Great UX"];
+
+export default function FeedbackEvalDrawer({ state }: { state?: State }) {
+  const [vote, setVote] = useState<"up" | "down" | null>(state === "done" ? "down" : null);
+  const [reason, setReason] = useState<string | null>(state === "done" ? "Too long" : null);
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Feedback drawer">
+      <p className="text-[13px] leading-5">The rollout can start Friday if QA signs off Thursday afternoon.</p>
+      <div className="mt-3 flex gap-2">
+        <button type="button" aria-pressed={vote === "up"} onClick={() => { setVote("up"); setReason(null); }} className="grid size-8 place-items-center rounded-lg border border-zinc-200 aria-pressed:border-emerald-500 dark:border-white/[0.1]">
+          <ThumbsUp className="size-3.5" />
+        </button>
+        <button type="button" aria-pressed={vote === "down"} onClick={() => { setVote("down"); setReason(null); }} className="grid size-8 place-items-center rounded-lg border border-zinc-200 aria-pressed:border-rose-500 dark:border-white/[0.1]">
+          <ThumbsDown className="size-3.5" />
+        </button>
+      </div>
+      {vote && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {REASONS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setReason(item)}
+              className={`h-7 rounded-full border px-2.5 text-[11px] ${reason === item ? "border-[#2563EB] bg-blue-50 dark:bg-blue-500/12" : "border-zinc-200 dark:border-white/[0.1]"}`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      )}
+      {reason && <p className="mt-2 text-xs text-zinc-500">Saved · {reason}</p>}
+    </section>
+  );
+}
+```
+
+---
+
+# Prompt Variable & Template Chips
+
+> Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets.
+
+- **Slug:** `prompt-variable-chips`
+- **Category:** Prompt & Input (`prompt-input`)
+- **Docs:** https://statecraft.dev/patterns/prompt-variable-chips
+- **Markdown:** https://statecraft.dev/patterns/prompt-variable-chips.md
+- **Registry JSON:** https://statecraft.dev/r/prompt-variable-chips.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/prompt-variable-chips.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Prompt Variable & Template Chips?
+
+Prompt Variable & Template Chips is a free Statecraft pattern in Prompt & Input. Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets.
+
+## When to use it
+
+Use Prompt Variable & Template Chips when an AI product needs a clearer prompt, model, command, or context control.
+
+## How to install it with shadcn/CLI
+
+Install Prompt Variable & Template Chips with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/prompt-variable-chips.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/prompt-variable-chips.md or call https://statecraft.dev/api/patterns/prompt-variable-chips.
+
+## States
+
+- `idle`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/prompt-variable-chips`.
+3. Pass `state` from your agent run (`idle` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+
+export default function PromptVariableChips({ state }: { state?: State }) {
+  const [doc, setDoc] = useState(state === "done" ? "pricing-q4.pdf" : "doc");
+  const [audience, setAudience] = useState(state === "done" ? "execs" : "audience");
+  const [count, setCount] = useState(state === "done" ? "3 bullets" : "3 bullets");
+  const [editing, setEditing] = useState<"doc" | "audience" | "count" | null>(null);
+
+  const chip = (key: "doc" | "audience" | "count", value: string, setValue: (next: string) => void) =>
+    editing === key ? (
+      <input
+        autoFocus
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        onBlur={() => setEditing(null)}
+        onKeyDown={(event) => event.key === "Enter" && setEditing(null)}
+        aria-label={`Edit ${key}`}
+        className="mx-0.5 inline-block h-6 w-24 rounded-md border border-[#2563EB] bg-white px-1.5 text-[12px] outline-none dark:bg-[#111113]"
+      />
+    ) : (
+      <button type="button" onClick={() => setEditing(key)} className="mx-0.5 inline-flex h-6 items-center rounded-md bg-blue-50 px-1.5 text-[12px] font-medium text-blue-700 dark:bg-blue-500/12 dark:text-blue-300">
+        {value}
+      </button>
+    );
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Prompt variables">
+      <p className="text-[13px] leading-7">
+        Summarize {chip("doc", doc, setDoc)} for {chip("audience", audience, setAudience)} in {chip("count", count, setCount)}.
+      </p>
+      <p className="mt-2 text-[11px] text-zinc-500">Click a chip to edit the slot.</p>
+    </section>
+  );
+}
+```
+
+---
+
+# Multi-Modal Attachment Strip
+
+> Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states.
+
+- **Slug:** `multimodal-attachment-strip`
+- **Category:** Prompt & Input (`prompt-input`)
+- **Docs:** https://statecraft.dev/patterns/multimodal-attachment-strip
+- **Markdown:** https://statecraft.dev/patterns/multimodal-attachment-strip.md
+- **Registry JSON:** https://statecraft.dev/r/multimodal-attachment-strip.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/multimodal-attachment-strip.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** lucide-react
+
+## What is Multi-Modal Attachment Strip?
+
+Multi-Modal Attachment Strip is a free Statecraft pattern in Prompt & Input. Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states.
+
+## When to use it
+
+Use Multi-Modal Attachment Strip when an AI product needs a clearer prompt, model, command, or context control.
+
+## How to install it with shadcn/CLI
+
+Install Multi-Modal Attachment Strip with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/multimodal-attachment-strip.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/multimodal-attachment-strip.md or call https://statecraft.dev/api/patterns/multimodal-attachment-strip.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/multimodal-attachment-strip`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+import { FileAudio, FileImage, FileText, Paperclip } from "lucide-react";
+
+type State = "idle" | "running" | "done" | "error";
+type Item = { id: string; name: string; kind: "image" | "pdf" | "audio"; status: "Uploading" | "Parsing" | "Ready" };
+
+const SEED: Item[] = [
+  { id: "img", name: "receipt.png", kind: "image", status: "Ready" },
+  { id: "pdf", name: "brief.pdf", kind: "pdf", status: "Ready" },
+  { id: "aud", name: "standup.m4a", kind: "audio", status: "Ready" },
+];
+
+export default function MultimodalAttachmentStrip({ state }: { state?: State }) {
+  const [items, setItems] = useState<Item[]>(state === "idle" ? [] : state === "running" ? SEED.map((item, i) => ({ ...item, status: i === 0 ? "Parsing" : "Uploading" })) : SEED);
+
+  useEffect(() => {
+    if (state === "idle") {
+      setItems([]);
+      return;
+    }
+    if (state === "done") {
+      setItems(SEED);
+      return;
+    }
+    if (state === "running") {
+      setItems(SEED.map((item, i) => ({ ...item, status: i === 0 ? "Parsing" : "Uploading" })));
+      return;
+    }
+    setItems([]);
+    const add = window.setTimeout(() => setItems(SEED.map((item) => ({ ...item, status: "Uploading" }))), 300);
+    const parse = window.setTimeout(() => setItems(SEED.map((item) => ({ ...item, status: "Parsing" }))), 1100);
+    const ready = window.setTimeout(() => setItems(SEED), 1900);
+    return () => {
+      window.clearTimeout(add);
+      window.clearTimeout(parse);
+      window.clearTimeout(ready);
+    };
+  }, [state]);
+
+  const icon = (kind: Item["kind"]) => (kind === "image" ? FileImage : kind === "pdf" ? FileText : FileAudio);
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-dashed border-zinc-300 bg-white p-3.5 text-left text-zinc-950 dark:border-white/15 dark:bg-[#111113] dark:text-zinc-50" aria-label="Attachment strip">
+      <button
+        type="button"
+        onClick={() => setItems(SEED.map((item) => ({ ...item, status: "Uploading" })))}
+        className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-50 text-xs text-zinc-500 dark:bg-[#18181B]"
+      >
+        <Paperclip className="size-3.5" /> Drop image, PDF, or audio
+      </button>
+      <div className="mt-2 flex min-h-10 flex-wrap gap-1.5">
+        {items.map((item) => {
+          const Icon = icon(item.kind);
+          return (
+            <span key={item.id} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 px-2 text-[11px] dark:border-white/[0.08]">
+              <Icon className="size-3.5" />
+              {item.name}
+              <span className="font-mono tabular-nums text-zinc-500">{item.status}</span>
+            </span>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+# Prompt Enhancer Toggle
+
+> One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo.
+
+- **Slug:** `prompt-enhancer-toggle`
+- **Category:** Prompt & Input (`prompt-input`)
+- **Docs:** https://statecraft.dev/patterns/prompt-enhancer-toggle
+- **Markdown:** https://statecraft.dev/patterns/prompt-enhancer-toggle.md
+- **Registry JSON:** https://statecraft.dev/r/prompt-enhancer-toggle.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/prompt-enhancer-toggle.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** lucide-react
+
+## What is Prompt Enhancer Toggle?
+
+Prompt Enhancer Toggle is a free Statecraft pattern in Prompt & Input. One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo.
+
+## When to use it
+
+Use Prompt Enhancer Toggle when an AI product needs a clearer prompt, model, command, or context control.
+
+## How to install it with shadcn/CLI
+
+Install Prompt Enhancer Toggle with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/prompt-enhancer-toggle.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/prompt-enhancer-toggle.md or call https://statecraft.dev/api/patterns/prompt-enhancer-toggle.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/prompt-enhancer-toggle`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+import { Sparkles } from "lucide-react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const ROUGH = "fix checkout totals maybe rounding??";
+const CRISP = "Find the checkout rounding bug, add a regression test, and keep currency in cents.";
+
+export default function PromptEnhancerToggle({ state }: { state?: State }) {
+  const [text, setText] = useState(state === "done" ? CRISP : ROUGH);
+  const [busy, setBusy] = useState(state === "running");
+  const [prev, setPrev] = useState<string | null>(state === "done" ? ROUGH : null);
+
+  useEffect(() => {
+    if (state === "idle") {
+      setText(ROUGH);
+      setBusy(false);
+      setPrev(null);
+      return;
+    }
+    if (state === "running") {
+      setText(ROUGH);
+      setBusy(true);
+      setPrev(null);
+      return;
+    }
+    if (state === "done") {
+      setText(CRISP);
+      setBusy(false);
+      setPrev(ROUGH);
+      return;
+    }
+    setText(ROUGH);
+    setBusy(false);
+    setPrev(null);
+  }, [state]);
+
+  const enhance = () => {
+    setBusy(true);
+    window.setTimeout(() => {
+      setPrev(text);
+      setText(CRISP);
+      setBusy(false);
+    }, 700);
+  };
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Prompt enhancer">
+      <p className="min-h-12 text-[13px] leading-5">{busy ? "Enhancing prompt…" : text}</p>
+      <div className="mt-3 flex gap-2">
+        <button type="button" onClick={enhance} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white disabled:opacity-60">
+          <Sparkles className="size-3.5" /> Enhance
+        </button>
+        {prev && (
+          <button type="button" onClick={() => { setText(prev); setPrev(null); }} className="h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1]">
+            Undo
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+# Streaming Structured Table
+
+> Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift.
+
+- **Slug:** `streaming-structured-table`
+- **Category:** Streaming & Reasoning (`streaming-reasoning`)
+- **Docs:** https://statecraft.dev/patterns/streaming-structured-table
+- **Markdown:** https://statecraft.dev/patterns/streaming-structured-table.md
+- **Registry JSON:** https://statecraft.dev/r/streaming-structured-table.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/streaming-structured-table.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Streaming Structured Table?
+
+Streaming Structured Table is a free Statecraft pattern in Streaming & Reasoning. Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift.
+
+## When to use it
+
+Use Streaming Structured Table when an agent streams tokens, reasoning, or a live plan and the UI must stay stable.
+
+## How to install it with shadcn/CLI
+
+Install Streaming Structured Table with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/streaming-structured-table.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/streaming-structured-table.md or call https://statecraft.dev/api/patterns/streaming-structured-table.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/streaming-structured-table`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const ROWS = [
+  ["Mon", "1,204", "3.1%"],
+  ["Tue", "1,188", "2.8%"],
+  ["Wed", "1,340", "3.4%"],
+  ["Thu", "1,512", "3.9%"],
+];
+
+export default function StreamingStructuredTable({ state }: { state?: State }) {
+  const [count, setCount] = useState(state === "done" ? ROWS.length : state === "idle" ? 0 : 1);
+
+  useEffect(() => {
+    if (state === "idle") {
+      setCount(0);
+      return;
+    }
+    if (state === "done") {
+      setCount(ROWS.length);
+      return;
+    }
+    setCount(0);
+    const timer = window.setInterval(() => {
+      setCount((value) => {
+        if (value >= ROWS.length) return state === "running" ? 0 : ROWS.length;
+        return value + 1;
+      });
+    }, 520);
+    return () => window.clearInterval(timer);
+  }, [state]);
+
+  return (
+    <section className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Streaming table">
+      <table className="w-full text-left text-xs">
+        <thead className="text-zinc-500 dark:text-zinc-400">
+          <tr>
+            <th className="px-3 py-2 font-medium">Day</th>
+            <th className="px-3 py-2 font-medium">Signups</th>
+            <th className="px-3 py-2 font-medium">Conv.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ROWS.map((row, index) => (
+            <tr key={row[0]} className="h-9 border-t border-zinc-100 dark:border-white/[0.06]">
+              {index < count ? (
+                row.map((cell) => (
+                  <td key={cell} className="px-3 font-mono tabular-nums">{cell}</td>
+                ))
+              ) : (
+                <>
+                  <td className="px-3"><span className="block h-2.5 w-10 animate-pulse rounded bg-zinc-100 motion-reduce:animate-none dark:bg-white/8" /></td>
+                  <td className="px-3"><span className="block h-2.5 w-12 animate-pulse rounded bg-zinc-100 motion-reduce:animate-none dark:bg-white/8" /></td>
+                  <td className="px-3"><span className="block h-2.5 w-8 animate-pulse rounded bg-zinc-100 motion-reduce:animate-none dark:bg-white/8" /></td>
+                </>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+```
+
+---
+
+# Confidence & Uncertainty Badge
+
+> Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer.
+
+- **Slug:** `confidence-uncertainty-badge`
+- **Category:** Streaming & Reasoning (`streaming-reasoning`)
+- **Docs:** https://statecraft.dev/patterns/confidence-uncertainty-badge
+- **Markdown:** https://statecraft.dev/patterns/confidence-uncertainty-badge.md
+- **Registry JSON:** https://statecraft.dev/r/confidence-uncertainty-badge.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/confidence-uncertainty-badge.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Confidence & Uncertainty Badge?
+
+Confidence & Uncertainty Badge is a free Statecraft pattern in Streaming & Reasoning. Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer.
+
+## When to use it
+
+Use Confidence & Uncertainty Badge when an agent streams tokens, reasoning, or a live plan and the UI must stay stable.
+
+## How to install it with shadcn/CLI
+
+Install Confidence & Uncertainty Badge with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/confidence-uncertainty-badge.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/confidence-uncertainty-badge.md or call https://statecraft.dev/api/patterns/confidence-uncertainty-badge.
+
+## States
+
+- `idle`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/confidence-uncertainty-badge`.
+3. Pass `state` from your agent run (`idle` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+
+export default function ConfidenceUncertaintyBadge({ state }: { state?: State }) {
+  const [open, setOpen] = useState(state === "done");
+  const [mode, setMode] = useState<"high" | "low">(state === "done" ? "high" : "high");
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Confidence badge">
+      <p className="text-[13px] leading-5">Friday is the safest launch window given QA timing and support coverage.</p>
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setMode("high");
+            setOpen((value) => !value);
+          }}
+          className="h-7 rounded-full bg-emerald-50 px-2.5 font-mono text-[11px] tabular-nums text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300"
+        >
+          High · 94%
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMode("low");
+            setOpen(true);
+          }}
+          className="h-7 rounded-full bg-amber-50 px-2.5 text-[11px] font-medium text-amber-700 dark:bg-amber-500/12 dark:text-amber-300"
+        >
+          Uncertain
+        </button>
+      </div>
+      {open && (
+        <ul className="mt-3 space-y-1.5 text-xs leading-5 text-zinc-600 dark:text-zinc-300">
+          {mode === "high" ? (
+            <>
+              <li>QA sign-off is scheduled for Thursday.</li>
+              <li>Support coverage stays full through Monday.</li>
+            </>
+          ) : (
+            <>
+              <li>Weekend traffic forecast is still incomplete.</li>
+              <li>One dependency owner has not confirmed.</li>
+            </>
+          )}
+        </ul>
+      )}
+    </section>
+  );
+}
+```
+
+---
+
+# Branching Reply Navigator
+
+> Inline switcher for cycling regenerated answer variants with a smooth crossfade.
+
+- **Slug:** `branching-reply-navigator`
+- **Category:** Streaming & Reasoning (`streaming-reasoning`)
+- **Docs:** https://statecraft.dev/patterns/branching-reply-navigator
+- **Markdown:** https://statecraft.dev/patterns/branching-reply-navigator.md
+- **Registry JSON:** https://statecraft.dev/r/branching-reply-navigator.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/branching-reply-navigator.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** lucide-react
+
+## What is Branching Reply Navigator?
+
+Branching Reply Navigator is a free Statecraft pattern in Streaming & Reasoning. Inline switcher for cycling regenerated answer variants with a smooth crossfade.
+
+## When to use it
+
+Use Branching Reply Navigator when an agent streams tokens, reasoning, or a live plan and the UI must stay stable.
+
+## How to install it with shadcn/CLI
+
+Install Branching Reply Navigator with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/branching-reply-navigator.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/branching-reply-navigator.md or call https://statecraft.dev/api/patterns/branching-reply-navigator.
+
+## States
+
+- `idle`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/branching-reply-navigator`.
+3. Pass `state` from your agent run (`idle` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const VARIANTS = [
+  "Ship Friday after QA signs off on Thursday.",
+  "Hold until Monday so support can staff the weekend.",
+  "Soft-launch Friday to 10% of accounts, then expand.",
+];
+
+export default function BranchingReplyNavigator({ state }: { state?: State }) {
+  const [index, setIndex] = useState(state === "done" ? 1 : 0);
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Reply variants">
+      <div className="mb-2 flex items-center justify-end gap-1">
+        <button type="button" aria-label="Previous variant" onClick={() => setIndex((value) => (value + VARIANTS.length - 1) % VARIANTS.length)} className="grid size-7 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-white/8">
+          <ChevronLeft className="size-3.5" />
+        </button>
+        <span className="min-w-10 text-center font-mono text-xs tabular-nums">{index + 1} / {VARIANTS.length}</span>
+        <button type="button" aria-label="Next variant" onClick={() => setIndex((value) => (value + 1) % VARIANTS.length)} className="grid size-7 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-white/8">
+          <ChevronRight className="size-3.5" />
+        </button>
+      </div>
+      <p key={index} className="min-h-12 text-[13px] leading-5 animate-in fade-in duration-200 motion-reduce:animate-none">{VARIANTS[index]}</p>
+    </section>
+  );
+}
+```
+
+---
+
+# Guardrail & Policy Block Notice
+
+> Calm warning card explaining why a rule paused an action, with a Request override button.
+
+- **Slug:** `guardrail-policy-notice`
+- **Category:** Approvals & Control (`approvals-control`)
+- **Docs:** https://statecraft.dev/patterns/guardrail-policy-notice
+- **Markdown:** https://statecraft.dev/patterns/guardrail-policy-notice.md
+- **Registry JSON:** https://statecraft.dev/r/guardrail-policy-notice.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/guardrail-policy-notice.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** lucide-react
+
+## What is Guardrail & Policy Block Notice?
+
+Guardrail & Policy Block Notice is a free Statecraft pattern in Approvals & Control. Calm warning card explaining why a rule paused an action, with a Request override button.
+
+## When to use it
+
+Use Guardrail & Policy Block Notice when a person must approve, reject, or roll back an agent action.
+
+## How to install it with shadcn/CLI
+
+Install Guardrail & Policy Block Notice with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/guardrail-policy-notice.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/guardrail-policy-notice.md or call https://statecraft.dev/api/patterns/guardrail-policy-notice.
+
+## States
+
+- `idle`
+- `done`
+- `error`
+
+## Props
+
+- `state`: `"idle" | "done" | "error" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/guardrail-policy-notice`.
+3. Pass `state` from your agent run (`idle` | `done` | `error`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { ShieldAlert } from "lucide-react";
+
+type State = "idle" | "running" | "done" | "error";
+
+export default function GuardrailPolicyNotice({ state }: { state?: State }) {
+  const [requested, setRequested] = useState(state === "done");
+  const blocked = state !== "done" || !requested;
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-left text-zinc-950 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-zinc-50" aria-label="Guardrail notice">
+      <div className="flex items-start gap-2.5">
+        <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div>
+          <p className="text-[13px] font-semibold">Action paused by policy</p>
+          <p className="mt-1 text-[13px] leading-5 text-zinc-700 dark:text-zinc-300">
+            Production deploys need a human owner. This run can continue on staging.
+          </p>
+        </div>
+      </div>
+      {requested ? (
+        <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-300">Override requested · waiting on an admin.</p>
+      ) : (
+        <button type="button" onClick={() => setRequested(true)} className="mt-3 h-8 rounded-lg bg-zinc-950 px-3 text-xs font-medium text-white dark:bg-zinc-50 dark:text-zinc-950">
+          Request override
+        </button>
+      )}
+      {state === "error" && blocked && <p className="mt-2 text-xs text-rose-600">Override denied. The deploy stayed blocked.</p>}
+    </section>
+  );
+}
+```
+
+---
+
+# Incident & Rollback Alert Card
+
+> Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback.
+
+- **Slug:** `incident-rollback-card`
+- **Category:** Multi-Agent & Artifacts (`multi-agent-artifacts`)
+- **Docs:** https://statecraft.dev/patterns/incident-rollback-card
+- **Markdown:** https://statecraft.dev/patterns/incident-rollback-card.md
+- **Registry JSON:** https://statecraft.dev/r/incident-rollback-card.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/incident-rollback-card.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** none
+
+## What is Incident & Rollback Alert Card?
+
+Incident & Rollback Alert Card is a free Statecraft pattern in Multi-Agent & Artifacts. Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback.
+
+## When to use it
+
+Use Incident & Rollback Alert Card when several agents, traces, artifacts, or spend signals need a compact status view.
+
+## How to install it with shadcn/CLI
+
+Install Incident & Rollback Alert Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/incident-rollback-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/incident-rollback-card.md or call https://statecraft.dev/api/patterns/incident-rollback-card.
+
+## States
+
+- `idle`
+- `error`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "error" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/incident-rollback-card`.
+3. Pass `state` from your agent run (`idle` | `error` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState } from "react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const BARS = [8, 10, 9, 14, 22, 28, 18, 12];
+
+export default function IncidentRollbackCard({ state }: { state?: State }) {
+  const [open, setOpen] = useState(state === "error" || state === "done");
+  const [rolled, setRolled] = useState(state === "done");
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Incident rollback">
+      <button type="button" onClick={() => setOpen((value) => !value)} className="w-full text-left">
+        <p className="text-[13px] font-semibold">{rolled ? "Rolled back to v18" : "Error rate spiked after v19"}</p>
+        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{rolled ? "Traffic is healthy again." : "Prompt change landed 12 minutes ago."}</p>
+      </button>
+      {open && (
+        <div className="mt-3 border-t border-zinc-200 pt-3 dark:border-white/[0.08]">
+          <div className="flex h-10 items-end gap-1" role="img" aria-label="Error sparkline">
+            {BARS.map((height, index) => (
+              <span key={index} className={`w-3 rounded-sm ${index >= 4 && !rolled ? "bg-rose-500" : "bg-zinc-300 dark:bg-white/20"}`} style={{ height }} />
+            ))}
+          </div>
+          <div className="mt-3 rounded-lg bg-zinc-50 p-2 font-mono text-[11px] leading-5 dark:bg-[#18181B]">
+            <p className="text-rose-600 dark:text-rose-400">- model: gpt-4.1</p>
+            <p className="text-emerald-700 dark:text-emerald-400">+ model: gpt-4.1-mini</p>
+          </div>
+          {!rolled && (
+            <button type="button" onClick={() => setRolled(true)} className="mt-3 h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white">
+              Rollback
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  );
 }
 ```
 

@@ -17,10 +17,10 @@ export const tiers: TierInfo[] = [
     name: "Category Sponsor",
     price: 99,
     days: 30,
-    summary: "Own one of the six categories.",
+    summary: "Own one of the eight categories.",
     features: [
       "Exclusive chip in the sticky filter bar",
-      "\"Wire it live with you\" callout on that category's 4 pattern pages",
+      "\"Wire it live with you\" callout on that category's pattern pages",
     ],
     slots: "1 per category",
   },

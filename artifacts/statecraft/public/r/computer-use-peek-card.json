@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "computer-use-peek-card",
+  "type": "registry:component",
+  "title": "Web Browser / Computer-Use Peek Card",
+  "description": "Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer.",
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "registry/statecraft/computer-use-peek-card.tsx",
+      "type": "registry:component",
+      "target": "components/statecraft/computer-use-peek-card.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst STEPS = [\n  { label: \"Opening checkout\", x: 28, y: 42 },\n  { label: \"Filling form\", x: 62, y: 58 },\n  { label: \"Verified\", x: 78, y: 74 },\n];\n\nexport default function ComputerUsePeekCard({ state }: { state?: State }) {\n  const reduce = useReducedMotion();\n  const [step, setStep] = useState(state === \"done\" ? 2 : state === \"idle\" ? -1 : 0);\n  const [ms, setMs] = useState(state === \"done\" ? 2400 : 0);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setStep(-1);\n      setMs(0);\n      return;\n    }\n    if (state === \"done\") {\n      setStep(2);\n      setMs(2400);\n      return;\n    }\n    setStep(0);\n    setMs(0);\n    const started = performance.now();\n    const clock = window.setInterval(() => setMs(Math.round(performance.now() - started)), 80);\n    const timers = [window.setTimeout(() => setStep(1), 900), window.setTimeout(() => setStep(2), 1800)];\n    const end = state === \"running\" ? undefined : window.setTimeout(() => window.clearInterval(clock), 2400);\n    return () => {\n      window.clearInterval(clock);\n      timers.forEach((id) => window.clearTimeout(id));\n      window.clearTimeout(end);\n    };\n  }, [state]);\n\n  const current = STEPS[Math.max(step, 0)] ?? STEPS[0];\n\n  return (\n    <section className=\"w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Computer use preview\">\n      <header className=\"flex h-9 items-center gap-2 border-b border-zinc-200 px-3 dark:border-white/[0.08]\">\n        <span className=\"flex gap-1\">\n          <span className=\"size-2 rounded-full bg-rose-400\" />\n          <span className=\"size-2 rounded-full bg-amber-400\" />\n          <span className=\"size-2 rounded-full bg-emerald-400\" />\n        </span>\n        <span className=\"truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400\">checkout.acme.dev</span>\n        <span className=\"ml-auto font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400\">{(ms / 1000).toFixed(1)}s</span>\n      </header>\n      <div className=\"relative h-[148px] bg-zinc-50 dark:bg-[#18181B]\">\n        <div className=\"absolute inset-x-4 top-4 h-8 rounded-lg border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]\" />\n        <div className=\"absolute inset-x-4 top-16 h-8 rounded-lg border border-zinc-200 bg-white dark:border-white/[0.08] dark:bg-[#111113]\" />\n        <div className=\"absolute right-4 bottom-4 h-7 w-20 rounded-lg bg-[#2563EB]\" />\n        {step >= 0 && (\n          <motion.span\n            aria-hidden\n            animate={{ left: `${current.x}%`, top: `${current.y}%` }}\n            transition={reduce ? { duration: 0 } : { type: \"spring\", duration: 0.4, bounce: 0.1 }}\n            className=\"absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-zinc-950 shadow dark:border-zinc-900 dark:bg-white\"\n          />\n        )}\n      </div>\n      <footer className=\"flex h-10 items-center justify-between px-3 text-xs\">\n        <span>{step < 0 ? \"Ready to browse\" : current.label}</span>\n        {step < 0 && (\n          <button type=\"button\" onClick={() => setStep(0)} className=\"h-7 rounded-lg bg-[#2563EB] px-2.5 text-xs font-medium text-white\">\n            Run\n          </button>\n        )}\n      </footer>\n    </section>\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "tool-calls-citations"
+  ],
+  "meta": {
+    "category": "Tool Calls & Citations",
+    "states": [
+      "idle",
+      "running",
+      "done"
+    ],
+    "docs": "https://statecraft.dev/patterns/computer-use-peek-card",
+    "markdown": "https://statecraft.dev/patterns/computer-use-peek-card.md"
+  }
+}

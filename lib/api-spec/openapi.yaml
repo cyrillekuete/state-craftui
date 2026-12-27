@@ -72,7 +72,7 @@ paths:
 components:
   schemas:
     Tier: { type: string, enum: [category, featured, headline, quarterly] }
-    CategorySlug: { type: string, enum: [prompt-input, streaming-reasoning, tool-calls-citations, approvals-control, multi-agent-artifacts, voice-realtime] }
+    CategorySlug: { type: string, enum: [prompt-input, streaming-reasoning, tool-calls-citations, approvals-control, multi-agent-artifacts, voice-realtime, memory-context, workflows-canvas] }
     PublicSponsor:
       type: object
       required: [id, companyName, websiteUrl, tagline, logoLightUrl, tier, placeholder]

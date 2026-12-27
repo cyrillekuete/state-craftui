@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "guardrail-policy-notice",
+  "type": "registry:component",
+  "title": "Guardrail & Policy Block Notice",
+  "description": "Calm warning card explaining why a rule paused an action, with a Request override button.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "files": [
+    {
+      "path": "registry/statecraft/guardrail-policy-notice.tsx",
+      "type": "registry:component",
+      "target": "components/statecraft/guardrail-policy-notice.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { ShieldAlert } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nexport default function GuardrailPolicyNotice({ state }: { state?: State }) {\n  const [requested, setRequested] = useState(state === \"done\");\n  const blocked = state !== \"done\" || !requested;\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-left text-zinc-950 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-zinc-50\" aria-label=\"Guardrail notice\">\n      <div className=\"flex items-start gap-2.5\">\n        <ShieldAlert className=\"mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400\" />\n        <div>\n          <p className=\"text-[13px] font-semibold\">Action paused by policy</p>\n          <p className=\"mt-1 text-[13px] leading-5 text-zinc-700 dark:text-zinc-300\">\n            Production deploys need a human owner. This run can continue on staging.\n          </p>\n        </div>\n      </div>\n      {requested ? (\n        <p className=\"mt-3 text-xs text-zinc-600 dark:text-zinc-300\">Override requested · waiting on an admin.</p>\n      ) : (\n        <button type=\"button\" onClick={() => setRequested(true)} className=\"mt-3 h-8 rounded-lg bg-zinc-950 px-3 text-xs font-medium text-white dark:bg-zinc-50 dark:text-zinc-950\">\n          Request override\n        </button>\n      )}\n      {state === \"error\" && blocked && <p className=\"mt-2 text-xs text-rose-600\">Override denied. The deploy stayed blocked.</p>}\n    </section>\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "approvals-control"
+  ],
+  "meta": {
+    "category": "Approvals & Control",
+    "states": [
+      "idle",
+      "done",
+      "error"
+    ],
+    "docs": "https://statecraft.dev/patterns/guardrail-policy-notice",
+    "markdown": "https://statecraft.dev/patterns/guardrail-policy-notice.md"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-swimlane-timeline",
+  "type": "registry:component",
+  "title": "Agent Swimlane Timeline",
+  "description": "Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors.",
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "registry/statecraft/agent-swimlane-timeline.tsx",
+      "type": "registry:component",
+      "target": "components/statecraft/agent-swimlane-timeline.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst LANES = [\n  { name: \"Orchestrator\", start: 0, width: 38 },\n  { name: \"Researcher\", start: 28, width: 42 },\n  { name: \"Coder\", start: 58, width: 36 },\n];\n\nexport default function AgentSwimlaneTimeline({ state }: { state?: State }) {\n  const reduce = useReducedMotion();\n  const [progress, setProgress] = useState(state === \"done\" ? 1 : state === \"idle\" ? 0 : 0.15);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setProgress(0);\n      return;\n    }\n    if (state === \"done\") {\n      setProgress(1);\n      return;\n    }\n    setProgress(0);\n    const timer = window.setInterval(() => {\n      setProgress((value) => {\n        if (value >= 1) return state === \"running\" ? 0 : 1;\n        return Math.min(1, value + 0.04);\n      });\n    }, 80);\n    return () => window.clearInterval(timer);\n  }, [state]);\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Agent swimlanes\">\n      <div className=\"mb-3 flex items-center justify-between\">\n        <p className=\"text-[13px] font-semibold\">Run lanes</p>\n        <span className=\"font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400\">{Math.round(progress * 100)}%</span>\n      </div>\n      <div className=\"space-y-2\">\n        {LANES.map((lane, index) => {\n          const local = Math.max(0, Math.min(1, (progress * 100 - lane.start) / lane.width));\n          return (\n            <div key={lane.name} className=\"grid grid-cols-[88px_1fr] items-center gap-2\">\n              <span className=\"truncate text-[11px] text-zinc-500 dark:text-zinc-400\">{lane.name}</span>\n              <div className=\"relative h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06]\">\n                <motion.div\n                  initial={false}\n                  animate={{ width: `${lane.width * local}%`, left: `${lane.start}%` }}\n                  transition={reduce ? { duration: 0 } : { duration: 0.12 }}\n                  className={`absolute top-1 h-5 rounded-md ${index === 2 ? \"bg-emerald-500\" : \"bg-[#2563EB]\"}`}\n                />\n                {index < LANES.length - 1 && progress * 100 > lane.start + lane.width - 4 && (\n                  <span className=\"absolute top-7 left-[68%] h-2 w-px bg-zinc-300 dark:bg-white/20\" />\n                )}\n              </div>\n            </div>\n          );\n        })}\n      </div>\n    </section>\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "multi-agent-artifacts"
+  ],
+  "meta": {
+    "category": "Multi-Agent & Artifacts",
+    "states": [
+      "idle",
+      "running",
+      "done"
+    ],
+    "docs": "https://statecraft.dev/patterns/agent-swimlane-timeline",
+    "markdown": "https://statecraft.dev/patterns/agent-swimlane-timeline.md"
+  }
+}

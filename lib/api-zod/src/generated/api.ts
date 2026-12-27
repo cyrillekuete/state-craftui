@@ -57,7 +57,7 @@ export const createSponsorCheckoutBodyContactEmailMax = 200;
 
 export const CreateSponsorCheckoutBody = zod.object({
   "tier": zod.enum(['category', 'featured', 'headline', 'quarterly']),
-  "categorySlug": zod.enum(['prompt-input', 'streaming-reasoning', 'tool-calls-citations', 'approvals-control', 'multi-agent-artifacts', 'voice-realtime']).optional(),
+  "categorySlug": zod.enum(['prompt-input', 'streaming-reasoning', 'tool-calls-citations', 'approvals-control', 'multi-agent-artifacts', 'voice-realtime', 'memory-context', 'workflows-canvas']).optional(),
   "companyName": zod.string().min(createSponsorCheckoutBodyCompanyNameMin).max(createSponsorCheckoutBodyCompanyNameMax),
   "websiteUrl": zod.string().max(createSponsorCheckoutBodyWebsiteUrlMax),
   "tagline": zod.string().min(createSponsorCheckoutBodyTaglineMin).max(createSponsorCheckoutBodyTaglineMax),

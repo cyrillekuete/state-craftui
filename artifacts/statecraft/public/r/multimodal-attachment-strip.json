@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "multimodal-attachment-strip",
+  "type": "registry:component",
+  "title": "Multi-Modal Attachment Strip",
+  "description": "Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "files": [
+    {
+      "path": "registry/statecraft/multimodal-attachment-strip.tsx",
+      "type": "registry:component",
+      "target": "components/statecraft/multimodal-attachment-strip.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport { FileAudio, FileImage, FileText, Paperclip } from \"lucide-react\";\n\ntype State = \"idle\" | \"running\" | \"done\" | \"error\";\ntype Item = { id: string; name: string; kind: \"image\" | \"pdf\" | \"audio\"; status: \"Uploading\" | \"Parsing\" | \"Ready\" };\n\nconst SEED: Item[] = [\n  { id: \"img\", name: \"receipt.png\", kind: \"image\", status: \"Ready\" },\n  { id: \"pdf\", name: \"brief.pdf\", kind: \"pdf\", status: \"Ready\" },\n  { id: \"aud\", name: \"standup.m4a\", kind: \"audio\", status: \"Ready\" },\n];\n\nexport default function MultimodalAttachmentStrip({ state }: { state?: State }) {\n  const [items, setItems] = useState<Item[]>(state === \"idle\" ? [] : state === \"running\" ? SEED.map((item, i) => ({ ...item, status: i === 0 ? \"Parsing\" : \"Uploading\" })) : SEED);\n\n  useEffect(() => {\n    if (state === \"idle\") {\n      setItems([]);\n      return;\n    }\n    if (state === \"done\") {\n      setItems(SEED);\n      return;\n    }\n    if (state === \"running\") {\n      setItems(SEED.map((item, i) => ({ ...item, status: i === 0 ? \"Parsing\" : \"Uploading\" })));\n      return;\n    }\n    setItems([]);\n    const add = window.setTimeout(() => setItems(SEED.map((item) => ({ ...item, status: \"Uploading\" }))), 300);\n    const parse = window.setTimeout(() => setItems(SEED.map((item) => ({ ...item, status: \"Parsing\" }))), 1100);\n    const ready = window.setTimeout(() => setItems(SEED), 1900);\n    return () => {\n      window.clearTimeout(add);\n      window.clearTimeout(parse);\n      window.clearTimeout(ready);\n    };\n  }, [state]);\n\n  const icon = (kind: Item[\"kind\"]) => (kind === \"image\" ? FileImage : kind === \"pdf\" ? FileText : FileAudio);\n\n  return (\n    <section className=\"w-full max-w-md rounded-2xl border border-dashed border-zinc-300 bg-white p-3.5 text-left text-zinc-950 dark:border-white/15 dark:bg-[#111113] dark:text-zinc-50\" aria-label=\"Attachment strip\">\n      <button\n        type=\"button\"\n        onClick={() => setItems(SEED.map((item) => ({ ...item, status: \"Uploading\" })))}\n        className=\"flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-50 text-xs text-zinc-500 dark:bg-[#18181B]\"\n      >\n        <Paperclip className=\"size-3.5\" /> Drop image, PDF, or audio\n      </button>\n      <div className=\"mt-2 flex min-h-10 flex-wrap gap-1.5\">\n        {items.map((item) => {\n          const Icon = icon(item.kind);\n          return (\n            <span key={item.id} className=\"inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 px-2 text-[11px] dark:border-white/[0.08]\">\n              <Icon className=\"size-3.5\" />\n              {item.name}\n              <span className=\"font-mono tabular-nums text-zinc-500\">{item.status}</span>\n            </span>\n          );\n        })}\n      </div>\n    </section>\n  );\n}\n"
+    }
+  ],
+  "categories": [
+    "prompt-input"
+  ],
+  "meta": {
+    "category": "Prompt & Input",
+    "states": [
+      "idle",
+      "running",
+      "done"
+    ],
+    "docs": "https://statecraft.dev/patterns/multimodal-attachment-strip",
+    "markdown": "https://statecraft.dev/patterns/multimodal-attachment-strip.md"
+  }
+}

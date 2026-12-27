@@ -1,0 +1,66 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+
+type State = "idle" | "running" | "done" | "error";
+
+const LANES = [
+  { name: "Orchestrator", start: 0, width: 38 },
+  { name: "Researcher", start: 28, width: 42 },
+  { name: "Coder", start: 58, width: 36 },
+];
+
+export default function AgentSwimlaneTimeline({ state }: { state?: State }) {
+  const reduce = useReducedMotion();
+  const [progress, setProgress] = useState(state === "done" ? 1 : state === "idle" ? 0 : 0.15);
+
+  useEffect(() => {
+    if (state === "idle") {
+      setProgress(0);
+      return;
+    }
+    if (state === "done") {
+      setProgress(1);
+      return;
+    }
+    setProgress(0);
+    const timer = window.setInterval(() => {
+      setProgress((value) => {
+        if (value >= 1) return state === "running" ? 0 : 1;
+        return Math.min(1, value + 0.04);
+      });
+    }, 80);
+    return () => window.clearInterval(timer);
+  }, [state]);
+
+  return (
+    <section className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50" aria-label="Agent swimlanes">
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-[13px] font-semibold">Run lanes</p>
+        <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.round(progress * 100)}%</span>
+      </div>
+      <div className="space-y-2">
+        {LANES.map((lane, index) => {
+          const local = Math.max(0, Math.min(1, (progress * 100 - lane.start) / lane.width));
+          return (
+            <div key={lane.name} className="grid grid-cols-[88px_1fr] items-center gap-2">
+              <span className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">{lane.name}</span>
+              <div className="relative h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06]">
+                <motion.div
+                  initial={false}
+                  animate={{ width: `${lane.width * local}%`, left: `${lane.start}%` }}
+                  transition={reduce ? { duration: 0 } : { duration: 0.12 }}
+                  className={`absolute top-1 h-5 rounded-md ${index === 2 ? "bg-emerald-500" : "bg-[#2563EB]"}`}
+                />
+                {index < LANES.length - 1 && progress * 100 > lane.start + lane.width - 4 && (
+                  <span className="absolute top-7 left-[68%] h-2 w-px bg-zinc-300 dark:bg-white/20" />
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

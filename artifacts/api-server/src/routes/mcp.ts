@@ -19,7 +19,7 @@ const tools = [
       properties: {
         category: {
           type: "string",
-          description: "Category slug such as prompt-input, streaming-reasoning, or voice-realtime.",
+          description: "Category slug such as prompt-input, memory-context, or workflows-canvas.",
         },
       },
     },

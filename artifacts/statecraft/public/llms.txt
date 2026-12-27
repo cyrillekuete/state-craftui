@@ -2,7 +2,7 @@
 
 > Live React UI patterns for AI agents: streaming, tool calls, reasoning and approvals. Free to copy, light and dark.
 
-Statecraft is a shadcn-compatible registry of 24 single-file React patterns. Patterns are free, MIT licensed, and built with React and Tailwind for light and dark mode. Fetch this file for the index, [llms-full.txt](https://statecraft.dev/llms-full.txt) for props, states, and source, or query the catalog API.
+Statecraft is a shadcn-compatible registry of 50 single-file React patterns. Patterns are free, MIT licensed, and built with React and Tailwind for light and dark mode. Fetch this file for the index, [llms-full.txt](https://statecraft.dev/llms-full.txt) for props, states, and source, or query the catalog API.
 
 ## Install
 
@@ -24,7 +24,7 @@ Statecraft is a shadcn-compatible registry of 24 single-file React patterns. Pat
 
 ## Questions
 
-- What is Statecraft? Statecraft is a free gallery and shadcn-compatible registry of 24 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, and voice.
+- What is Statecraft? Statecraft is a free gallery and shadcn-compatible registry of 50 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 - Are Statecraft patterns free? Yes. Every Statecraft pattern is free to copy and install. The source is MIT licensed. Sponsorships are optional and do not lock the patterns.
 - How do I install a Statecraft pattern with shadcn? Run npx shadcn@latest add https://statecraft.dev/r/<slug>.json. Each pattern is one React and Tailwind file. Coding agents can also read https://statecraft.dev/llms.txt or call the MCP endpoint at https://statecraft.dev/api/mcp.
 - Do Statecraft patterns support Tailwind and dark mode? Yes. Patterns are single-file React and Tailwind components built for light and dark mode.
@@ -44,6 +44,15 @@ Statecraft is a shadcn-compatible registry of 24 single-file React patterns. Pat
 - [Context Window Meter](https://statecraft.dev/patterns/context-window-meter): Segmented token bar for system, files and messages with a percentage readout and an animated Compact button.
   Install: npx shadcn@latest add https://statecraft.dev/r/context-window-meter.json
   Markdown: https://statecraft.dev/patterns/context-window-meter.md
+- [Prompt Variable & Template Chips](https://statecraft.dev/patterns/prompt-variable-chips): Inline editable pill slots inside a structured prompt such as Summarize a document for an audience in three bullets.
+  Install: npx shadcn@latest add https://statecraft.dev/r/prompt-variable-chips.json
+  Markdown: https://statecraft.dev/patterns/prompt-variable-chips.md
+- [Multi-Modal Attachment Strip](https://statecraft.dev/patterns/multimodal-attachment-strip): Interactive dropzone and attachment pills for image, PDF and audio that animate upload and parse states.
+  Install: npx shadcn@latest add https://statecraft.dev/r/multimodal-attachment-strip.json
+  Markdown: https://statecraft.dev/patterns/multimodal-attachment-strip.md
+- [Prompt Enhancer Toggle](https://statecraft.dev/patterns/prompt-enhancer-toggle): One-click Enhance button that rewrites a rough prompt into a structured prompt with Undo.
+  Install: npx shadcn@latest add https://statecraft.dev/r/prompt-enhancer-toggle.json
+  Markdown: https://statecraft.dev/patterns/prompt-enhancer-toggle.md
 
 ## Streaming & Reasoning
 
@@ -59,6 +68,15 @@ Statecraft is a shadcn-compatible registry of 24 single-file React patterns. Pat
 - [Streaming Activity Bar](https://statecraft.dev/patterns/streaming-activity-bar): Single-line status strip with pulsing dot, live timer, rotating step label and a Stop button.
   Install: npx shadcn@latest add https://statecraft.dev/r/streaming-activity-bar.json
   Markdown: https://statecraft.dev/patterns/streaming-activity-bar.md
+- [Streaming Structured Table](https://statecraft.dev/patterns/streaming-structured-table): Progressive row-by-row streaming table with skeleton-to-data fade and zero layout shift.
+  Install: npx shadcn@latest add https://statecraft.dev/r/streaming-structured-table.json
+  Markdown: https://statecraft.dev/patterns/streaming-structured-table.md
+- [Confidence & Uncertainty Badge](https://statecraft.dev/patterns/confidence-uncertainty-badge): Inline certainty pill that expands to show cited assumptions behind a High or Uncertain answer.
+  Install: npx shadcn@latest add https://statecraft.dev/r/confidence-uncertainty-badge.json
+  Markdown: https://statecraft.dev/patterns/confidence-uncertainty-badge.md
+- [Branching Reply Navigator](https://statecraft.dev/patterns/branching-reply-navigator): Inline switcher for cycling regenerated answer variants with a smooth crossfade.
+  Install: npx shadcn@latest add https://statecraft.dev/r/branching-reply-navigator.json
+  Markdown: https://statecraft.dev/patterns/branching-reply-navigator.md
 
 ## Tool Calls & Citations
 
@@ -74,6 +92,15 @@ Statecraft is a shadcn-compatible registry of 24 single-file React patterns. Pat
 - [Tool Error & Retry Card](https://statecraft.dev/patterns/tool-error-retry-card): Failure state showing a 429 rate limit with a Retry button that transitions to success.
   Install: npx shadcn@latest add https://statecraft.dev/r/tool-error-retry-card.json
   Markdown: https://statecraft.dev/patterns/tool-error-retry-card.md
+- [MCP Server & Tool Connector Pill](https://statecraft.dev/patterns/mcp-tool-connector-pill): Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state.
+  Install: npx shadcn@latest add https://statecraft.dev/r/mcp-tool-connector-pill.json
+  Markdown: https://statecraft.dev/patterns/mcp-tool-connector-pill.md
+- [Web Browser / Computer-Use Peek Card](https://statecraft.dev/patterns/computer-use-peek-card): Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer.
+  Install: npx shadcn@latest add https://statecraft.dev/r/computer-use-peek-card.json
+  Markdown: https://statecraft.dev/patterns/computer-use-peek-card.md
+- [Live SQL & Code Execution Sandbox](https://statecraft.dev/patterns/live-sql-code-sandbox): Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table.
+  Install: npx shadcn@latest add https://statecraft.dev/r/live-sql-code-sandbox.json
+  Markdown: https://statecraft.dev/patterns/live-sql-code-sandbox.md
 
 ## Approvals & Control
 
@@ -89,6 +116,15 @@ Statecraft is a shadcn-compatible registry of 24 single-file React patterns. Pat
 - [Diff & Rollback Card](https://statecraft.dev/patterns/diff-rollback-card): Compact before-and-after diff with Accept and Undo.
   Install: npx shadcn@latest add https://statecraft.dev/r/diff-rollback-card.json
   Markdown: https://statecraft.dev/patterns/diff-rollback-card.md
+- [Interactive Clarifying Question Card](https://statecraft.dev/patterns/clarifying-question-card): Two-step multiple-choice card an agent sends to resolve ambiguity before acting, with clickable options and Skip.
+  Install: npx shadcn@latest add https://statecraft.dev/r/clarifying-question-card.json
+  Markdown: https://statecraft.dev/patterns/clarifying-question-card.md
+- [Mid-Run Steering / Interrupt Bar](https://statecraft.dev/patterns/mid-run-steering-bar): Live running agent status bar with an inline redirect input that injects a course correction without canceling the run.
+  Install: npx shadcn@latest add https://statecraft.dev/r/mid-run-steering-bar.json
+  Markdown: https://statecraft.dev/patterns/mid-run-steering-bar.md
+- [Guardrail & Policy Block Notice](https://statecraft.dev/patterns/guardrail-policy-notice): Calm warning card explaining why a rule paused an action, with a Request override button.
+  Install: npx shadcn@latest add https://statecraft.dev/r/guardrail-policy-notice.json
+  Markdown: https://statecraft.dev/patterns/guardrail-policy-notice.md
 
 ## Multi-Agent & Artifacts
 
@@ -104,6 +140,15 @@ Statecraft is a shadcn-compatible registry of 24 single-file React patterns. Pat
 - [Agent Spend & Health Pill](https://statecraft.dev/patterns/agent-spend-health-pill): Header telemetry pill with run cost, success rate and active runs that expands into a breakdown.
   Install: npx shadcn@latest add https://statecraft.dev/r/agent-spend-health-pill.json
   Markdown: https://statecraft.dev/patterns/agent-spend-health-pill.md
+- [Agent Swimlane Timeline](https://statecraft.dev/patterns/agent-swimlane-timeline): Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors.
+  Install: npx shadcn@latest add https://statecraft.dev/r/agent-swimlane-timeline.json
+  Markdown: https://statecraft.dev/patterns/agent-swimlane-timeline.md
+- [Agent Inbox & Triage List](https://statecraft.dev/patterns/agent-inbox-triage): Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect.
+  Install: npx shadcn@latest add https://statecraft.dev/r/agent-inbox-triage.json
+  Markdown: https://statecraft.dev/patterns/agent-inbox-triage.md
+- [Incident & Rollback Alert Card](https://statecraft.dev/patterns/incident-rollback-card): Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback.
+  Install: npx shadcn@latest add https://statecraft.dev/r/incident-rollback-card.json
+  Markdown: https://statecraft.dev/patterns/incident-rollback-card.md
 
 ## Voice & Realtime
 
@@ -119,3 +164,42 @@ Statecraft is a shadcn-compatible registry of 24 single-file React patterns. Pat
 - [Call Summary & Action-Item Card](https://statecraft.dev/patterns/call-summary-action-card): Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions.
   Install: npx shadcn@latest add https://statecraft.dev/r/call-summary-action-card.json
   Markdown: https://statecraft.dev/patterns/call-summary-action-card.md
+
+## Memory & Context
+
+- [Memory Pill & Remembered Toast](https://statecraft.dev/patterns/memory-remembered-toast): Saved-to-memory pill that appears during a chat turn and expands to the stored fact with Edit and Forget actions.
+  Install: npx shadcn@latest add https://statecraft.dev/r/memory-remembered-toast.json
+  Markdown: https://statecraft.dev/patterns/memory-remembered-toast.md
+- [Knowledge Base Indexing Drawer](https://statecraft.dev/patterns/knowledge-base-indexing): Live file list animating through Chunking, Embedding and Synced with chunk counts in tabular figures.
+  Install: npx shadcn@latest add https://statecraft.dev/r/knowledge-base-indexing.json
+  Markdown: https://statecraft.dev/patterns/knowledge-base-indexing.md
+- [Persona & Instruction Switcher](https://statecraft.dev/patterns/persona-instruction-switcher): Compact Concise, Code Reviewer and Design Critic presets that swap active system rules with a live preview badge.
+  Install: npx shadcn@latest add https://statecraft.dev/r/persona-instruction-switcher.json
+  Markdown: https://statecraft.dev/patterns/persona-instruction-switcher.md
+- [Context Pinning Rail](https://statecraft.dev/patterns/context-pinning-rail): Horizontal rail of pinned files, URLs and entities with hover token cost and one-click unpin.
+  Install: npx shadcn@latest add https://statecraft.dev/r/context-pinning-rail.json
+  Markdown: https://statecraft.dev/patterns/context-pinning-rail.md
+
+## Workflows & Canvas
+
+- [Inline Text Selection AI Toolbar](https://statecraft.dev/patterns/inline-selection-ai-toolbar): Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard.
+  Install: npx shadcn@latest add https://statecraft.dev/r/inline-selection-ai-toolbar.json
+  Markdown: https://statecraft.dev/patterns/inline-selection-ai-toolbar.md
+- [Scheduled Routine & Trigger Card](https://statecraft.dev/patterns/scheduled-routine-card): Automation card with a cron trigger, last-run status, active toggle and expandable run log.
+  Install: npx shadcn@latest add https://statecraft.dev/r/scheduled-routine-card.json
+  Markdown: https://statecraft.dev/patterns/scheduled-routine-card.md
+- [Generative Form / Action Card](https://statecraft.dev/patterns/generative-form-card): Structured mini-form rendered inside a chat turn with validation and a submitted summary state.
+  Install: npx shadcn@latest add https://statecraft.dev/r/generative-form-card.json
+  Markdown: https://statecraft.dev/patterns/generative-form-card.md
+- [Side-by-Side Model Eval Arena](https://statecraft.dev/patterns/model-eval-arena): Dual-pane prompt runner streaming two model outputs with latency, cost pills and a Pick winner button.
+  Install: npx shadcn@latest add https://statecraft.dev/r/model-eval-arena.json
+  Markdown: https://statecraft.dev/patterns/model-eval-arena.md
+- [Canvas Version Diff & History Scrubber](https://statecraft.dev/patterns/canvas-history-scrubber): Compact timeline slider that scrubs through AI-generated document revisions with live change badges.
+  Install: npx shadcn@latest add https://statecraft.dev/r/canvas-history-scrubber.json
+  Markdown: https://statecraft.dev/patterns/canvas-history-scrubber.md
+- [AI Onboarding & Suggestion Grid](https://statecraft.dev/patterns/ai-onboarding-suggestions): Two-by-two starter-prompt grid with tool icons that populates a mini composer on click.
+  Install: npx shadcn@latest add https://statecraft.dev/r/ai-onboarding-suggestions.json
+  Markdown: https://statecraft.dev/patterns/ai-onboarding-suggestions.md
+- [Feedback & Eval Thumbs Drawer](https://statecraft.dev/patterns/feedback-eval-drawer): Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation.
+  Install: npx shadcn@latest add https://statecraft.dev/r/feedback-eval-drawer.json
+  Markdown: https://statecraft.dev/patterns/feedback-eval-drawer.md

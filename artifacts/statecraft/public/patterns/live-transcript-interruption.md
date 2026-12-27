@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/live-transcript-interruption.md
 - **Registry JSON:** https://statecraft.dev/r/live-transcript-interruption.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/live-transcript-interruption.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** lucide-react
+
+## What is Live Transcript & Interruption Stream?
+
+Live Transcript & Interruption Stream is a free Statecraft pattern in Voice & Realtime. Streaming conversation captions with mono timestamps and an animated user barge-in that interrupts the AI sentence.
+
+## When to use it
+
+Use Live Transcript & Interruption Stream when a voice or realtime agent needs a clear turn, transcript, or call summary.
+
+## How to install it with shadcn/CLI
+
+Install Live Transcript & Interruption Stream with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/live-transcript-interruption.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/live-transcript-interruption.md or call https://statecraft.dev/api/patterns/live-transcript-interruption.
 
 ## States
 

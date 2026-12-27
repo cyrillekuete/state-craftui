@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/zero-shift-streaming-reply.md
 - **Registry JSON:** https://statecraft.dev/r/zero-shift-streaming-reply.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/zero-shift-streaming-reply.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Zero-Shift Streaming Reply?
+
+Zero-Shift Streaming Reply is a free Statecraft pattern in Streaming & Reasoning. Token-by-token markdown streaming at a stable height, with Copy and Regenerate actions on completion.
+
+## When to use it
+
+Use Zero-Shift Streaming Reply when an agent streams tokens, reasoning, or a live plan and the UI must stay stable.
+
+## How to install it with shadcn/CLI
+
+Install Zero-Shift Streaming Reply with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/zero-shift-streaming-reply.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/zero-shift-streaming-reply.md or call https://statecraft.dev/api/patterns/zero-shift-streaming-reply.
 
 ## States
 

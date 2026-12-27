@@ -16,7 +16,8 @@ import { wireSnippet } from "@/lib/snippets";
 import { cn } from "@/lib/utils";
 import NotFound from "@/pages/not-found";
 import { getPatternSource } from "@/registry";
-import { categories, installCommand, patterns, SITE_URL, type PatternMeta, type PatternState } from "@/registry/meta";
+import seo from "@/generated/seo.json";
+import { categories, installCommand, patterns, type PatternMeta, type PatternState } from "@/registry/meta";
 
 const container = "mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8";
 const stateLabels: Record<PatternState, string> = { idle: "Idle", running: "Running", done: "Done", error: "Error" };
@@ -77,20 +78,14 @@ function PatternPage({ pattern }: { pattern: PatternMeta }) {
   const snippet = wireSnippet(pattern);
   const related = patterns.filter((item) => item.category === pattern.category && item.slug !== pattern.slug);
 
+  const page = seo.patterns[pattern.slug as keyof typeof seo.patterns];
   usePageMeta({
-    title: `${pattern.name}: React UI for AI agents | Statecraft`,
-    description: `${pattern.description} Free single-file React and Tailwind component with a shadcn install command.`,
+    title: page.title,
+    description: page.description,
     path: `/patterns/${pattern.slug}`,
     markdownPath: `/patterns/${pattern.slug}.md`,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "SoftwareSourceCode",
-      name: pattern.name,
-      description: pattern.description,
-      url: `${SITE_URL}/patterns/${pattern.slug}`,
-      programmingLanguage: "TypeScript",
-      runtimePlatform: "React",
-    },
+    ogType: "article",
+    jsonLd: page.jsonLd,
   });
 
   return (
@@ -111,6 +106,22 @@ function PatternPage({ pattern }: { pattern: PatternMeta }) {
       </header>
 
       <Stage pattern={pattern} />
+
+      <section className="mt-12 grid gap-6 md:grid-cols-3" aria-labelledby="pattern-answers">
+        <h2 id="pattern-answers" className="sr-only">About this pattern</h2>
+        <article>
+          <h3 className="text-sm font-medium">What is {pattern.name}?</h3>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{page.answers.what}</p>
+        </article>
+        <article>
+          <h3 className="text-sm font-medium">When to use it</h3>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{page.answers.when}</p>
+        </article>
+        <article>
+          <h3 className="text-sm font-medium">How to install it with shadcn/CLI</h3>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{page.answers.install}</p>
+        </article>
+      </section>
 
       <Tabs.Root defaultValue="cli" className="mt-12">
         <Tabs.List aria-label="Install and code" className="scrollbar-none flex gap-7 overflow-x-auto overflow-y-hidden border-b">

@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/tool-call-accordion.md
 - **Registry JSON:** https://statecraft.dev/r/tool-call-accordion.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/tool-call-accordion.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Tool Call Accordion?
+
+Tool Call Accordion is a free Statecraft pattern in Tool Calls & Citations. One-line tool row that turns from spinner to check and expands to JSON arguments and output.
+
+## When to use it
+
+Use Tool Call Accordion when an agent calls tools or cites sources and people need to inspect that work.
+
+## How to install it with shadcn/CLI
+
+Install Tool Call Accordion with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/tool-call-accordion.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/tool-call-accordion.md or call https://statecraft.dev/api/patterns/tool-call-accordion.
 
 ## States
 

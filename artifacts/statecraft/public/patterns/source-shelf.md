@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/source-shelf.md
 - **Registry JSON:** https://statecraft.dev/r/source-shelf.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/source-shelf.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Source Shelf?
+
+Source Shelf is a free Statecraft pattern in Tool Calls & Citations. Horizontal rail of fetched web and doc cards sliding in as the agent reads them, with a count badge.
+
+## When to use it
+
+Use Source Shelf when an agent calls tools or cites sources and people need to inspect that work.
+
+## How to install it with shadcn/CLI
+
+Install Source Shelf with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/source-shelf.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/source-shelf.md or call https://statecraft.dev/api/patterns/source-shelf.
 
 ## States
 

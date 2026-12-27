@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/trace-waterfall-mini.md
 - **Registry JSON:** https://statecraft.dev/r/trace-waterfall-mini.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/trace-waterfall-mini.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** lucide-react
+
+## What is Trace Waterfall Mini-View?
+
+Trace Waterfall Mini-View is a free Statecraft pattern in Multi-Agent & Artifacts. Timeline bars showing latency and cost per LLM or tool call, highlighting the slowest step.
+
+## When to use it
+
+Use Trace Waterfall Mini-View when several agents, traces, artifacts, or spend signals need a compact status view.
+
+## How to install it with shadcn/CLI
+
+Install Trace Waterfall Mini-View with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/trace-waterfall-mini.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/trace-waterfall-mini.md or call https://statecraft.dev/api/patterns/trace-waterfall-mini.
 
 ## States
 

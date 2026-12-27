@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/diff-rollback-card.md
 - **Registry JSON:** https://statecraft.dev/r/diff-rollback-card.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/diff-rollback-card.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Diff & Rollback Card?
+
+Diff & Rollback Card is a free Statecraft pattern in Approvals & Control. Compact before-and-after diff with Accept and Undo.
+
+## When to use it
+
+Use Diff & Rollback Card when a person must approve, reject, or roll back an agent action.
+
+## How to install it with shadcn/CLI
+
+Install Diff & Rollback Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/diff-rollback-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/diff-rollback-card.md or call https://statecraft.dev/api/patterns/diff-rollback-card.
 
 ## States
 

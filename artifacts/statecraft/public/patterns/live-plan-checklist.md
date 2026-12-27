@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/live-plan-checklist.md
 - **Registry JSON:** https://statecraft.dev/r/live-plan-checklist.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/live-plan-checklist.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Live Plan Checklist?
+
+Live Plan Checklist is a free Statecraft pattern in Streaming & Reasoning. Four-step plan moving through queued, running and done with per-step durations.
+
+## When to use it
+
+Use Live Plan Checklist when an agent streams tokens, reasoning, or a live plan and the UI must stay stable.
+
+## How to install it with shadcn/CLI
+
+Install Live Plan Checklist with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/live-plan-checklist.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/live-plan-checklist.md or call https://statecraft.dev/api/patterns/live-plan-checklist.
 
 ## States
 

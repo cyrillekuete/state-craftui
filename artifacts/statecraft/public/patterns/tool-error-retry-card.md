@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/tool-error-retry-card.md
 - **Registry JSON:** https://statecraft.dev/r/tool-error-retry-card.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/tool-error-retry-card.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Tool Error & Retry Card?
+
+Tool Error & Retry Card is a free Statecraft pattern in Tool Calls & Citations. Failure state showing a 429 rate limit with a Retry button that transitions to success.
+
+## When to use it
+
+Use Tool Error & Retry Card when an agent calls tools or cites sources and people need to inspect that work.
+
+## How to install it with shadcn/CLI
+
+Install Tool Error & Retry Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/tool-error-retry-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/tool-error-retry-card.md or call https://statecraft.dev/api/patterns/tool-error-retry-card.
 
 ## States
 

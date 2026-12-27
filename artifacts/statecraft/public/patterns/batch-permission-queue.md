@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/batch-permission-queue.md
 - **Registry JSON:** https://statecraft.dev/r/batch-permission-queue.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/batch-permission-queue.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Batch Permission Queue?
+
+Batch Permission Queue is a free Statecraft pattern in Approvals & Control. Stacked deck of three pending agent actions to approve or reject one by one, or all at once.
+
+## When to use it
+
+Use Batch Permission Queue when a person must approve, reject, or roll back an agent action.
+
+## How to install it with shadcn/CLI
+
+Install Batch Permission Queue with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/batch-permission-queue.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/batch-permission-queue.md or call https://statecraft.dev/api/patterns/batch-permission-queue.
 
 ## States
 

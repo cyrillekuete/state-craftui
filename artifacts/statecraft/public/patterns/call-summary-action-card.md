@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/call-summary-action-card.md
 - **Registry JSON:** https://statecraft.dev/r/call-summary-action-card.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/call-summary-action-card.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** lucide-react
+
+## What is Call Summary & Action-Item Card?
+
+Call Summary & Action-Item Card is a free Statecraft pattern in Voice & Realtime. Post-call summary with a simulated audio scrubber, three key decisions and one-click task and recap actions.
+
+## When to use it
+
+Use Call Summary & Action-Item Card when a voice or realtime agent needs a clear turn, transcript, or call summary.
+
+## How to install it with shadcn/CLI
+
+Install Call Summary & Action-Item Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/call-summary-action-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/call-summary-action-card.md or call https://statecraft.dev/api/patterns/call-summary-action-card.
 
 ## States
 

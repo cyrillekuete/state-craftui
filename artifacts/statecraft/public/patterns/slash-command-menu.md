@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/slash-command-menu.md
 - **Registry JSON:** https://statecraft.dev/r/slash-command-menu.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/slash-command-menu.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Slash Command & Skill Menu?
+
+Slash Command & Skill Menu is a free Statecraft pattern in Prompt & Input. Floating /command palette with arrow-key navigation and live filtering.
+
+## When to use it
+
+Use Slash Command & Skill Menu when an AI product needs a clearer prompt, model, command, or context control.
+
+## How to install it with shadcn/CLI
+
+Install Slash Command & Skill Menu with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/slash-command-menu.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/slash-command-menu.md or call https://statecraft.dev/api/patterns/slash-command-menu.
 
 ## States
 

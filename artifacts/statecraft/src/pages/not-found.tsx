@@ -1,11 +1,12 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { StateGlyph } from "@/components/site/mark";
 import { SectionLink } from "@/components/site/shell";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { btn } from "@/lib/site";
 
 export default function NotFound() {
-  usePageMeta({ title: "Page not found | Statecraft", description: "There is no page at this address.", path: "/", noindex: true });
+  const [location] = useLocation();
+  usePageMeta({ title: "Page not found | Statecraft", description: "There is no page at this address.", path: location, noindex: true });
   return (
     <div className="mx-auto flex min-h-[70dvh] max-w-[1160px] flex-col justify-center px-4 py-16 sm:px-6 lg:px-8">
       <StateGlyph phase="queued" className="-ml-7 size-36" />

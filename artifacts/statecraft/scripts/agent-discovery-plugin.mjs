@@ -74,6 +74,14 @@ function attach(server, catalog, publicDir, distDir) {
       }
     }
 
+    if (distDir && (pathname === "/sponsor" || pathname === "/sponsor/")) {
+      const file = path.join(distDir, "sponsor", "index.html");
+      if (existsSync(file)) {
+        send(res, 200, readFileSync(file), { "Content-Type": "text/html; charset=utf-8" });
+        return;
+      }
+    }
+
     next();
   });
 }

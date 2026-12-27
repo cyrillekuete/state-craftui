@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/smart-agent-composer.md
 - **Registry JSON:** https://statecraft.dev/r/smart-agent-composer.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/smart-agent-composer.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Smart Agent Composer?
+
+Smart Agent Composer is a free Statecraft pattern in Prompt & Input. Auto-growing prompt bar with @context file chips, attachment pills, and a Cmd+Enter submit that animates into a sent state.
+
+## When to use it
+
+Use Smart Agent Composer when an AI product needs a clearer prompt, model, command, or context control.
+
+## How to install it with shadcn/CLI
+
+Install Smart Agent Composer with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/smart-agent-composer.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/smart-agent-composer.md or call https://statecraft.dev/api/patterns/smart-agent-composer.
 
 ## States
 

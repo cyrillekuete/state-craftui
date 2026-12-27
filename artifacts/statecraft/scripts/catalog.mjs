@@ -1,12 +1,18 @@
 // Shared catalog loader. meta.ts is the source of truth; pattern files supply source and props.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 export const statecraftRoot = path.resolve(import.meta.dirname, "..");
 
 export const SITE_NAME = "Statecraft";
+export const SITE_TITLE = "Statecraft: live UI patterns for AI agents";
 export const SITE_DESCRIPTION =
   "Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.";
+export const SITE_LICENSE = "MIT";
+export const OG_IMAGE_ALT = "Statecraft: live UI patterns for AI agents";
+export const SPONSOR_TITLE = "Sponsor Statecraft: reach engineers building AI agents";
+export const SPONSOR_DESCRIPTION =
+  "Book a native spot in the Statecraft gallery. Category, featured, headline and quarterly sponsorships from $99.";
 
 export function siteUrl() {
   return (process.env.VITE_SITE_URL || process.env.PUBLIC_SITE_URL || "https://statecraft.dev").replace(/\/$/, "");
@@ -157,10 +163,56 @@ export function registryIndex(catalog) {
   };
 }
 
+export function patternAnswers(pattern) {
+  const when =
+    pattern.category === "prompt-input"
+      ? `Use ${pattern.name} when an AI product needs a clearer prompt, model, command, or context control.`
+      : pattern.category === "streaming-reasoning"
+        ? `Use ${pattern.name} when an agent streams tokens, reasoning, or a live plan and the UI must stay stable.`
+        : pattern.category === "tool-calls-citations"
+          ? `Use ${pattern.name} when an agent calls tools or cites sources and people need to inspect that work.`
+          : pattern.category === "approvals-control"
+            ? `Use ${pattern.name} when a person must approve, reject, or roll back an agent action.`
+            : pattern.category === "multi-agent-artifacts"
+              ? `Use ${pattern.name} when several agents, traces, artifacts, or spend signals need a compact status view.`
+              : `Use ${pattern.name} when a voice or realtime agent needs a clear turn, transcript, or call summary.`;
+  return {
+    what: `${pattern.name} is a free Statecraft pattern in ${pattern.categoryName}. ${pattern.description}`,
+    when,
+    install: `Install ${pattern.name} with the shadcn CLI: ${pattern.install}. The command adds one React and Tailwind file. Coding agents can also read ${pattern.markdownUrl} or call ${pattern.apiUrl}.`,
+  };
+}
+
+export function siteFaqs(catalog) {
+  return [
+    {
+      question: "What is Statecraft?",
+      answer: `Statecraft is a free gallery and shadcn-compatible registry of ${catalog.patterns.length} live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, and voice.`,
+    },
+    {
+      question: "Are Statecraft patterns free?",
+      answer: `Yes. Every Statecraft pattern is free to copy and install. The source is ${SITE_LICENSE} licensed. Sponsorships are optional and do not lock the patterns.`,
+    },
+    {
+      question: "How do I install a Statecraft pattern with shadcn?",
+      answer: `Run npx shadcn@latest add ${catalog.url}/r/<slug>.json. Each pattern is one React and Tailwind file. Coding agents can also read ${catalog.url}/llms.txt or call the MCP endpoint at ${catalog.url}/api/mcp.`,
+    },
+    {
+      question: "Do Statecraft patterns support Tailwind and dark mode?",
+      answer: "Yes. Patterns are single-file React and Tailwind components built for light and dark mode.",
+    },
+    {
+      question: "How can coding agents find Statecraft patterns?",
+      answer: `Agents can read ${catalog.url}/llms.txt and ${catalog.url}/llms-full.txt, query ${catalog.url}/api/patterns, or call list_patterns, search_patterns, and get_pattern at ${catalog.url}/api/mcp.`,
+    },
+  ];
+}
+
 export function patternMarkdown(pattern) {
   const props = pattern.props
     .map((prop) => `- \`${prop.name}\`: \`${prop.type}\`${prop.required ? " (required)" : " (optional)"} — ${prop.description}`)
     .join("\n");
+  const answers = patternAnswers(pattern);
   return `# ${pattern.name}
 
 > ${pattern.description}
@@ -171,7 +223,21 @@ export function patternMarkdown(pattern) {
 - **Markdown:** ${pattern.markdownUrl}
 - **Registry JSON:** ${pattern.registryUrl}
 - **Install:** \`${pattern.install}\`
+- **License:** ${SITE_LICENSE}
+- **Price:** Free
 - **Dependencies:** ${pattern.dependencies.join(", ") || "none"}
+
+## What is ${pattern.name}?
+
+${answers.what}
+
+## When to use it
+
+${answers.when}
+
+## How to install it with shadcn/CLI
+
+${answers.install}
 
 ## States
 
@@ -211,7 +277,7 @@ export function homeMarkdown(catalog) {
 
 > ${catalog.description}
 
-Statecraft is a free gallery and shadcn registry of ${catalog.patterns.length} live React UI patterns for AI agents.
+Statecraft is a free gallery and shadcn registry of ${catalog.patterns.length} live React UI patterns for AI agents. Patterns are ${SITE_LICENSE} licensed, free to copy, and built with React and Tailwind for light and dark mode.
 
 - Site: ${catalog.url}
 - llms.txt: ${catalog.url}/llms.txt
@@ -219,6 +285,12 @@ Statecraft is a free gallery and shadcn registry of ${catalog.patterns.length} l
 - Catalog API: ${catalog.url}/api/patterns
 - MCP: ${catalog.url}/api/mcp
 - Registry: ${catalog.url}/r/index.json
+- License: ${SITE_LICENSE}
+- Price: Free
+
+## Questions
+
+${siteFaqs(catalog).map((faq) => `### ${faq.question}\n\n${faq.answer}`).join("\n\n")}
 
 ${sections.join("\n\n")}
 `;
@@ -239,7 +311,7 @@ export function llmsTxt(catalog) {
 
 > Live React UI patterns for AI agents: streaming, tool calls, reasoning and approvals. Free to copy, light and dark.
 
-Statecraft is a shadcn-compatible registry of ${catalog.patterns.length} single-file React patterns. Fetch this file for the index, [llms-full.txt](${catalog.url}/llms-full.txt) for props, states, and source, or query the catalog API.
+Statecraft is a shadcn-compatible registry of ${catalog.patterns.length} single-file React patterns. Patterns are free, ${SITE_LICENSE} licensed, and built with React and Tailwind for light and dark mode. Fetch this file for the index, [llms-full.txt](${catalog.url}/llms-full.txt) for props, states, and source, or query the catalog API.
 
 ## Install
 
@@ -256,6 +328,12 @@ Statecraft is a shadcn-compatible registry of ${catalog.patterns.length} single-
 - Pattern API: ${catalog.url}/api/patterns/<slug>
 - MCP (JSON-RPC / Streamable HTTP): ${catalog.url}/api/mcp
 - Sitemap: ${catalog.url}/sitemap.xml
+- License: ${SITE_LICENSE}
+- Price: Free
+
+## Questions
+
+${siteFaqs(catalog).map((faq) => `- ${faq.question} ${faq.answer}`).join("\n")}
 
 ${sections.join("\n\n")}
 `;
@@ -267,23 +345,40 @@ export function llmsFullTxt(catalog) {
 
 > ${catalog.description}
 
-This file is generated from \`src/registry/meta.ts\` and the pattern sources. It lists every pattern with states, props, install commands, and source.
+This file is generated from \`src/registry/meta.ts\` and the pattern sources. It lists every pattern with states, props, install commands, and source. Statecraft patterns are free, ${SITE_LICENSE} licensed, and built with React and Tailwind for light and dark mode.
 
 - Concise index: ${catalog.url}/llms.txt
 - Catalog API: ${catalog.url}/api/patterns
 - MCP: ${catalog.url}/api/mcp
+- License: ${SITE_LICENSE}
+- Price: Free
+
+## Questions
+
+${siteFaqs(catalog).map((faq) => `### ${faq.question}\n\n${faq.answer}`).join("\n\n")}
 
 ${body}
 `;
 }
 
+export function catalogLastmod() {
+  return statSync(path.join(statecraftRoot, "src/registry/meta.ts")).mtime.toISOString().slice(0, 10);
+}
+
 export function sitemapXml(catalog) {
+  const lastmod = catalogLastmod();
   const urls = [
     { loc: `${catalog.url}/`, changefreq: "weekly", priority: "1.0" },
     { loc: `${catalog.url}/sponsor`, changefreq: "weekly", priority: "0.6" },
     { loc: `${catalog.url}/llms.txt`, changefreq: "weekly", priority: "0.8" },
     { loc: `${catalog.url}/llms-full.txt`, changefreq: "weekly", priority: "0.7" },
+    { loc: `${catalog.url}/index.md`, changefreq: "weekly", priority: "0.5" },
     { loc: `${catalog.url}/r/index.json`, changefreq: "weekly", priority: "0.7" },
+    ...catalog.categories.map((category) => ({
+      loc: `${catalog.url}/?category=${category.slug}`,
+      changefreq: "weekly",
+      priority: "0.7",
+    })),
     ...catalog.patterns.flatMap((pattern) => [
       { loc: pattern.url, changefreq: "weekly", priority: "0.9" },
       { loc: pattern.markdownUrl, changefreq: "weekly", priority: "0.5" },
@@ -294,6 +389,7 @@ export function sitemapXml(catalog) {
     .map(
       (url) => `  <url>
     <loc>${url.loc}</loc>
+    <lastmod>${lastmod}</lastmod>
     <changefreq>${url.changefreq}</changefreq>
     <priority>${url.priority}</priority>
   </url>`,
@@ -346,26 +442,52 @@ export function fallbackHtml(catalog) {
         `<li><a href="/patterns/${pattern.slug}">${pattern.name}</a> — ${pattern.description} <code>${pattern.install}</code></li>`,
     )
     .join("\n");
+  const faqs = siteFaqs(catalog)
+    .map((faq) => `<section><h3>${faq.question}</h3><p>${faq.answer}</p></section>`)
+    .join("\n");
+  const categories = catalog.categories
+    .map((category) => `<li><a href="/?category=${category.slug}">${category.name}</a></li>`)
+    .join("\n");
   return `<div id="ssr-fallback">
   <header>
     <p>Statecraft</p>
     <h1>Live UI patterns for AI agents.</h1>
     <p>${catalog.description}</p>
   </header>
+  <nav aria-label="Categories">
+    <ul>
+${categories}
+    </ul>
+  </nav>
   <main>
     <h2>Patterns</h2>
     <ul>
 ${items}
     </ul>
+    <h2>Questions</h2>
+${faqs}
     <p><a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/r/index.json">registry</a> · <a href="/api/patterns">catalog API</a></p>
   </main>
 </div>`;
 }
 
 export function homeJsonLd(catalog) {
+  const faqs = siteFaqs(catalog);
   return {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "WebSite",
+        name: catalog.name,
+        url: catalog.url,
+        description: catalog.description,
+        publisher: { "@type": "Organization", name: catalog.name, url: catalog.url },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${catalog.url}/?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
       {
         "@type": "SoftwareApplication",
         name: catalog.name,
@@ -373,6 +495,7 @@ export function homeJsonLd(catalog) {
         description: catalog.description,
         applicationCategory: "DeveloperApplication",
         operatingSystem: "Web",
+        license: `https://opensource.org/licenses/${SITE_LICENSE}`,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       },
       {
@@ -392,21 +515,101 @@ export function homeJsonLd(catalog) {
           })),
         },
       },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      },
     ],
   };
 }
 
-export function patternJsonLd(pattern, catalog) {
+export function sponsorJsonLd(catalog) {
   return {
     "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
-    name: pattern.name,
-    description: pattern.description,
-    url: pattern.url,
-    programmingLanguage: "TypeScript",
-    runtimePlatform: "React",
-    codeSampleType: "full",
-    isPartOf: { "@type": "CollectionPage", name: catalog.name, url: catalog.url },
+    "@type": "WebPage",
+    name: SPONSOR_TITLE,
+    description: SPONSOR_DESCRIPTION,
+    url: `${catalog.url}/sponsor`,
+    isPartOf: { "@type": "WebSite", name: catalog.name, url: catalog.url },
+  };
+}
+
+export function patternJsonLd(pattern, catalog) {
+  const answers = patternAnswers(pattern);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        name: pattern.name,
+        description: pattern.description,
+        url: pattern.url,
+        programmingLanguage: "TypeScript",
+        runtimePlatform: "React",
+        codeSampleType: "full",
+        license: `https://opensource.org/licenses/${SITE_LICENSE}`,
+        isPartOf: { "@type": "CollectionPage", name: catalog.name, url: catalog.url },
+      },
+      {
+        "@type": "TechArticle",
+        headline: pattern.name,
+        description: pattern.description,
+        url: pattern.url,
+        author: { "@type": "Organization", name: catalog.name },
+        about: answers.what,
+      },
+      {
+        "@type": "HowTo",
+        name: `Install ${pattern.name} with shadcn`,
+        description: answers.install,
+        step: [
+          { "@type": "HowToStep", position: 1, name: "Run the shadcn install command", text: pattern.install },
+          { "@type": "HowToStep", position: 2, name: "Import the component", text: `Import the default export from components/statecraft/${pattern.slug}.tsx.` },
+          { "@type": "HowToStep", position: 3, name: "Wire live agent state", text: "Replace the demo data with live agent output and map run status onto the optional state prop when the pattern accepts one." },
+        ],
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Patterns", item: `${catalog.url}/` },
+          { "@type": "ListItem", position: 2, name: pattern.categoryName, item: `${catalog.url}/?category=${pattern.category}` },
+          { "@type": "ListItem", position: 3, name: pattern.name, item: pattern.url },
+        ],
+      },
+    ],
+  };
+}
+
+export function seoFacts(catalog) {
+  return {
+    name: catalog.name,
+    title: SITE_TITLE,
+    description: catalog.description,
+    license: SITE_LICENSE,
+    ogImage: `${catalog.url}/og-image.png`,
+    ogImageAlt: OG_IMAGE_ALT,
+    faqs: siteFaqs(catalog),
+    homeJsonLd: homeJsonLd(catalog),
+    sponsor: {
+      title: SPONSOR_TITLE,
+      description: SPONSOR_DESCRIPTION,
+      jsonLd: sponsorJsonLd(catalog),
+    },
+    patterns: Object.fromEntries(
+      catalog.patterns.map((pattern) => [
+        pattern.slug,
+        {
+          title: `${pattern.name}: React UI for AI agents | Statecraft`,
+          description: `${pattern.description} Free single-file React and Tailwind component with a shadcn install command.`,
+          answers: patternAnswers(pattern),
+          jsonLd: patternJsonLd(pattern, catalog),
+        },
+      ]),
+    ),
   };
 }
 

@@ -2,7 +2,7 @@
 
 > Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.
 
-Statecraft is a free gallery and shadcn registry of 24 live React UI patterns for AI agents.
+Statecraft is a free gallery and shadcn registry of 24 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
 
 - Site: https://statecraft.dev
 - llms.txt: https://statecraft.dev/llms.txt
@@ -10,6 +10,30 @@ Statecraft is a free gallery and shadcn registry of 24 live React UI patterns fo
 - Catalog API: https://statecraft.dev/api/patterns
 - MCP: https://statecraft.dev/api/mcp
 - Registry: https://statecraft.dev/r/index.json
+- License: MIT
+- Price: Free
+
+## Questions
+
+### What is Statecraft?
+
+Statecraft is a free gallery and shadcn-compatible registry of 24 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, and voice.
+
+### Are Statecraft patterns free?
+
+Yes. Every Statecraft pattern is free to copy and install. The source is MIT licensed. Sponsorships are optional and do not lock the patterns.
+
+### How do I install a Statecraft pattern with shadcn?
+
+Run npx shadcn@latest add https://statecraft.dev/r/<slug>.json. Each pattern is one React and Tailwind file. Coding agents can also read https://statecraft.dev/llms.txt or call the MCP endpoint at https://statecraft.dev/api/mcp.
+
+### Do Statecraft patterns support Tailwind and dark mode?
+
+Yes. Patterns are single-file React and Tailwind components built for light and dark mode.
+
+### How can coding agents find Statecraft patterns?
+
+Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-full.txt, query https://statecraft.dev/api/patterns, or call list_patterns, search_patterns, and get_pattern at https://statecraft.dev/api/mcp.
 
 ## Prompt & Input
 

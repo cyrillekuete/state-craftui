@@ -71,7 +71,17 @@ export function patternMarkdown(pattern: CatalogPattern) {
 - **Markdown:** ${pattern.markdownUrl}
 - **Registry JSON:** ${pattern.registryUrl}
 - **Install:** \`${pattern.install}\`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** ${pattern.dependencies.join(", ") || "none"}
+
+## What is ${pattern.name}?
+
+${pattern.name} is a free Statecraft pattern in ${pattern.categoryName}. ${pattern.description}
+
+## How to install it with shadcn/CLI
+
+Install ${pattern.name} with the shadcn CLI: ${pattern.install}. The command adds one React and Tailwind file.
 
 ## States
 

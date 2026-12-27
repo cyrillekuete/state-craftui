@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/model-reasoning-picker.md
 - **Registry JSON:** https://statecraft.dev/r/model-reasoning-picker.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/model-reasoning-picker.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Model & Reasoning Picker?
+
+Model & Reasoning Picker is a free Statecraft pattern in Prompt & Input. Compact model dropdown with latency and cost badges and a Low / Med / High reasoning-effort toggle.
+
+## When to use it
+
+Use Model & Reasoning Picker when an AI product needs a clearer prompt, model, command, or context control.
+
+## How to install it with shadcn/CLI
+
+Install Model & Reasoning Picker with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/model-reasoning-picker.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/model-reasoning-picker.md or call https://statecraft.dev/api/patterns/model-reasoning-picker.
 
 ## States
 

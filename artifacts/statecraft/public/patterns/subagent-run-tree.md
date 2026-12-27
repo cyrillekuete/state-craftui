@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/subagent-run-tree.md
 - **Registry JSON:** https://statecraft.dev/r/subagent-run-tree.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/subagent-run-tree.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Subagent Run Tree?
+
+Subagent Run Tree is a free Statecraft pattern in Multi-Agent & Artifacts. Orchestrator spawning Researcher, Coder and Reviewer subagents with live status, duration and rolled-up spend.
+
+## When to use it
+
+Use Subagent Run Tree when several agents, traces, artifacts, or spend signals need a compact status view.
+
+## How to install it with shadcn/CLI
+
+Install Subagent Run Tree with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/subagent-run-tree.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/subagent-run-tree.md or call https://statecraft.dev/api/patterns/subagent-run-tree.
 
 ## States
 

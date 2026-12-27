@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/voice-waveform-orb.md
 - **Registry JSON:** https://statecraft.dev/r/voice-waveform-orb.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/voice-waveform-orb.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** lucide-react
+
+## What is Voice Waveform & Turn-State Orb?
+
+Voice Waveform & Turn-State Orb is a free Statecraft pattern in Voice & Realtime. Tactile voice orb and bar visualizer that morph between Listening, Thinking and Speaking, with state switching and replay.
+
+## When to use it
+
+Use Voice Waveform & Turn-State Orb when a voice or realtime agent needs a clear turn, transcript, or call summary.
+
+## How to install it with shadcn/CLI
+
+Install Voice Waveform & Turn-State Orb with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/voice-waveform-orb.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/voice-waveform-orb.md or call https://statecraft.dev/api/patterns/voice-waveform-orb.
 
 ## States
 

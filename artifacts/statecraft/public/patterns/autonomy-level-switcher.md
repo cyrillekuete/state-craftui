@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/autonomy-level-switcher.md
 - **Registry JSON:** https://statecraft.dev/r/autonomy-level-switcher.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/autonomy-level-switcher.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Autonomy Level Switcher?
+
+Autonomy Level Switcher is a free Statecraft pattern in Approvals & Control. Segmented control for Ask every time, Safe auto and Full auto with risk-level helper text.
+
+## When to use it
+
+Use Autonomy Level Switcher when a person must approve, reject, or roll back an agent action.
+
+## How to install it with shadcn/CLI
+
+Install Autonomy Level Switcher with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/autonomy-level-switcher.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/autonomy-level-switcher.md or call https://statecraft.dev/api/patterns/autonomy-level-switcher.
 
 ## States
 

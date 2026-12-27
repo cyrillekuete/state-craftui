@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/action-approval-card.md
 - **Registry JSON:** https://statecraft.dev/r/action-approval-card.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/action-approval-card.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Action Approval Card?
+
+Action Approval Card is a free Statecraft pattern in Approvals & Control. Human-in-the-loop gate showing exact tool parameters with Approve, Edit and Deny.
+
+## When to use it
+
+Use Action Approval Card when a person must approve, reject, or roll back an agent action.
+
+## How to install it with shadcn/CLI
+
+Install Action Approval Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/action-approval-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/action-approval-card.md or call https://statecraft.dev/api/patterns/action-approval-card.
 
 ## States
 

@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/agent-spend-health-pill.md
 - **Registry JSON:** https://statecraft.dev/r/agent-spend-health-pill.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/agent-spend-health-pill.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Agent Spend & Health Pill?
+
+Agent Spend & Health Pill is a free Statecraft pattern in Multi-Agent & Artifacts. Header telemetry pill with run cost, success rate and active runs that expands into a breakdown.
+
+## When to use it
+
+Use Agent Spend & Health Pill when several agents, traces, artifacts, or spend signals need a compact status view.
+
+## How to install it with shadcn/CLI
+
+Install Agent Spend & Health Pill with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/agent-spend-health-pill.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/agent-spend-health-pill.md or call https://statecraft.dev/api/patterns/agent-spend-health-pill.
 
 ## States
 

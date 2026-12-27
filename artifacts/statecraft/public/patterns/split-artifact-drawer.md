@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/split-artifact-drawer.md
 - **Registry JSON:** https://statecraft.dev/r/split-artifact-drawer.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/split-artifact-drawer.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Split Artifact Drawer?
+
+Split Artifact Drawer is a free Statecraft pattern in Multi-Agent & Artifacts. Side-by-side chat and artifact preview or code panel with a v1 / v2 switcher.
+
+## When to use it
+
+Use Split Artifact Drawer when several agents, traces, artifacts, or spend signals need a compact status view.
+
+## How to install it with shadcn/CLI
+
+Install Split Artifact Drawer with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/split-artifact-drawer.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/split-artifact-drawer.md or call https://statecraft.dev/api/patterns/split-artifact-drawer.
 
 ## States
 

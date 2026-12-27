@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 import { SITE_URL } from "@/registry/meta";
 
+const OG_IMAGE = `${SITE_URL}/og-image.png`;
+const OG_IMAGE_ALT = "Statecraft: live UI patterns for AI agents";
+
 function setMeta(attr: "name" | "property", key: string, content: string) {
   let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
   if (!tag) {
@@ -43,6 +46,7 @@ export function usePageMeta({
   noindex = false,
   jsonLd,
   markdownPath,
+  ogType = "website",
 }: {
   title: string;
   description: string;
@@ -50,19 +54,28 @@ export function usePageMeta({
   noindex?: boolean;
   jsonLd?: unknown;
   markdownPath?: string;
+  ogType?: "website" | "article";
 }) {
   useEffect(() => {
+    const url = `${SITE_URL}${path}`;
     document.title = title;
     setMeta("name", "description", description);
-    setMeta("name", "robots", noindex ? "noindex" : "index, follow");
-    setMeta("property", "og:url", `${SITE_URL}${path}`);
+    setMeta("name", "robots", noindex ? "noindex, nofollow" : "index, follow");
+    setMeta("property", "og:site_name", "Statecraft");
+    setMeta("property", "og:type", ogType);
+    setMeta("property", "og:url", url);
+    setMeta("property", "og:image", OG_IMAGE);
+    setMeta("property", "og:image:alt", OG_IMAGE_ALT);
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:image", OG_IMAGE);
+    setMeta("name", "twitter:image:alt", OG_IMAGE_ALT);
     for (const prefix of ["og", "twitter"] as const) {
       setMeta(prefix === "og" ? "property" : "name", `${prefix}:title`, title);
       setMeta(prefix === "og" ? "property" : "name", `${prefix}:description`, description);
     }
-    setLink("canonical", `${SITE_URL}${path}`);
+    setLink("canonical", url);
     setLink("alternate", `${SITE_URL}/llms.txt`, { type: "text/plain", title: "Statecraft llms.txt" });
     if (markdownPath) setLink("alternate", `${SITE_URL}${markdownPath}`, { type: "text/markdown", title: "Markdown" });
     if (jsonLd) setJsonLd(jsonLd);
-  }, [title, description, path, noindex, markdownPath, JSON.stringify(jsonLd ?? null)]);
+  }, [title, description, path, noindex, markdownPath, ogType, JSON.stringify(jsonLd ?? null)]);
 }

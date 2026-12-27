@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/context-window-meter.md
 - **Registry JSON:** https://statecraft.dev/r/context-window-meter.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/context-window-meter.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Context Window Meter?
+
+Context Window Meter is a free Statecraft pattern in Prompt & Input. Segmented token bar for system, files and messages with a percentage readout and an animated Compact button.
+
+## When to use it
+
+Use Context Window Meter when an AI product needs a clearer prompt, model, command, or context control.
+
+## How to install it with shadcn/CLI
+
+Install Context Window Meter with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/context-window-meter.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/context-window-meter.md or call https://statecraft.dev/api/patterns/context-window-meter.
 
 ## States
 

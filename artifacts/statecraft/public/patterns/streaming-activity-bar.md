@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/streaming-activity-bar.md
 - **Registry JSON:** https://statecraft.dev/r/streaming-activity-bar.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/streaming-activity-bar.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Streaming Activity Bar?
+
+Streaming Activity Bar is a free Statecraft pattern in Streaming & Reasoning. Single-line status strip with pulsing dot, live timer, rotating step label and a Stop button.
+
+## When to use it
+
+Use Streaming Activity Bar when an agent streams tokens, reasoning, or a live plan and the UI must stay stable.
+
+## How to install it with shadcn/CLI
+
+Install Streaming Activity Bar with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/streaming-activity-bar.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/streaming-activity-bar.md or call https://statecraft.dev/api/patterns/streaming-activity-bar.
 
 ## States
 

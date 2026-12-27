@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { ArrowDown, ArrowRight, Terminal } from "lucide-react";
 import { motion } from "motion/react";
-import { Link, useLocation, useSearch } from "wouter";
+import { Link, useSearch } from "wouter";
 import { CodeBlock } from "@/components/site/code-block";
 import { CommandLine, CopyButton } from "@/components/site/controls";
 import { StateExhibit } from "@/components/site/mark";
@@ -12,6 +12,7 @@ import { useSponsors } from "@/hooks/use-sponsors";
 import { track } from "@/lib/analytics";
 import { siteAgentPrompt } from "@/lib/ai-prompt";
 import { asset, btn, scrollToId } from "@/lib/site";
+import seo from "@/generated/seo.json";
 import { categories, installCommand, patterns, SITE_URL } from "@/registry/meta";
 
 const container = "mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8";
@@ -29,51 +30,27 @@ const registryConfig = `{
 
 export default function Home() {
   usePageMeta({
-    title: "Statecraft: live UI patterns for AI agents",
-    description: "Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.",
+    title: seo.title,
+    description: seo.description,
     path: "/",
     markdownPath: "/index.md",
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "SoftwareApplication",
-          name: "Statecraft",
-          url: SITE_URL,
-          description: "Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.",
-          applicationCategory: "DeveloperApplication",
-          operatingSystem: "Web",
-          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        },
-        {
-          "@type": "CollectionPage",
-          name: "Statecraft patterns",
-          url: SITE_URL,
-          mainEntity: {
-            "@type": "ItemList",
-            numberOfItems: patterns.length,
-            itemListElement: patterns.map((pattern, index) => ({
-              "@type": "ListItem",
-              position: index + 1,
-              url: `${SITE_URL}/patterns/${pattern.slug}`,
-              name: pattern.name,
-            })),
-          },
-        },
-      ],
-    },
+    jsonLd: seo.homeJsonLd,
   });
   const sponsors = useSponsors();
-  const [, navigate] = useLocation();
   const search = useSearch();
-  const requested = new URLSearchParams(search).get("category");
+  const params = new URLSearchParams(search);
+  const requested = params.get("category");
+  const query = (params.get("q") ?? "").trim().toLowerCase();
   const active = categories.find((category) => category.slug === requested);
-  const shown = active ? patterns.filter((pattern) => pattern.category === active.slug) : patterns;
+  const shown = patterns.filter((pattern) => {
+    if (active && pattern.category !== active.slug) return false;
+    if (!query) return true;
+    return [pattern.slug, pattern.name, pattern.description, pattern.category].join(" ").toLowerCase().includes(query);
+  });
   const categorySponsor = active && sponsors.forCategory(active.slug);
   const section = useRef<HTMLElement>(null);
 
-  const choose = (slug: string | null) => {
-    navigate(slug ? `/?category=${slug}` : "/", { replace: true });
+  const keepPatternsInView = () => {
     const top = section.current?.getBoundingClientRect().top ?? 0;
     if (top < 0) requestAnimationFrame(() => scrollToId("patterns", false));
   };
@@ -115,30 +92,32 @@ export default function Home() {
         <SponsorStrip sponsors={sponsors.strip} loading={sponsors.isLoading} />
       </section>
 
-      <section id="patterns" ref={section} className="scroll-mt-16 pt-6" aria-label="Patterns">
+      <section id="patterns" ref={section} className="scroll-mt-16 pt-6" aria-labelledby="patterns-heading">
+        <h2 id="patterns-heading" className="sr-only">Patterns</h2>
         <div className="sticky top-16 z-30 border-b bg-background">
           <div className={`${container} flex flex-col gap-x-6 lg:h-16 lg:flex-row lg:items-center lg:justify-between`}>
-            <div className="scrollbar-none -mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-1" role="group" aria-label="Filter by category">
+            <nav className="scrollbar-none -mx-4 flex min-w-0 gap-1 overflow-x-auto px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-1" aria-label="Filter by category">
               {pills.map((pill) => {
                 const selected = (active?.slug ?? null) === pill.slug;
+                const href = pill.slug ? `/?category=${pill.slug}${query ? `&q=${encodeURIComponent(query)}` : ""}` : query ? `/?q=${encodeURIComponent(query)}` : "/";
                 return (
-                  <button
+                  <Link
                     key={pill.label}
-                    type="button"
-                    aria-pressed={selected}
+                    href={href}
+                    aria-current={selected ? "page" : undefined}
                     onClick={(event) => {
-                      choose(pill.slug);
+                      keepPatternsInView();
                       event.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
                     }}
                     data-testid={`button-filter-${pill.slug ?? "all"}`}
-                    className="relative h-9 shrink-0 rounded-[10px] px-3.5 text-[13px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground aria-pressed:text-primary-foreground"
+                    className="relative inline-flex h-9 shrink-0 items-center rounded-[10px] px-3.5 text-[13px] font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground aria-[current=page]:text-primary-foreground"
                   >
                     {selected && <motion.span layoutId="filter-pill" transition={{ type: "spring", duration: 0.28, bounce: 0.12 }} className="absolute inset-0 rounded-[10px] bg-primary" />}
                     <span className="relative tabular-nums">{pill.label}</span>
-                  </button>
+                  </Link>
                 );
               })}
-            </div>
+            </nav>
             {active && (
               <div key={active.slug} className="shrink-0 pb-3 animate-in fade-in duration-200 lg:py-0">
                 {categorySponsor ? (
@@ -209,6 +188,20 @@ export default function Home() {
                 <CopyButton text={registryConfig} label="Copy" testId="button-copy-registry" className="absolute right-2 top-2" />
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="questions" className="scroll-mt-16 border-t">
+        <div className={`${container} py-20 lg:py-24`}>
+          <h2 className="max-w-[16ch] text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.05]">Questions developers ask.</h2>
+          <div className="mt-10 grid gap-8 md:grid-cols-2">
+            {seo.faqs.map((faq) => (
+              <article key={faq.question}>
+                <h3 className="text-base font-medium">{faq.question}</h3>
+                <p className="mt-2 max-w-[54ch] text-sm leading-6 text-muted-foreground">{faq.answer}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>

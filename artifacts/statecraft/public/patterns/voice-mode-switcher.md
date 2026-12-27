@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/voice-mode-switcher.md
 - **Registry JSON:** https://statecraft.dev/r/voice-mode-switcher.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/voice-mode-switcher.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** lucide-react
+
+## What is Voice Mode Switcher Bar?
+
+Voice Mode Switcher Bar is a free Statecraft pattern in Voice & Realtime. Compact Text, Voice Memo and Live Call selector with a simulated recording timer, waveform, mute and end controls.
+
+## When to use it
+
+Use Voice Mode Switcher Bar when a voice or realtime agent needs a clear turn, transcript, or call summary.
+
+## How to install it with shadcn/CLI
+
+Install Voice Mode Switcher Bar with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/voice-mode-switcher.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/voice-mode-switcher.md or call https://statecraft.dev/api/patterns/voice-mode-switcher.
 
 ## States
 

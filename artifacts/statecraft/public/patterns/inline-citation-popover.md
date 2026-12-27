@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/inline-citation-popover.md
 - **Registry JSON:** https://statecraft.dev/r/inline-citation-popover.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/inline-citation-popover.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Inline Citation Popover?
+
+Inline Citation Popover is a free Statecraft pattern in Tool Calls & Citations. Streamed paragraph with numbered citation pills that reveal source cards on hover or focus.
+
+## When to use it
+
+Use Inline Citation Popover when an agent calls tools or cites sources and people need to inspect that work.
+
+## How to install it with shadcn/CLI
+
+Install Inline Citation Popover with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/inline-citation-popover.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/inline-citation-popover.md or call https://statecraft.dev/api/patterns/inline-citation-popover.
 
 ## States
 

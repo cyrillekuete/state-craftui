@@ -12,6 +12,7 @@ import {
   registryIndex,
   registryItem,
   robotsTxt,
+  seoFacts,
   sitemapXml,
   statecraftRoot,
 } from "./catalog.mjs";
@@ -21,10 +22,12 @@ const publicDir = path.join(statecraftRoot, "public");
 const registryDir = path.join(publicDir, "r");
 const markdownDir = path.join(publicDir, "patterns");
 const apiCatalogPath = path.resolve(statecraftRoot, "../api-server/src/generated/catalog.json");
+const seoPath = path.join(statecraftRoot, "src/generated/seo.json");
 
 mkdirSync(registryDir, { recursive: true });
 mkdirSync(markdownDir, { recursive: true });
 mkdirSync(path.dirname(apiCatalogPath), { recursive: true });
+mkdirSync(path.dirname(seoPath), { recursive: true });
 
 writeFileSync(path.join(registryDir, "index.json"), JSON.stringify(registryIndex(catalog), null, 2) + "\n");
 for (const pattern of catalog.patterns) {
@@ -39,6 +42,7 @@ writeFileSync(path.join(publicDir, "sitemap.xml"), sitemapXml(catalog));
 writeFileSync(path.join(publicDir, "robots.txt"), robotsTxt(catalog));
 writeFileSync(path.join(publicDir, "catalog.json"), JSON.stringify(apiCatalog(catalog), null, 2) + "\n");
 writeFileSync(apiCatalogPath, JSON.stringify(apiCatalog(catalog), null, 2) + "\n");
+writeFileSync(seoPath, JSON.stringify(seoFacts(catalog), null, 2) + "\n");
 writeFileSync(
   path.join(publicDir, "_headers"),
   `/r/*

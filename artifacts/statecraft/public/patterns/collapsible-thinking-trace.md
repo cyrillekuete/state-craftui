@@ -8,7 +8,21 @@
 - **Markdown:** https://statecraft.dev/patterns/collapsible-thinking-trace.md
 - **Registry JSON:** https://statecraft.dev/r/collapsible-thinking-trace.json
 - **Install:** `npx shadcn@latest add https://statecraft.dev/r/collapsible-thinking-trace.json`
+- **License:** MIT
+- **Price:** Free
 - **Dependencies:** motion, lucide-react
+
+## What is Collapsible Thinking Trace?
+
+Collapsible Thinking Trace is a free Statecraft pattern in Streaming & Reasoning. Pulsing Thinking pill with a live timer that unfolds into structured reasoning steps.
+
+## When to use it
+
+Use Collapsible Thinking Trace when an agent streams tokens, reasoning, or a live plan and the UI must stay stable.
+
+## How to install it with shadcn/CLI
+
+Install Collapsible Thinking Trace with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/collapsible-thinking-trace.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/collapsible-thinking-trace.md or call https://statecraft.dev/api/patterns/collapsible-thinking-trace.
 
 ## States
 

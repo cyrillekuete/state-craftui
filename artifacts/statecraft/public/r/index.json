@@ -611,10 +611,10 @@
       ]
     },
     {
-      "name": "agent-catchup-log",
+      "name": "agent-task-log",
       "type": "registry:component",
-      "title": "Agent Catch-up Task Log",
-      "description": "Running agent tasks with a segmented progress log that separates read from new updates, expandable history, per-task pause and a foldable digest.",
+      "title": "Agent Task Log",
+      "description": "A foldable board column of agent tasks, each card showing its latest log line, agents, timer and unread chat. Folding gathers the agent marks in the header.",
       "dependencies": [
         "motion"
       ],
@@ -623,9 +623,9 @@
       ],
       "files": [
         {
-          "path": "registry/statecraft/agent-catchup-log.tsx",
+          "path": "registry/statecraft/agent-task-log.tsx",
           "type": "registry:component",
-          "target": "components/statecraft/agent-catchup-log.tsx"
+          "target": "components/statecraft/agent-task-log.tsx"
         }
       ]
     },

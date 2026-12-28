@@ -339,11 +339,11 @@ export const patterns: PatternMeta[] = [
     "description": "Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer."
   },
   {
-    "slug": "agent-catchup-log",
-    "name": "Agent Catch-up Task Log",
+    "slug": "agent-task-log",
+    "name": "Agent Task Log",
     "category": "multi-agent-artifacts",
     "states": ["idle", "running", "done"],
-    "description": "Running agent tasks with a segmented progress log that separates read from new updates, expandable history, per-task pause and a foldable digest."
+    "description": "A foldable board column of agent tasks, each card showing its latest log line, agents, timer and unread chat. Folding gathers the agent marks in the header."
   },
   {
     "slug": "computer-use-rewind",

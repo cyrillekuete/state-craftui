@@ -82,7 +82,7 @@ Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-
 - [Trace Waterfall Mini-View](https://statecraft.dev/patterns/trace-waterfall-mini.md): Timeline bars showing latency and cost per LLM or tool call, highlighting the slowest step.
 - [Split Artifact Drawer](https://statecraft.dev/patterns/split-artifact-drawer.md): Side-by-side chat and artifact preview or code panel with a v1 / v2 switcher.
 - [Agent Spend & Health Pill](https://statecraft.dev/patterns/agent-spend-health-pill.md): Header telemetry pill with run cost, success rate and active runs that expands into a breakdown.
-- [Agent Catch-up Task Log](https://statecraft.dev/patterns/agent-catchup-log.md): Running agent tasks with a segmented progress log that separates read from new updates, expandable history, per-task pause and a foldable digest.
+- [Agent Task Log](https://statecraft.dev/patterns/agent-task-log.md): A foldable board column of agent tasks, each card showing its latest log line, agents, timer and unread chat. Folding gathers the agent marks in the header.
 - [Agent Swimlane Timeline](https://statecraft.dev/patterns/agent-swimlane-timeline.md): Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors.
 - [Agent Inbox & Triage List](https://statecraft.dev/patterns/agent-inbox-triage.md): Asynchronous queue of background runs grouped by Needs review, Running and Done with status dots and one-click inspect.
 - [Incident & Rollback Alert Card](https://statecraft.dev/patterns/incident-rollback-card.md): Two-line alert that expands into an error sparkline, a recent prompt or model change diff, and one-click Rollback.

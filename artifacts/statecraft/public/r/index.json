@@ -611,6 +611,25 @@
       ]
     },
     {
+      "name": "agent-catchup-log",
+      "type": "registry:component",
+      "title": "Agent Catch-up Task Log",
+      "description": "Running agent tasks with a segmented progress log that separates read from new updates, expandable history, per-task pause and a foldable digest.",
+      "dependencies": [
+        "motion"
+      ],
+      "categories": [
+        "multi-agent-artifacts"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/agent-catchup-log.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/agent-catchup-log.tsx"
+        }
+      ]
+    },
+    {
       "name": "computer-use-rewind",
       "type": "registry:component",
       "title": "Rewindable Computer-Use Session",

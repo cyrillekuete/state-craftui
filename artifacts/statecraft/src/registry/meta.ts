@@ -48,6 +48,13 @@ export interface PatternMeta {
 
 export const patterns: PatternMeta[] = [
   {
+    "slug": "plan-selector",
+    "name": "Plan Selector",
+    "category": "approvals-control",
+    "states": ["idle", "done"],
+    "description": "Selectable pricing tiers with monthly or yearly billing, expanded benefits for the popular plan, and a continue confirmation."
+  },
+  {
     "slug": "smart-agent-composer",
     "name": "Smart Agent Composer",
     "category": "prompt-input",

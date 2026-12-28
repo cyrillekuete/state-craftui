@@ -2,7 +2,7 @@
 
 > Live React UI patterns for AI agents: streaming, tool calls, reasoning and approvals. Free to copy, light and dark.
 
-Statecraft is a shadcn-compatible registry of 51 single-file React patterns. Patterns are free, MIT licensed, and built with React and Tailwind for light and dark mode. Fetch this file for the index, [llms-full.txt](https://statecraft.dev/llms-full.txt) for props, states, and source, or query the catalog API.
+Statecraft is a shadcn-compatible registry of 52 single-file React patterns. Patterns are free, MIT licensed, and built with React and Tailwind for light and dark mode. Fetch this file for the index, [llms-full.txt](https://statecraft.dev/llms-full.txt) for props, states, and source, or query the catalog API.
 
 ## Install
 
@@ -24,7 +24,7 @@ Statecraft is a shadcn-compatible registry of 51 single-file React patterns. Pat
 
 ## Questions
 
-- What is Statecraft? Statecraft is a free gallery and shadcn-compatible registry of 51 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
+- What is Statecraft? Statecraft is a free gallery and shadcn-compatible registry of 52 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 - Are Statecraft patterns free? Yes. Every Statecraft pattern is free to copy and install. The source is MIT licensed. Sponsorships are optional and do not lock the patterns.
 - How do I install a Statecraft pattern with shadcn? Run npx shadcn@latest add https://statecraft.dev/r/<slug>.json. Each pattern is one React and Tailwind file. Coding agents can also read https://statecraft.dev/llms.txt or call the MCP endpoint at https://statecraft.dev/api/mcp.
 - Do Statecraft patterns support Tailwind and dark mode? Yes. Patterns are single-file React and Tailwind components built for light and dark mode.
@@ -98,6 +98,9 @@ Statecraft is a shadcn-compatible registry of 51 single-file React patterns. Pat
 - [Web Browser / Computer-Use Peek Card](https://statecraft.dev/patterns/computer-use-peek-card): Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer.
   Install: npx shadcn@latest add https://statecraft.dev/r/computer-use-peek-card.json
   Markdown: https://statecraft.dev/patterns/computer-use-peek-card.md
+- [Rewindable Computer-Use Session](https://statecraft.dev/patterns/computer-use-rewind): Agent session with a previewed next click, a scrubbable action timeline, take-over controls and hold-to-approve before money moves.
+  Install: npx shadcn@latest add https://statecraft.dev/r/computer-use-rewind.json
+  Markdown: https://statecraft.dev/patterns/computer-use-rewind.md
 - [Live SQL & Code Execution Sandbox](https://statecraft.dev/patterns/live-sql-code-sandbox): Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table.
   Install: npx shadcn@latest add https://statecraft.dev/r/live-sql-code-sandbox.json
   Markdown: https://statecraft.dev/patterns/live-sql-code-sandbox.md

@@ -143,9 +143,9 @@ Statecraft is a shadcn-compatible registry of 53 single-file React patterns. Pat
 - [Agent Spend & Health Pill](https://statecraft.dev/patterns/agent-spend-health-pill): Header telemetry pill with run cost, success rate and active runs that expands into a breakdown.
   Install: npx shadcn@latest add https://statecraft.dev/r/agent-spend-health-pill.json
   Markdown: https://statecraft.dev/patterns/agent-spend-health-pill.md
-- [Agent Catch-up Task Log](https://statecraft.dev/patterns/agent-catchup-log): Running agent tasks with a segmented progress log that separates read from new updates, expandable history, per-task pause and a foldable digest.
-  Install: npx shadcn@latest add https://statecraft.dev/r/agent-catchup-log.json
-  Markdown: https://statecraft.dev/patterns/agent-catchup-log.md
+- [Agent Task Log](https://statecraft.dev/patterns/agent-task-log): A foldable board column of agent tasks, each card showing its latest log line, agents, timer and unread chat. Folding gathers the agent marks in the header.
+  Install: npx shadcn@latest add https://statecraft.dev/r/agent-task-log.json
+  Markdown: https://statecraft.dev/patterns/agent-task-log.md
 - [Agent Swimlane Timeline](https://statecraft.dev/patterns/agent-swimlane-timeline): Compact horizontal lanes for Orchestrator, Researcher and Coder with animated task bars and handoff connectors.
   Install: npx shadcn@latest add https://statecraft.dev/r/agent-swimlane-timeline.json
   Markdown: https://statecraft.dev/patterns/agent-swimlane-timeline.md

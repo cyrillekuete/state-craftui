@@ -289,9 +289,9 @@
             {
               "@type": "ListItem",
               "position": 32,
-              "url": "https://statecraft.dev/patterns/agent-catchup-log",
-              "name": "Agent Catch-up Task Log",
-              "description": "Running agent tasks with a segmented progress log that separates read from new updates, expandable history, per-task pause and a foldable digest."
+              "url": "https://statecraft.dev/patterns/agent-task-log",
+              "name": "Agent Task Log",
+              "description": "A foldable board column of agent tasks, each card showing its latest log line, agents, timer and unread chat. Folding gathers the agent marks in the header."
             },
             {
               "@type": "ListItem",
@@ -3235,22 +3235,22 @@
         ]
       }
     },
-    "agent-catchup-log": {
-      "title": "Agent Catch-up Task Log: React UI for AI agents | Statecraft",
-      "description": "Running agent tasks with a segmented progress log that separates read from new updates, expandable history, per-task pause and a foldable digest. Free single-file React and Tailwind component with a shadcn install command.",
+    "agent-task-log": {
+      "title": "Agent Task Log: React UI for AI agents | Statecraft",
+      "description": "A foldable board column of agent tasks, each card showing its latest log line, agents, timer and unread chat. Folding gathers the agent marks in the header. Free single-file React and Tailwind component with a shadcn install command.",
       "answers": {
-        "what": "Agent Catch-up Task Log is a free Statecraft pattern in Multi-Agent & Artifacts. Running agent tasks with a segmented progress log that separates read from new updates, expandable history, per-task pause and a foldable digest.",
-        "when": "Use Agent Catch-up Task Log when several agents, traces, artifacts, or spend signals need a compact status view.",
-        "install": "Install Agent Catch-up Task Log with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/agent-catchup-log.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/agent-catchup-log.md or call https://statecraft.dev/api/patterns/agent-catchup-log."
+        "what": "Agent Task Log is a free Statecraft pattern in Multi-Agent & Artifacts. A foldable board column of agent tasks, each card showing its latest log line, agents, timer and unread chat. Folding gathers the agent marks in the header.",
+        "when": "Use Agent Task Log when several agents, traces, artifacts, or spend signals need a compact status view.",
+        "install": "Install Agent Task Log with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/agent-task-log.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/agent-task-log.md or call https://statecraft.dev/api/patterns/agent-task-log."
       },
       "jsonLd": {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "SoftwareSourceCode",
-            "name": "Agent Catch-up Task Log",
-            "description": "Running agent tasks with a segmented progress log that separates read from new updates, expandable history, per-task pause and a foldable digest.",
-            "url": "https://statecraft.dev/patterns/agent-catchup-log",
+            "name": "Agent Task Log",
+            "description": "A foldable board column of agent tasks, each card showing its latest log line, agents, timer and unread chat. Folding gathers the agent marks in the header.",
+            "url": "https://statecraft.dev/patterns/agent-task-log",
             "programmingLanguage": "TypeScript",
             "runtimePlatform": "React",
             "codeSampleType": "full",
@@ -3263,31 +3263,31 @@
           },
           {
             "@type": "TechArticle",
-            "headline": "Agent Catch-up Task Log",
-            "description": "Running agent tasks with a segmented progress log that separates read from new updates, expandable history, per-task pause and a foldable digest.",
-            "url": "https://statecraft.dev/patterns/agent-catchup-log",
+            "headline": "Agent Task Log",
+            "description": "A foldable board column of agent tasks, each card showing its latest log line, agents, timer and unread chat. Folding gathers the agent marks in the header.",
+            "url": "https://statecraft.dev/patterns/agent-task-log",
             "author": {
               "@type": "Organization",
               "name": "Statecraft"
             },
-            "about": "Agent Catch-up Task Log is a free Statecraft pattern in Multi-Agent & Artifacts. Running agent tasks with a segmented progress log that separates read from new updates, expandable history, per-task pause and a foldable digest."
+            "about": "Agent Task Log is a free Statecraft pattern in Multi-Agent & Artifacts. A foldable board column of agent tasks, each card showing its latest log line, agents, timer and unread chat. Folding gathers the agent marks in the header."
           },
           {
             "@type": "HowTo",
-            "name": "Install Agent Catch-up Task Log with shadcn",
-            "description": "Install Agent Catch-up Task Log with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/agent-catchup-log.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/agent-catchup-log.md or call https://statecraft.dev/api/patterns/agent-catchup-log.",
+            "name": "Install Agent Task Log with shadcn",
+            "description": "Install Agent Task Log with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/agent-task-log.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/agent-task-log.md or call https://statecraft.dev/api/patterns/agent-task-log.",
             "step": [
               {
                 "@type": "HowToStep",
                 "position": 1,
                 "name": "Run the shadcn install command",
-                "text": "npx shadcn@latest add https://statecraft.dev/r/agent-catchup-log.json"
+                "text": "npx shadcn@latest add https://statecraft.dev/r/agent-task-log.json"
               },
               {
                 "@type": "HowToStep",
                 "position": 2,
                 "name": "Import the component",
-                "text": "Import the default export from components/statecraft/agent-catchup-log.tsx."
+                "text": "Import the default export from components/statecraft/agent-task-log.tsx."
               },
               {
                 "@type": "HowToStep",
@@ -3315,8 +3315,8 @@
               {
                 "@type": "ListItem",
                 "position": 3,
-                "name": "Agent Catch-up Task Log",
-                "item": "https://statecraft.dev/patterns/agent-catchup-log"
+                "name": "Agent Task Log",
+                "item": "https://statecraft.dev/patterns/agent-task-log"
               }
             ]
           }

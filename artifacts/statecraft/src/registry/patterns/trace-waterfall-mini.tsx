@@ -67,7 +67,7 @@ function Waterfall({ state }: { state?: State }) {
   return (
     <section
       aria-label="Run trace"
-      className="flex h-[440px] w-full max-w-none flex-col rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-950 shadow-sm shadow-zinc-900/4 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="flex  w-full max-w-none flex-col rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-950 shadow-sm shadow-zinc-900/4 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
     >
       <header className="flex h-9 shrink-0 items-center gap-2.5">
         <span className="grid size-7 place-items-center rounded-lg bg-rose-50 text-[#FA243E] dark:bg-rose-500/10 dark:text-rose-300">

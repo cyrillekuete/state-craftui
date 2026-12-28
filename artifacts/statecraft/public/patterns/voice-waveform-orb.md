@@ -102,7 +102,7 @@ export default function VoiceWaveformOrb({ state }: { state?: "idle" | "running"
   const color = `rgb(${current.rgb})`;
   const pick = (i: number) => { setAuto(false); setTurn(i); };
   return (
-    <section className="w-full max-w-none rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6 h-[440px]" aria-label="Voice turn state demo">
+    <section className="w-full max-w-none rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6 " aria-label="Voice turn state demo">
       <div className="flex flex-col items-center pb-6 pt-4">
         <div className="relative grid size-32 place-items-center">
           <span ref={glow} aria-hidden className="absolute -inset-3 rounded-full blur-2xl transition-colors duration-700" style={{ backgroundColor: color }} />

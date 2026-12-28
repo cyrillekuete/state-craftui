@@ -2,7 +2,7 @@
 
 > Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.
 
-Statecraft is a free gallery and shadcn registry of 53 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
+Statecraft is a free gallery and shadcn registry of 56 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
 
 - Site: https://statecraft.dev
 - llms.txt: https://statecraft.dev/llms.txt
@@ -17,7 +17,7 @@ Statecraft is a free gallery and shadcn registry of 53 live React UI patterns fo
 
 ### What is Statecraft?
 
-Statecraft is a free gallery and shadcn-compatible registry of 53 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
+Statecraft is a free gallery and shadcn-compatible registry of 56 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 
 ### Are Statecraft patterns free?
 
@@ -38,6 +38,9 @@ Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-
 ## Prompt & Input
 
 - [Smart Agent Composer](https://statecraft.dev/patterns/smart-agent-composer.md): Auto-growing prompt bar with @context file chips, attachment pills, and a Cmd+Enter submit that animates into a sent state.
+- [Multimodal AI Composer](https://statecraft.dev/patterns/multimodal-ai-composer.md): Interactive assistant composer with a searchable model selector, drag-and-drop file uploads, and a simulated voice recording control.
+- [Workspace Agent Home](https://statecraft.dev/patterns/workspace-agent-home.md): Centered assistant welcome with a contextual composer, workspace/source/environment pickers, a source-connection prompt, and clickable starter questions.
+- [Ask AI Answer Follow-Up](https://statecraft.dev/patterns/ask-ai-answer-followup.md): An autoplaying answer that streams into a growing card, with citations, selection-to-reply context, follow-up suggestions, and a draggable Speed toggle.
 - [Model & Reasoning Picker](https://statecraft.dev/patterns/model-reasoning-picker.md): Compact model dropdown with latency and cost badges and a Low / Med / High reasoning-effort toggle.
 - [Slash Command & Skill Menu](https://statecraft.dev/patterns/slash-command-menu.md): Floating /command palette with arrow-key navigation and live filtering.
 - [Context Window Meter](https://statecraft.dev/patterns/context-window-meter.md): Segmented token bar for system, files and messages with a percentage readout and an animated Compact button.

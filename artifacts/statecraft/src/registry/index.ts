@@ -6,7 +6,7 @@ export interface PatternProps {
   /** Undefined = autoplay the full simulation. A value pins/starts that state. */
   state?: PatternState;
   /** Larger stage presentation for patterns that support it. */
-  size?: "default" | "large";
+  size?: "default" | "large" | "card";
 }
 
 const modules = import.meta.glob<{ default: ComponentType<PatternProps> }>("./patterns/*.tsx", { eager: true });

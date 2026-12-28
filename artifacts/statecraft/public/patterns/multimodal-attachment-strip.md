@@ -88,7 +88,7 @@ export default function MultimodalAttachmentStrip({ state }: { state?: State }) 
   const icon = (kind: Item["kind"]) => (kind === "image" ? FileImage : kind === "pdf" ? FileText : FileAudio);
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-dashed border-zinc-300 bg-white p-3.5 text-left text-zinc-950 dark:border-white/15 dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Attachment strip">
+    <section className="w-full max-w-none rounded-2xl border border-dashed border-zinc-300 bg-white p-3.5 text-left text-zinc-950 dark:border-white/15 dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Attachment strip">
       <button
         type="button"
         onClick={() => setItems(SEED.map((item) => ({ ...item, status: "Uploading" })))}

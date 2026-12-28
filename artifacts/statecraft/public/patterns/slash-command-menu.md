@@ -183,7 +183,7 @@ export default function SlashCommandMenu({
   }
 
   return (
-    <div className="mx-auto flex h-[440px] w-full max-w-none flex-col gap-2 text-left text-zinc-950 dark:text-zinc-50">
+    <div className="mx-auto flex  w-full max-w-none flex-col gap-2 text-left text-zinc-950 dark:text-zinc-50">
       <div className="relative min-h-0 flex-1">
         <AnimatePresence initial={false}>
           {open ? (

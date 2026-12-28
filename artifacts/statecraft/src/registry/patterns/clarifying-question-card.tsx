@@ -20,7 +20,7 @@ export default function ClarifyingQuestionCard({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Clarifying question">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Clarifying question">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-semibold">Need a detail</p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.min(step + 1, 2)} / 2</span>

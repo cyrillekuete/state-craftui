@@ -18,7 +18,7 @@ const press = `transition-[background-color,border-color,color,transform] durati
 const muted = "text-zinc-500 dark:text-zinc-400";
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-export default function AgentTaskLog({ state }: { state?: State }) {
+export default function AgentTaskLog({ state, size }: { state?: State; size?: "large" }) {
   const reduce = useReducedMotion();
   const [tasks, setTasks] = useState(TASKS);
   const [tick, setTick] = useState(0);
@@ -55,8 +55,8 @@ export default function AgentTaskLog({ state }: { state?: State }) {
   };
 
   return (
-    <section aria-label="Agent task log" className="flex min-h-[440px] w-full max-w-none justify-center rounded-2xl border border-zinc-200 bg-white p-3 text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
-      <div className="flex w-full max-w-[340px] flex-col gap-2 self-start rounded-xl bg-zinc-100 p-2 dark:bg-white/[0.04]">
+    <section aria-label="Agent task log" className="flex min- w-full max-w-none justify-center rounded-2xl border border-zinc-200 bg-white p-3 text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+      <div className={`flex w-full ${size === "large" ? "max-w-[340px]" : "max-w-none"} flex-col gap-2 self-start rounded-xl bg-zinc-100 p-2 dark:bg-white/[0.04]`}>
         <div className="flex items-center gap-2">
           <button type="button" aria-expanded={!folded} onClick={() => setFolded(!folded)} className={`flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg px-1 text-sm font-semibold ${focus}`}>
             <span aria-hidden className={`size-3 shrink-0 rounded-full border-2 ${live ? "border-[#FA243E]" : "border-zinc-400"}`} />

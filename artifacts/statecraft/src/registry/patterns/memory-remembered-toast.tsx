@@ -53,7 +53,7 @@ export default function MemoryRememberedToast({ state }: { state?: State }) {
   const spring = reduce ? { duration: 0 } : { type: "spring" as const, duration: 0.28, bounce: 0.12 };
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Memory toast demo">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Memory toast demo">
       <p className="rounded-2xl rounded-br-md bg-zinc-900 px-3 py-2 text-[13px] leading-5 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900">
         Remember that I like short answers and metric units.
       </p>

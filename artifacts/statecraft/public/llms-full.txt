@@ -14,7 +14,7 @@ This file is generated from `src/registry/meta.ts` and the pattern sources. It l
 
 ### What is Statecraft?
 
-Statecraft is a free gallery and shadcn-compatible registry of 53 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
+Statecraft is a free gallery and shadcn-compatible registry of 56 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 
 ### Are Statecraft patterns free?
 
@@ -237,7 +237,7 @@ export default function SmartAgentComposer({
   }
 
   return (
-    <div className="relative mx-auto flex h-[440px] w-full max-w-none flex-col justify-end gap-2.5 text-left">
+    <div className="relative mx-auto flex  w-full max-w-none flex-col justify-end gap-2.5 text-left">
       <div className="flex min-h-0 flex-1 flex-col items-end justify-end overflow-hidden px-1" aria-live="polite">
         <AnimatePresence initial={false}>
           {sent && (
@@ -409,6 +409,2484 @@ export default function SmartAgentComposer({
 
 ---
 
+# Multimodal AI Composer
+
+> Interactive assistant composer with a searchable model selector, drag-and-drop file uploads, and a simulated voice recording control.
+
+- **Slug:** `multimodal-ai-composer`
+- **Category:** Prompt & Input (`prompt-input`)
+- **Docs:** https://statecraft.dev/patterns/multimodal-ai-composer
+- **Markdown:** https://statecraft.dev/patterns/multimodal-ai-composer.md
+- **Registry JSON:** https://statecraft.dev/r/multimodal-ai-composer.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/multimodal-ai-composer.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** motion, lucide-react
+
+## What is Multimodal AI Composer?
+
+Multimodal AI Composer is a free Statecraft pattern in Prompt & Input. Interactive assistant composer with a searchable model selector, drag-and-drop file uploads, and a simulated voice recording control.
+
+## When to use it
+
+Use Multimodal AI Composer when an AI product needs a clearer prompt, model, command, or context control.
+
+## How to install it with shadcn/CLI
+
+Install Multimodal AI Composer with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/multimodal-ai-composer.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/multimodal-ai-composer.md or call https://statecraft.dev/api/patterns/multimodal-ai-composer.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+- `error`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | "error" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/multimodal-ai-composer`.
+3. Pass `state` from your agent run (`idle` | `running` | `done` | `error`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  ArrowUp,
+  Check,
+  ChevronDown,
+  FileAudio,
+  FileImage,
+  FileText,
+  Mic,
+  Paperclip,
+  Pause,
+  Search,
+  Sparkles,
+  Square,
+  X,
+} from "lucide-react";
+
+type State = "idle" | "running" | "done" | "error";
+type Model = { name: string; vendor: string; mark: string; tone: string };
+type Attachment = { id: number; name: string; size: string; audio?: boolean; previewUrl?: string };
+type Phase = "idle" | "running" | "done" | "error";
+
+const MODELS: Model[] = [
+  { name: "Gemini 3 Pro", vendor: "Google", mark: "G", tone: "text-blue-600" },
+  { name: "Claude Opus 4.1", vendor: "Anthropic", mark: "✳", tone: "text-orange-600" },
+  { name: "GPT-5.1", vendor: "OpenAI", mark: "◎", tone: "text-zinc-700 dark:text-zinc-200" },
+  { name: "GPT-5 Thinking", vendor: "OpenAI", mark: "◎", tone: "text-zinc-700 dark:text-zinc-200" },
+  { name: "Gemini 2.5 Flash", vendor: "Google", mark: "G", tone: "text-blue-600" },
+];
+
+const FOCUS =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]";
+const PRESS =
+  "transition-[background-color,color,transform,opacity] duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100";
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function formatTime(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function attachmentIcon(name: string, audio?: boolean) {
+  if (audio) return FileAudio;
+  const extension = name.split(".").pop()?.toLowerCase();
+  if (["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(extension ?? "")) return FileImage;
+  if (["mp3", "wav", "m4a", "aac", "ogg"].includes(extension ?? "")) return FileAudio;
+  return FileText;
+}
+
+export default function MultimodalAiComposer({ state }: { state?: State }) {
+  const reduce = useReducedMotion();
+  const [model, setModel] = useState(MODELS[0]);
+  const [selectedModels, setSelectedModels] = useState<Model[]>([MODELS[0]]);
+  const [modelMenuOpen, setModelMenuOpen] = useState(false);
+  const [modelQuery, setModelQuery] = useState("");
+  const [multipleModels, setMultipleModels] = useState(false);
+  const [autoModel, setAutoModel] = useState(false);
+  const [showContext, setShowContext] = useState(true);
+  const [text, setText] = useState("");
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const modelButtonRef = useRef<HTMLButtonElement>(null);
+  const modelMenuRef = useRef<HTMLDivElement>(null);
+  const previewUrls = useRef(new Set<string>());
+  const nextId = useRef(0);
+  const spring = reduce
+    ? { duration: 0 }
+    : { type: "spring" as const, duration: 0.28, bounce: 0.12 };
+  const filteredModels = MODELS.filter((entry) =>
+    `${entry.name} ${entry.vendor}`.toLowerCase().includes(modelQuery.toLowerCase()),
+  );
+  const canSend = text.trim().length > 0 || attachments.length > 0;
+
+  useEffect(() => {
+    if (state === undefined) return;
+    setPhase(state);
+    setErrorMessage(state === "error" ? "Couldn't send this message. Try again." : "");
+  }, [state]);
+
+  useEffect(() => {
+    if (phase !== "running") return;
+    const timer = window.setTimeout(() => setPhase("done"), 1100);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
+
+  useEffect(() => {
+    if (!recording || paused) return;
+    const timer = window.setInterval(() => setElapsed((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [recording, paused]);
+
+  useEffect(() => {
+    if (!modelMenuOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (
+        !modelMenuRef.current?.contains(target) &&
+        !modelButtonRef.current?.contains(target)
+      ) {
+        setModelMenuOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setModelMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [modelMenuOpen]);
+
+  useEffect(
+    () => () => {
+      previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      previewUrls.current.clear();
+    },
+    [],
+  );
+
+  function addFiles(fileList: FileList | null) {
+    if (!fileList?.length) return;
+    const added = Array.from(fileList).map((file) => {
+      const previewUrl = file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined;
+      if (previewUrl) previewUrls.current.add(previewUrl);
+      return {
+        id: nextId.current++,
+        name: file.name,
+        size: formatBytes(file.size),
+        previewUrl,
+      };
+    });
+    setAttachments((items) => [...items, ...added]);
+    setPhase("idle");
+    setErrorMessage("");
+  }
+
+  function removeAttachment(id: number) {
+    const removed = attachments.find((item) => item.id === id);
+    if (removed?.previewUrl) {
+      URL.revokeObjectURL(removed.previewUrl);
+      previewUrls.current.delete(removed.previewUrl);
+    }
+    setAttachments((items) => {
+      return items.filter((item) => item.id !== id);
+    });
+  }
+
+  function onFileChange(event: ChangeEvent<HTMLInputElement>) {
+    addFiles(event.target.files);
+    event.target.value = "";
+  }
+
+  function onDrop(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    setDragging(false);
+    addFiles(event.dataTransfer.files);
+  }
+
+  function startRecording() {
+    setElapsed(0);
+    setPaused(false);
+    setRecording(true);
+    setPhase("idle");
+  }
+
+  function finishRecording() {
+    setRecording(false);
+    setPaused(false);
+    if (elapsed > 0) {
+      setAttachments((items) => [
+        ...items,
+        {
+          id: nextId.current++,
+          name: `Voice note · ${formatTime(elapsed)}`,
+          size: "Audio",
+          audio: true,
+        },
+      ]);
+    }
+  }
+
+  function sendMessage() {
+    if (!canSend || phase === "running") return;
+    setErrorMessage("");
+    setPhase("running");
+  }
+
+  function toggleMultipleModels() {
+    if (multipleModels) {
+      const primary = selectedModels[0] ?? model;
+      setModel(primary);
+      setSelectedModels([primary]);
+      setMultipleModels(false);
+    } else {
+      setSelectedModels([model]);
+      setMultipleModels(true);
+    }
+  }
+
+  const statusText =
+    phase === "running"
+      ? "Sending message"
+      : phase === "done"
+        ? "Message sent"
+        : phase === "error"
+          ? errorMessage
+          : recording
+            ? paused
+              ? `Recording paused · ${formatTime(elapsed)}`
+              : `Recording · ${formatTime(elapsed)}`
+            : "";
+
+  return (
+    <section
+      aria-label="Multimodal AI composer"
+      onDragEnter={(event) => {
+        event.preventDefault();
+        if (event.dataTransfer.types.includes("Files")) {
+          setDragging(true);
+          setModelMenuOpen(false);
+        }
+      }}
+      onDragOver={(event) => event.preventDefault()}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={onDrop}
+      className="relative flex h-[440px] w-full max-w-none items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#101012] dark:text-zinc-50 sm:p-6"
+    >
+      <div className="relative w-full max-w-[560px]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-5 -inset-y-5 z-0 rounded-[34px] bg-[#FA243E]/[0.055] blur-2xl dark:bg-[#FA243E]/[0.08]"
+        />
+        <AnimatePresence>
+          {modelMenuOpen && (
+            <motion.div
+              ref={modelMenuRef}
+              initial={{ opacity: 0, y: 5, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 4, scale: 0.98 }}
+              transition={spring}
+              className="absolute bottom-[calc(100%+8px)] left-0 z-20 w-[min(100%,290px)] rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl shadow-zinc-950/10 [corner-shape:squircle] dark:border-white/10 dark:bg-[#19191c] dark:shadow-black/40"
+            >
+              <label className="flex h-9 items-center gap-2 rounded-xl border border-zinc-200 px-2.5 text-zinc-500 dark:border-white/10 dark:text-zinc-400">
+                <Search className="size-3.5 shrink-0" />
+                <input
+                  autoFocus
+                  aria-label="Search models"
+                  placeholder="Search models..."
+                  value={modelQuery}
+                  onChange={(event) => setModelQuery(event.target.value)}
+                  className="min-w-0 flex-1 bg-transparent text-xs text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100"
+                />
+              </label>
+
+              <div className="mt-2 border-b border-zinc-100 pb-2 dark:border-white/[0.06]">
+                <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-zinc-400">
+                  Optional
+                </p>
+                {[
+                  {
+                    label: "Auto",
+                    value: autoModel,
+                    toggle: () => {
+                      const next = !autoModel;
+                      setAutoModel(next);
+                      if (next) setMultipleModels(false);
+                    },
+                  },
+                  { label: "Multiple Models", value: multipleModels, toggle: toggleMultipleModels },
+                ].map((option) => (
+                  <button
+                    key={option.label}
+                    type="button"
+                    role="switch"
+                    aria-checked={option.value}
+                    onClick={option.toggle}
+                    className={`flex h-8 w-full items-center justify-between rounded-lg px-2 text-xs hover:bg-zinc-50 dark:hover:bg-white/[0.05] ${FOCUS}`}
+                  >
+                    {option.label}
+                    <span
+                      className={`flex h-[18px] w-8 items-center rounded-full p-0.5 transition-colors ${
+                        option.value ? "bg-[#FA243E]" : "bg-zinc-200 dark:bg-zinc-700"
+                      }`}
+                    >
+                      <span
+                        className={`size-3.5 rounded-full bg-white shadow-sm transition-transform ${
+                          option.value ? "translate-x-3.5" : "translate-x-0"
+                        }`}
+                      />
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <p className="px-2 pt-2 pb-1 text-[10px] font-medium uppercase tracking-wide text-zinc-400">
+                Models
+              </p>
+              <div role="listbox" aria-label="Models" className="max-h-40 overflow-y-auto">
+                {filteredModels.length ? (
+                  filteredModels.map((entry) => (
+                    <button
+                      key={entry.name}
+                      type="button"
+                      role="option"
+                      aria-selected={
+                        multipleModels
+                          ? selectedModels.some((selected) => selected.name === entry.name)
+                          : model.name === entry.name
+                      }
+                      onClick={() => {
+                        setAutoModel(false);
+                        if (multipleModels) {
+                          const isSelected = selectedModels.some((selected) => selected.name === entry.name);
+                          if (isSelected && selectedModels.length > 1) {
+                            setSelectedModels((selected) =>
+                              selected.filter((item) => item.name !== entry.name),
+                            );
+                          } else if (!isSelected) {
+                            setSelectedModels((selected) => [...selected, entry]);
+                          }
+                        } else {
+                          setModel(entry);
+                          setSelectedModels([entry]);
+                          setModelMenuOpen(false);
+                          setModelQuery("");
+                        }
+                      }}
+                      className={`flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-xs transition-colors hover:bg-zinc-50 dark:hover:bg-white/[0.05] ${FOCUS} ${
+                        (multipleModels
+                          ? selectedModels.some((selected) => selected.name === entry.name)
+                          : model.name === entry.name)
+                          ? "bg-rose-50/80 text-zinc-950 dark:bg-rose-500/10 dark:text-zinc-50"
+                          : "text-zinc-700 dark:text-zinc-300"
+                      }`}
+                    >
+                      <span className={`grid size-5 place-items-center text-sm font-semibold ${entry.tone}`}>
+                        {entry.mark}
+                      </span>
+                      <span className="flex-1">{entry.name}</span>
+                      {(multipleModels
+                        ? selectedModels.some((selected) => selected.name === entry.name)
+                        : model.name === entry.name) && (
+                        <Check className="size-3.5 text-[#FA243E]" strokeWidth={2.5} />
+                      )}
+                    </button>
+                  ))
+                ) : (
+                  <p className="px-2 py-3 text-xs text-zinc-500">No matching models</p>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div
+          className={`relative z-10 flex min-h-[176px] flex-col rounded-[22px] [corner-shape:squircle] ${
+            dragging
+              ? "border border-transparent bg-transparent p-0 shadow-none"
+              : "border border-[#FA243E]/15 bg-white p-3.5 shadow-[0_0_0_1px_rgba(250,36,62,0.06),0_8px_28px_-20px_rgba(24,24,27,0.28)] dark:border-[#FA243E]/20 dark:bg-[#171719]"
+          }`}
+        >
+          {showContext && (
+            <div className="flex min-h-7 items-center gap-2">
+              <Sparkles className="size-3.5 text-zinc-400" />
+              <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-700 dark:bg-white/[0.07] dark:text-zinc-300">
+                Onboarding Meeting
+              </span>
+              <button
+                type="button"
+                aria-label="Remove meeting context"
+                onClick={() => setShowContext(false)}
+                className={`grid size-6 place-items-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-white/10 dark:hover:text-zinc-100 ${PRESS} ${FOCUS}`}
+              >
+                <X className="size-3" />
+              </button>
+            </div>
+          )}
+
+          <textarea
+            aria-label="Message"
+            value={text}
+            onChange={(event) => {
+              setText(event.target.value);
+              setPhase("idle");
+              setErrorMessage("");
+            }}
+            placeholder="Ask anything about this meeting..."
+            rows={2}
+            className="mt-2.5 block min-h-[52px] w-full flex-1 resize-none bg-transparent px-1 text-[13px] leading-5 text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-zinc-50 dark:placeholder:text-zinc-500"
+          />
+
+          <AnimatePresence initial={false}>
+            {attachments.length > 0 && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={spring}
+                className="overflow-hidden"
+              >
+                <div className="flex flex-wrap gap-1.5 border-t border-zinc-100 pt-2.5 dark:border-white/[0.06]">
+                  {attachments.map((file) => {
+                    const Icon = attachmentIcon(file.name, file.audio);
+                    return (
+                      <motion.span
+                        key={file.id}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        transition={spring}
+                        className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2 text-[10px] text-zinc-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300"
+                      >
+                        {file.previewUrl ? (
+                          <img
+                            src={file.previewUrl}
+                            alt=""
+                            className="size-4 shrink-0 rounded object-cover"
+                          />
+                        ) : (
+                          <Icon className="size-3 shrink-0 text-zinc-500" />
+                        )}
+                        <span className="max-w-36 truncate">{file.name}</span>
+                        <span className="shrink-0 font-mono text-zinc-400">{file.size}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${file.name}`}
+                          onClick={() => removeAttachment(file.id)}
+                          className={`grid size-4 shrink-0 place-items-center rounded text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 ${FOCUS}`}
+                        >
+                          <X className="size-3" />
+                        </button>
+                      </motion.span>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence initial={false}>
+            {recording && (
+              <motion.div
+                initial={{ height: 0, opacity: 0, y: 3 }}
+                animate={{ height: "auto", opacity: 1, y: 0 }}
+                exit={{ height: 0, opacity: 0, y: 3 }}
+                transition={spring}
+                className="overflow-hidden"
+              >
+                <div className="flex h-9 items-center gap-2 border-t border-zinc-100 pt-2 dark:border-white/[0.06]">
+                  <span className={`size-1.5 rounded-full ${paused ? "bg-zinc-400" : "bg-[#FA243E]"}`} />
+                  <span className="min-w-[34px] font-mono text-[11px] tabular-nums text-zinc-600 dark:text-zinc-300">
+                    {formatTime(elapsed)}
+                  </span>
+                  <div className="flex h-5 flex-1 items-center justify-center gap-[3px]" aria-hidden="true">
+                    {Array.from({ length: 28 }, (_, index) => (
+                      <span
+                        key={index}
+                        className={`w-[2px] rounded-full bg-[#FA243E]/75 ${
+                          paused ? "h-1" : "h-2 animate-pulse motion-reduce:animate-none"
+                        }`}
+                        style={{
+                          height: paused ? 4 : undefined,
+                          animationDelay: `${(index % 7) * 90}ms`,
+                          animationDuration: "650ms",
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-[10px] text-zinc-500">{paused ? "Paused" : "Recording"}</span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <div className="mt-auto flex items-center gap-1 border-t border-zinc-100 pt-2 dark:border-white/[0.06]">
+            <input
+              ref={inputRef}
+              type="file"
+              multiple
+              aria-label="Choose files to attach"
+              onChange={onFileChange}
+              className="sr-only"
+            />
+            <button
+              type="button"
+              aria-label="Attach files"
+              onClick={() => inputRef.current?.click()}
+              className={`grid size-8 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/[0.07] dark:hover:text-zinc-100 ${PRESS} ${FOCUS}`}
+            >
+              <Paperclip className="size-4" />
+            </button>
+
+            <button
+              ref={modelButtonRef}
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={modelMenuOpen}
+              onClick={() => setModelMenuOpen((open) => !open)}
+              className={`flex h-8 max-w-[190px] items-center gap-1.5 rounded-full bg-emerald-50/80 px-2.5 text-[11px] font-medium text-emerald-900 transition-[background-color,transform] hover:bg-emerald-100 active:scale-[.98] dark:bg-emerald-400/10 dark:text-emerald-200 dark:hover:bg-emerald-400/15 ${FOCUS}`}
+            >
+              <span className={`text-sm font-bold ${model.tone}`}>{model.mark}</span>
+              <span className="truncate">
+                {autoModel
+                  ? "Auto"
+                  : multipleModels
+                    ? `${selectedModels.length} ${selectedModels.length === 1 ? "model" : "models"}`
+                    : model.name}
+              </span>
+              <ChevronDown className="size-3 shrink-0 opacity-60" />
+            </button>
+
+            <button
+              type="button"
+              aria-label={recording ? (paused ? "Resume recording" : "Pause recording") : "Start voice recording"}
+              onClick={() => {
+                if (!recording) startRecording();
+                else setPaused((value) => !value);
+              }}
+              className={`ml-auto grid size-8 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/[0.07] dark:hover:text-zinc-100 ${PRESS} ${FOCUS}`}
+            >
+              {recording ? paused ? <Mic className="size-4" /> : <Pause className="size-4" /> : <Mic className="size-4" />}
+            </button>
+            {recording && (
+              <button
+                type="button"
+                aria-label="Finish voice recording"
+                onClick={finishRecording}
+                className={`grid size-8 place-items-center rounded-full bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-white/[0.08] dark:text-zinc-200 dark:hover:bg-white/[0.13] ${PRESS} ${FOCUS}`}
+              >
+                <Square className="size-3 fill-current" />
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label={phase === "running" ? "Sending message" : "Send message"}
+              disabled={!canSend || phase === "running" || recording}
+              onClick={sendMessage}
+              className={`grid size-8 place-items-center rounded-full text-white shadow-sm shadow-rose-500/20 transition-[background-color,transform,opacity] enabled:bg-[#FA243E] enabled:hover:-translate-y-px enabled:hover:bg-rose-700 enabled:active:scale-90 disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-white/90 disabled:shadow-none dark:disabled:bg-zinc-700 motion-reduce:enabled:hover:translate-y-0 motion-reduce:transition-none ${FOCUS}`}
+            >
+              {phase === "running" ? (
+                <span className="size-3 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" />
+              ) : (
+                <ArrowUp className="size-4" strokeWidth={2.2} />
+              )}
+            </button>
+          </div>
+
+          <AnimatePresence>
+            {dragging && (
+              <motion.div
+                key="drop-target"
+                role="region"
+                aria-label="Drop files to attach"
+                initial={{ opacity: 0, scale: 0.985 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.985 }}
+                transition={spring}
+                className="absolute inset-0 z-10 flex min-h-[176px] flex-col items-center justify-center gap-2 rounded-[20px] border border-dotted border-indigo-300/80 bg-indigo-50 px-4 py-5 text-center dark:border-indigo-300/20 dark:bg-[#171624]"
+              >
+                <FileImage className="size-5 text-indigo-600 dark:text-indigo-300" />
+                <p className="text-[13px] font-medium text-indigo-950 dark:text-indigo-100">
+                  Drop anything here or{" "}
+                  <button
+                    type="button"
+                    onClick={() => inputRef.current?.click()}
+                    className={`underline decoration-indigo-500/40 underline-offset-2 hover:decoration-indigo-700 dark:decoration-indigo-300/50 dark:hover:decoration-indigo-200 ${FOCUS}`}
+                  >
+                    browse
+                  </button>
+                </p>
+                <span className="text-[11px] text-indigo-800/70 dark:text-indigo-200/60">
+                  Docs, images, videos, audio files, links &amp; more
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <AnimatePresence mode="wait" initial={false}>
+          {statusText && !dragging && (
+            <motion.p
+              key={statusText}
+              role="status"
+              initial={{ opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -2 }}
+              transition={spring}
+              className={`mt-2 flex items-center justify-center gap-1.5 text-[10px] ${
+                phase === "error"
+                  ? "text-red-600 dark:text-red-400"
+                  : phase === "done"
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-zinc-500 dark:text-zinc-400"
+              }`}
+            >
+              {phase === "done" && <Check className="size-3" strokeWidth={2.5} />}
+              {statusText}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+# Workspace Agent Home
+
+> Centered assistant welcome with a contextual composer, workspace/source/environment pickers, a source-connection prompt, and clickable starter questions.
+
+- **Slug:** `workspace-agent-home`
+- **Category:** Prompt & Input (`prompt-input`)
+- **Docs:** https://statecraft.dev/patterns/workspace-agent-home
+- **Markdown:** https://statecraft.dev/patterns/workspace-agent-home.md
+- **Registry JSON:** https://statecraft.dev/r/workspace-agent-home.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/workspace-agent-home.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** motion, lucide-react
+
+## What is Workspace Agent Home?
+
+Workspace Agent Home is a free Statecraft pattern in Prompt & Input. Centered assistant welcome with a contextual composer, workspace/source/environment pickers, a source-connection prompt, and clickable starter questions.
+
+## When to use it
+
+Use Workspace Agent Home when an AI product needs a clearer prompt, model, command, or context control.
+
+## How to install it with shadcn/CLI
+
+Install Workspace Agent Home with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/workspace-agent-home.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/workspace-agent-home.md or call https://statecraft.dev/api/patterns/workspace-agent-home.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/workspace-agent-home`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import { useState, type KeyboardEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  ArrowUp,
+  AudioLines,
+  BarChart3,
+  BookOpen,
+  Check,
+  ChevronDown,
+  CircleHelp,
+  Code2,
+  Database,
+  FileText,
+  GitBranch,
+  Link2,
+  LoaderCircle,
+  Mic,
+  Plus,
+  Search,
+  Shield,
+  X,
+} from "lucide-react";
+
+type Menu = "attach" | "workspace" | "source" | "environment" | null;
+type State = "idle" | "running" | "done";
+
+const WORKSPACES = ["Atlas workspace", "Mobile app", "Platform team"];
+const SOURCES = [
+  { label: "Release docs", count: "12,840" },
+  { label: "Product handbook", count: "3,206" },
+  { label: "Incident archive", count: "8,104" },
+];
+const ENVIRONMENTS = ["Staging", "Production", "Development"];
+const SUGGESTIONS = [
+  { icon: BarChart3, label: "Explain signup drop" },
+  { icon: GitBranch, label: "Compare releases" },
+  { icon: Shield, label: "Summarize incident" },
+  { icon: Search, label: "Find API usage" },
+];
+const FOCUS =
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]";
+
+function NookMark() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 40 40"
+      className="size-9 text-zinc-900 dark:text-zinc-100"
+      fill="currentColor"
+    >
+      <path d="M17 3.8A16.3 16.3 0 0 0 3.8 17H13a4 4 0 0 0 4-4V3.8ZM23 3.8V13a4 4 0 0 0 4 4h9.2A16.3 16.3 0 0 0 23 3.8ZM3.8 23A16.3 16.3 0 0 0 17 36.2V27a4 4 0 0 0-4-4H3.8ZM27 23a4 4 0 0 0-4 4v9.2A16.3 16.3 0 0 0 36.2 23H27Z" />
+    </svg>
+  );
+}
+
+function RoundIcon({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="grid size-7 shrink-0 place-items-center rounded-full border border-zinc-200 bg-white text-zinc-600 dark:border-white/10 dark:bg-[#18181B] dark:text-zinc-300">
+      {children}
+    </span>
+  );
+}
+
+export default function WorkspaceAgentHome({ state }: { state?: State }) {
+  const reduceMotion = useReducedMotion();
+  const spring = reduceMotion
+    ? { duration: 0 }
+    : { type: "spring" as const, duration: 0.3, bounce: 0.12 };
+  const [menu, setMenu] = useState<Menu>(null);
+  const [workspace, setWorkspace] = useState(WORKSPACES[0]);
+  const [source, setSource] = useState(SOURCES[0]);
+  const [environment, setEnvironment] = useState(ENVIRONMENTS[0]);
+  const [prompt, setPrompt] = useState("");
+  const [attachment, setAttachment] = useState(false);
+  const [connectVisible, setConnectVisible] = useState(true);
+  const [listening, setListening] = useState(false);
+  const [sent, setSent] = useState(false);
+  const busy = state === "running";
+  const completed = sent || state === "done";
+
+  function submit() {
+    if (!prompt.trim() || busy) return;
+    setSent(true);
+    setPrompt("");
+  }
+
+  function onPromptKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      submit();
+    }
+  }
+
+  function selectPrompt(value: string) {
+    setPrompt(value);
+    setSent(false);
+  }
+
+  function menuButton(
+    label: string,
+    value: string,
+    key: Exclude<Menu, null>,
+    icon: React.ReactNode,
+  ) {
+    return (
+      <div className="relative">
+        <motion.button
+          layout
+          transition={spring}
+          whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+          type="button"
+          aria-expanded={menu === key}
+          onClick={() => setMenu(menu === key ? null : key)}
+          className={`flex h-8 max-w-full items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-2.5 text-[12px] text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-white/10 dark:bg-[#18181B] dark:text-zinc-100 dark:hover:bg-white/[0.08] ${FOCUS}`}
+        >
+          {icon}
+          <span className="max-w-[120px] truncate">{value}</span>
+          {key === "source" && (
+            <span className="text-zinc-500">{source.count}</span>
+          )}
+          <motion.span
+            animate={{ rotate: menu === key ? 180 : 0 }}
+            transition={spring}
+            className="shrink-0"
+          >
+            <ChevronDown className="size-3.5 text-zinc-500" />
+          </motion.span>
+        </motion.button>
+        <AnimatePresence initial={false}>
+          {menu === key && (
+            <motion.div
+              key={`${key}-menu`}
+              role="menu"
+              aria-label={label}
+              initial={reduceMotion ? false : { opacity: 0, y: 5, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 3, scale: 0.98 }
+              }
+              transition={spring}
+              className="absolute bottom-10 left-0 z-20 min-w-44 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg shadow-zinc-900/10 dark:border-white/10 dark:bg-[#18181B] dark:shadow-black/40"
+            >
+              {(key === "workspace"
+                ? WORKSPACES
+                : key === "source"
+                  ? SOURCES.map((item) => item.label)
+                  : ENVIRONMENTS
+              ).map((item) => (
+                <motion.button
+                  type="button"
+                  role="menuitem"
+                  key={item}
+                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                  onClick={() => {
+                    if (key === "workspace") setWorkspace(item);
+                    if (key === "source") {
+                      const selected = SOURCES.find(
+                        (entry) => entry.label === item,
+                      );
+                      if (selected) setSource(selected);
+                    }
+                    if (key === "environment") setEnvironment(item);
+                    setMenu(null);
+                  }}
+                  className="flex h-8 w-full items-center justify-between gap-3 rounded-lg px-2 text-left text-xs text-zinc-700 hover:bg-zinc-100 focus-visible:bg-zinc-100 focus-visible:outline-none dark:text-zinc-200 dark:hover:bg-white/[0.08] dark:focus-visible:bg-white/[0.08]"
+                >
+                  {item}
+                  <AnimatePresence initial={false}>
+                    {((key === "workspace" && workspace === item) ||
+                      (key === "source" && source.label === item) ||
+                      (key === "environment" && environment === item)) && (
+                      <motion.span
+                        initial={reduceMotion ? false : { scale: 0.7 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0.7 }}
+                        transition={spring}
+                      >
+                        <Check className="size-3.5 text-[#FA243E]" />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </motion.button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  }
+
+  return (
+    <section
+      aria-label="Nook workspace assistant"
+      className="flex min-h-[440px] w-full max-w-none flex-col items-center justify-center px-3 py-5 text-zinc-950 dark:text-zinc-50 sm:px-6 [corner-shape:squircle]"
+    >
+      <header className="flex flex-col items-center text-center">
+        <NookMark />
+        <h2 className="mt-3 text-[24px] font-semibold tracking-[-0.045em] sm:text-[27px]">
+          Ask your workspace, Maya.
+        </h2>
+        <p className="mt-1.5 text-[13px] leading-5 text-zinc-500 dark:text-zinc-400 sm:text-[14px]">
+          Answers grounded in your team&apos;s knowledge. Your data stays yours.
+        </p>
+      </header>
+
+      <div className="mt-6 w-full max-w-[900px]">
+        <div className="rounded-[18px] border border-zinc-200 bg-white p-3.5 shadow-[0_2px_8px_rgba(24,24,27,0.06)] focus-within:border-[#FA243E]/35 focus-within:shadow-[0_0_0_3px_rgba(250,36,62,0.06)] dark:border-white/[0.09] dark:bg-[#111113] dark:shadow-black/20">
+          <AnimatePresence initial={false}>
+            {attachment && (
+              <motion.div
+                layout
+                initial={
+                  reduceMotion ? false : { opacity: 0, y: 4, scale: 0.97 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: -3, scale: 0.97 }
+                }
+                transition={spring}
+                className="mb-2 flex w-fit origin-left items-center gap-1.5 rounded-lg bg-zinc-100 px-2 py-1 text-[11px] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300"
+              >
+                <FileText className="size-3" />
+                release-notes.md
+                <motion.button
+                  type="button"
+                  aria-label="Remove release-notes.md"
+                  whileTap={reduceMotion ? undefined : { scale: 0.88 }}
+                  onClick={() => setAttachment(false)}
+                  className={`rounded p-0.5 hover:bg-zinc-200 dark:hover:bg-white/10 ${FOCUS}`}
+                >
+                  <X className="size-3" />
+                </motion.button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <textarea
+            aria-label="Ask Nook about your workspace"
+            value={prompt}
+            onChange={(event) => {
+              setPrompt(event.target.value);
+              setSent(false);
+            }}
+            onKeyDown={onPromptKeyDown}
+            placeholder="Ask Nook about your projects, docs, or deployments..."
+            rows={2}
+            className="block h-[62px] w-full resize-none bg-transparent px-1 py-1 text-[13px] leading-5 text-zinc-900 outline-none placeholder:text-zinc-500 dark:text-zinc-100 dark:placeholder:text-zinc-400"
+          />
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <div className="relative">
+              <motion.button
+                whileHover={reduceMotion ? undefined : { scale: 1.04 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+                type="button"
+                aria-label="Add context"
+                aria-expanded={menu === "attach"}
+                onClick={() => setMenu(menu === "attach" ? null : "attach")}
+                className={`grid size-8 shrink-0 place-items-center rounded-full border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-white/10 dark:text-zinc-300 dark:hover:bg-white/[0.08] ${FOCUS}`}
+              >
+                <Plus className="size-4" />
+              </motion.button>
+              <AnimatePresence initial={false}>
+                {menu === "attach" && (
+                  <motion.div
+                    initial={
+                      reduceMotion ? false : { opacity: 0, y: 5, scale: 0.98 }
+                    }
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: 3, scale: 0.98 }
+                    }
+                    transition={spring}
+                    className="absolute bottom-10 left-0 z-20 w-40 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg shadow-zinc-900/10 dark:border-white/10 dark:bg-[#18181B]"
+                  >
+                    <motion.button
+                      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAttachment(true);
+                        setMenu(null);
+                      }}
+                      className="flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/[0.08]"
+                    >
+                      <FileText className="size-3.5" />
+                      Add a project file
+                    </motion.button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+            <span className="mx-0.5 h-5 w-px bg-zinc-200 dark:bg-white/10" />
+            {menuButton(
+              "Choose workspace",
+              workspace,
+              "workspace",
+              <Code2 className="size-3.5 shrink-0" />,
+            )}
+            {menuButton(
+              "Choose a source",
+              source.label,
+              "source",
+              <Database className="size-3.5 shrink-0" />,
+            )}
+            {menuButton(
+              "Choose environment",
+              environment,
+              "environment",
+              <span className="size-2.5 shrink-0 rounded-full bg-sky-500" />,
+            )}
+            <div className="ml-auto flex items-center gap-1">
+              <motion.button
+                whileHover={reduceMotion ? undefined : { scale: 1.04 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+                type="button"
+                aria-label={
+                  listening ? "Stop voice input" : "Start voice input"
+                }
+                aria-pressed={listening}
+                onClick={() => setListening(!listening)}
+                className={`grid size-8 place-items-center rounded-full transition-colors hover:bg-zinc-100 dark:hover:bg-white/[0.08] ${listening ? "bg-rose-50 text-[#FA243E] ring-2 ring-[#FA243E]/15 dark:bg-rose-500/10" : "text-zinc-500 dark:text-zinc-400"} ${FOCUS}`}
+              >
+                {listening ? (
+                  <AudioLines className="size-4" />
+                ) : (
+                  <Mic className="size-4" />
+                )}
+              </motion.button>
+              <motion.button
+                whileHover={reduceMotion ? undefined : { y: -1 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.95 }}
+                type="button"
+                aria-label={busy ? "Nook is answering" : "Send message"}
+                disabled={!prompt.trim() || busy}
+                onClick={submit}
+                className={`grid size-9 place-items-center rounded-full transition-[background-color,color,transform] active:scale-95 ${FOCUS} ${
+                  prompt.trim() && !busy
+                    ? "bg-[#FA243E] text-white hover:bg-rose-700"
+                    : "bg-zinc-100 text-zinc-400 dark:bg-white/[0.08] dark:text-zinc-500"
+                }`}
+              >
+                {busy ? (
+                  <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
+                ) : completed && !prompt.trim() ? (
+                  <Check className="size-4" />
+                ) : (
+                  <ArrowUp className="size-4" />
+                )}
+              </motion.button>
+            </div>
+          </div>
+        </div>
+
+        <AnimatePresence initial={false}>
+          {connectVisible && (
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, height: 0, y: -3 }}
+              animate={{ opacity: 1, height: "auto", y: 0 }}
+              exit={
+                reduceMotion
+                  ? { opacity: 0, height: 0 }
+                  : { opacity: 0, height: 0, y: -3 }
+              }
+              transition={spring}
+              className="overflow-hidden"
+            >
+              <div className="flex min-h-11 items-center gap-2.5 rounded-b-[18px] bg-zinc-50 px-3.5 dark:bg-white/[0.035]">
+                <Link2 className="size-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                <span className="min-w-0 flex-1 truncate text-[12px] text-zinc-600 dark:text-zinc-300">
+                  Connect a source to Nook
+                </span>
+                <div
+                  className="hidden items-center gap-1 sm:flex"
+                  aria-label="Available integrations"
+                >
+                  <RoundIcon>
+                    <Database className="size-3.5 text-sky-700 dark:text-sky-300" />
+                  </RoundIcon>
+                  <RoundIcon>
+                    <BookOpen className="size-3.5 text-emerald-700 dark:text-emerald-300" />
+                  </RoundIcon>
+                  <RoundIcon>
+                    <GitBranch className="size-3.5 text-violet-700 dark:text-violet-300" />
+                  </RoundIcon>
+                  <RoundIcon>
+                    <FileText className="size-3.5 text-orange-700 dark:text-orange-300" />
+                  </RoundIcon>
+                  <RoundIcon>
+                    <CircleHelp className="size-3.5 text-zinc-600 dark:text-zinc-300" />
+                  </RoundIcon>
+                </div>
+                <motion.button
+                  type="button"
+                  aria-label="Dismiss source connection prompt"
+                  whileTap={reduceMotion ? undefined : { scale: 0.88 }}
+                  onClick={() => setConnectVisible(false)}
+                  className={`grid size-7 shrink-0 place-items-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-200/70 hover:text-zinc-900 dark:hover:bg-white/10 dark:hover:text-zinc-100 ${FOCUS}`}
+                >
+                  <X className="size-3.5" />
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence initial={false} mode="wait">
+          {busy ? (
+            <motion.p
+              key="running"
+              role="status"
+              initial={reduceMotion ? false : { y: 4 }}
+              animate={{ y: 0 }}
+              exit={reduceMotion ? { y: 0 } : { y: -4 }}
+              transition={spring}
+              className="mt-3 flex items-center justify-center gap-1.5 text-center text-[12px] text-zinc-500 dark:text-zinc-400"
+            >
+              Nook is reviewing your workspace
+            </motion.p>
+          ) : completed ? (
+            <motion.p
+              key="sent"
+              role="status"
+              initial={reduceMotion ? false : { y: 4 }}
+              animate={{ y: 0 }}
+              exit={reduceMotion ? { y: 0 } : { y: -4 }}
+              transition={spring}
+              className="mt-3 flex items-center justify-center gap-1.5 text-center text-[12px] text-zinc-500 dark:text-zinc-400"
+            >
+              <motion.span
+                initial={reduceMotion ? false : { scale: 0.75 }}
+                animate={{ scale: 1 }}
+                transition={spring}
+                className="text-emerald-600 dark:text-emerald-400"
+              >
+                <Check className="size-3.5" />
+              </motion.span>
+              Message sent to Nook
+            </motion.p>
+          ) : (
+            <motion.div
+              key="suggestions"
+              layout
+              initial={reduceMotion ? false : { y: 4 }}
+              animate={{ y: 0 }}
+              exit={reduceMotion ? { y: 0 } : { y: -4 }}
+              transition={spring}
+              className="mt-3 flex flex-wrap justify-center gap-2"
+            >
+              {SUGGESTIONS.map(({ icon: Icon, label }) => (
+                <motion.button
+                  key={label}
+                  type="button"
+                  whileHover={reduceMotion ? undefined : { y: -1 }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+                  transition={spring}
+                  onClick={() => selectPrompt(label)}
+                  className={`flex h-8 items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 text-[11px] text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-white/10 dark:bg-[#111113] dark:text-zinc-200 dark:hover:bg-white/[0.06] ${FOCUS}`}
+                >
+                  <Icon className="size-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                  {label}
+                </motion.button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
+# Ask AI Answer Follow-Up
+
+> An autoplaying answer that streams into a growing card, with citations, selection-to-reply context, follow-up suggestions, and a draggable Speed toggle.
+
+- **Slug:** `ask-ai-answer-followup`
+- **Category:** Prompt & Input (`prompt-input`)
+- **Docs:** https://statecraft.dev/patterns/ask-ai-answer-followup
+- **Markdown:** https://statecraft.dev/patterns/ask-ai-answer-followup.md
+- **Registry JSON:** https://statecraft.dev/r/ask-ai-answer-followup.json
+- **Install:** `npx shadcn@latest add https://statecraft.dev/r/ask-ai-answer-followup.json`
+- **License:** MIT
+- **Price:** Free
+- **Dependencies:** motion, lucide-react
+
+## What is Ask AI Answer Follow-Up?
+
+Ask AI Answer Follow-Up is a free Statecraft pattern in Prompt & Input. An autoplaying answer that streams into a growing card, with citations, selection-to-reply context, follow-up suggestions, and a draggable Speed toggle.
+
+## When to use it
+
+Use Ask AI Answer Follow-Up when an AI product needs a clearer prompt, model, command, or context control.
+
+## How to install it with shadcn/CLI
+
+Install Ask AI Answer Follow-Up with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/ask-ai-answer-followup.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/ask-ai-answer-followup.md or call https://statecraft.dev/api/patterns/ask-ai-answer-followup.
+
+## States
+
+- `idle`
+- `running`
+- `done`
+
+## Props
+
+- `state`: `"idle" | "running" | "done" | undefined` (optional) — Pins the demo to one state. Omit it to autoplay the full simulation. In a live app, map your agent run status onto this prop.
+
+## Usage
+
+1. Install the pattern with the shadcn CLI command above.
+2. Import the default export from `@/components/statecraft/ask-ai-answer-followup`.
+3. Pass `state` from your agent run (`idle` | `running` | `done`), or omit it to autoplay the demo.
+4. Replace the demo data in the file with live messages, tool calls, or citations.
+
+## Source
+
+```tsx
+"use client";
+
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  BookOpen,
+  Check,
+  ChevronDown,
+  Clock3,
+  FileText,
+  Gauge,
+  Link2,
+  LoaderCircle,
+  MoreHorizontal,
+  Paperclip,
+  Quote,
+  Search,
+  Sparkles,
+  SquarePen,
+  X,
+  Zap,
+} from "lucide-react";
+
+const FOLLOW_UPS = [
+  "What are the essential components included in most design systems?",
+  "How do you ensure consistency in components across different platforms?",
+  "What criteria are used to decide whether a new component should be added to a design system?",
+  "How do you handle version control and updates for components in a design system?",
+];
+
+const ANSWER_PAGES = [
+  {
+    lead: "A design system brings together shared tokens, patterns, and guidance. ",
+    quote: "It gives teams a common language",
+    tail: " to build accessible, consistent product experiences.",
+    citations: [
+      {
+        title: "Design system foundations",
+        domain: "Design practice",
+        excerpt:
+          "A shared foundation of tokens, components, and principles helps teams make consistent product decisions.",
+      },
+      {
+        title: "Accessible component guidelines",
+        domain: "Product handbook",
+        excerpt:
+          "Document component behavior and accessibility requirements alongside implementation guidance.",
+      },
+    ],
+  },
+  {
+    lead: "Design systems are essential frameworks ",
+    quote: "design systems consist of reusable components",
+    tail: " and clear standards for how to use them, ensuring a consistent user experience across a team.",
+    citations: [
+      {
+        title: "Design systems overview",
+        domain: "Design practice",
+        excerpt:
+          "Design systems standardize the process of creating digital products with reusable patterns and shared guidance.",
+      },
+      {
+        title: "Component contribution guide",
+        domain: "Product handbook",
+        excerpt:
+          "Clear ownership, review criteria, and versioning keep a component library coherent as it grows.",
+      },
+    ],
+  },
+];
+
+const SOURCES = [
+  "Design system overview",
+  "Component contribution guide",
+  "Accessibility checklist",
+];
+const INITIAL_QUESTION = "What are design systems?";
+
+const FOCUS =
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]";
+
+type AnswerPage = (typeof ANSWER_PAGES)[number];
+type Menu = "more" | "tools" | "sources" | "history" | null;
+type Flow = "draft" | "sending" | "answering" | "ready";
+type SpeedDrag = {
+  pointerId: number;
+  startX: number;
+  startPosition: number;
+  max: number;
+  moved: boolean;
+};
+type ReplySelection = { text: string; top: number; left: number };
+
+export default function AskAiAnswerFollowup({
+  state,
+}: {
+  state?: "idle" | "running" | "done" | "error";
+}) {
+  const reduceMotion = useReducedMotion();
+  const spring = reduceMotion
+    ? { duration: 0 }
+    : { type: "spring" as const, duration: 0.28, bounce: 0.12 };
+  const sourceDetailsId = useId();
+  const keyboardHintId = useId();
+  const cardRef = useRef<HTMLElement>(null);
+  const answerTextRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
+  const speedToggleRef = useRef<HTMLButtonElement>(null);
+  const speedDrag = useRef<SpeedDrag | null>(null);
+  const ignoreSpeedClick = useRef(false);
+  const autoTimers = useRef<number[]>([]);
+  const autoRun = useRef(false);
+  const autoCancelled = useRef(false);
+  const previousState = useRef(state);
+  const enteringAutoplay =
+    previousState.current !== state && state === undefined;
+  if (previousState.current !== state) {
+    previousState.current = state;
+    autoCancelled.current = false;
+  }
+  const [saved, setSaved] = useState(state === "done");
+  const [flow, setFlow] = useState<Flow>(
+    state === "done" ? "ready" : state === "running" ? "answering" : "draft",
+  );
+  const [hasAnswer, setHasAnswer] = useState(
+    state === "done" || state === "running",
+  );
+  const [showFollowUps, setShowFollowUps] = useState(state === "done");
+  const [answerProgress, setAnswerProgress] = useState(
+    state === "done" ? 4 : state === "running" ? 1 : 0,
+  );
+  const [replySelection, setReplySelection] = useState<ReplySelection | null>(
+    null,
+  );
+  const [selected, setSelected] = useState(1);
+  const [prompt, setPrompt] = useState(
+    state === "done" || state === "running" ? "/suggest" : INITIAL_QUESTION,
+  );
+  const [context, setContext] = useState(false);
+  const [contextText, setContextText] = useState(ANSWER_PAGES[1].quote);
+  const [attachment, setAttachment] = useState(false);
+  const [speed, setSpeed] = useState(true);
+  const [speedDragPosition, setSpeedDragPosition] = useState<number | null>(
+    null,
+  );
+  const [autoSend, setAutoSend] = useState(false);
+  const [answerIndex, setAnswerIndex] = useState(2);
+  const [question, setQuestion] = useState(INITIAL_QUESTION);
+  const [customAnswers, setCustomAnswers] = useState<AnswerPage[] | null>(null);
+  const [history, setHistory] = useState([INITIAL_QUESTION]);
+  const [activeMenu, setActiveMenu] = useState<Menu>(null);
+  const [selectedSource, setSelectedSource] = useState("");
+  const [openCitation, setOpenCitation] = useState<number | null>(null);
+  const [sent, setSent] = useState("");
+  const answer =
+    customAnswers?.[answerIndex - 1] ?? ANSWER_PAGES[answerIndex - 1]!;
+  const citation = openCitation
+    ? answer.citations[openCitation - 1]
+    : undefined;
+
+  function clearAutoTimers() {
+    autoTimers.current.forEach((timer) => window.clearTimeout(timer));
+    autoTimers.current = [];
+  }
+
+  function later(ms: number, callback: () => void) {
+    autoTimers.current.push(window.setTimeout(callback, ms));
+  }
+
+  function stopAutoplay() {
+    const pendingAutoplay =
+      state === undefined && (flow !== "ready" || enteringAutoplay);
+    if (!autoRun.current && !pendingAutoplay) return;
+    autoCancelled.current = true;
+    autoRun.current = false;
+    clearAutoTimers();
+    setAutoSend(false);
+    setSent("");
+    if (hasAnswer) {
+      setFlow("ready");
+      setAnswerProgress(4);
+      setShowFollowUps(true);
+      setContext(false);
+      setPrompt((value) => value || "/suggest");
+    } else {
+      setFlow("draft");
+      setPrompt((value) => value || INITIAL_QUESTION);
+    }
+  }
+
+  function onSpeedPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (!event.isPrimary) return;
+    ignoreSpeedClick.current = false;
+    const track = event.currentTarget.parentElement;
+    if (!track) return;
+    const trackStyle = window.getComputedStyle(track);
+    const max = Math.max(
+      0,
+      track.clientWidth -
+        parseFloat(trackStyle.paddingLeft) -
+        parseFloat(trackStyle.paddingRight) -
+        event.currentTarget.offsetWidth,
+    );
+    const startPosition = speed ? max : 0;
+    speedDrag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startPosition,
+      max,
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setSpeedDragPosition(startPosition);
+  }
+
+  function onSpeedPointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
+    const drag = speedDrag.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const delta = event.clientX - drag.startX;
+    drag.moved ||= Math.abs(delta) > 3;
+    setSpeedDragPosition(
+      Math.max(0, Math.min(drag.max, drag.startPosition + delta)),
+    );
+  }
+
+  function onSpeedPointerUp(event: ReactPointerEvent<HTMLButtonElement>) {
+    const drag = speedDrag.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const position = Math.max(
+      0,
+      Math.min(drag.max, drag.startPosition + event.clientX - drag.startX),
+    );
+    if (drag.moved) {
+      ignoreSpeedClick.current = true;
+      window.setTimeout(() => {
+        ignoreSpeedClick.current = false;
+      }, 0);
+      setSpeed(position >= drag.max / 2);
+    }
+    speedDrag.current = null;
+    setSpeedDragPosition(null);
+  }
+
+  function updateReplySelection() {
+    const selection = window.getSelection();
+    const text = selection?.toString().trim() ?? "";
+    const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    const answerText = answerTextRef.current;
+    const card = cardRef.current;
+    if (
+      !text ||
+      !range ||
+      !answerText?.contains(range.commonAncestorContainer) ||
+      !card
+    ) {
+      setReplySelection(null);
+      return;
+    }
+
+    const rangeRect = range.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    if (!rangeRect.width || !rangeRect.height) {
+      setReplySelection(null);
+      return;
+    }
+    const scaleX = cardRect.width / card.offsetWidth || 1;
+    const scaleY = cardRect.height / card.offsetHeight || 1;
+    setReplySelection({
+      text,
+      left: Math.max(
+        42 / scaleX,
+        Math.min(
+          card.offsetWidth - 42 / scaleX,
+          (rangeRect.left - cardRect.left + rangeRect.width / 2) / scaleX,
+        ),
+      ),
+      top: Math.max(
+        46 / scaleY,
+        (rangeRect.top - cardRect.top) / scaleY - 38 / scaleY,
+      ),
+    });
+  }
+
+  useEffect(() => {
+    document.addEventListener("selectionchange", updateReplySelection);
+    window.addEventListener("scroll", updateReplySelection, true);
+    return () => {
+      document.removeEventListener("selectionchange", updateReplySelection);
+      window.removeEventListener("scroll", updateReplySelection, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (window.getSelection()?.toString()) updateReplySelection();
+  }, [answerProgress]);
+
+  function chooseFollowUp(index: number) {
+    setSelected(index);
+    setPrompt(FOLLOW_UPS[index] ?? "");
+    setShowFollowUps(false);
+    setActiveMenu(null);
+    composerRef.current?.focus();
+  }
+
+  function onFollowUpKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setShowFollowUps(false);
+    } else if (
+      !(event.target instanceof HTMLButtonElement) ||
+      !event.target.hasAttribute("data-follow-up-item")
+    ) {
+      return;
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setSelected(
+        (value) => (value + step + FOLLOW_UPS.length) % FOLLOW_UPS.length,
+      );
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      chooseFollowUp(selected);
+    }
+  }
+
+  function submitPrompt(isAuto = false) {
+    const value = prompt.trim();
+    if (
+      !value ||
+      value === "/suggest" ||
+      state === "running" ||
+      flow === "sending" ||
+      flow === "answering"
+    ) {
+      return;
+    }
+    if (!isAuto) {
+      autoRun.current = false;
+      clearAutoTimers();
+    }
+    const isFollowUp = hasAnswer;
+    const topic = value.replace(/[?.!]+$/, "");
+    const nextAnswers: AnswerPage[] | null = isFollowUp
+      ? [
+          {
+            lead: "A useful starting point is to ",
+            quote: "make the key decisions explicit",
+            tail: ` for ${topic.toLowerCase()}. Shared guidance helps teams apply those decisions consistently.`,
+            citations: ANSWER_PAGES[0].citations,
+          },
+          {
+            lead: "For this follow-up, focus on ",
+            quote: "shared tokens, accessible components, and clear ownership",
+            tail: ". Document the guidance and review changes across the team so the system stays consistent.",
+            citations: ANSWER_PAGES[1].citations,
+          },
+        ]
+      : null;
+    setQuestion(value);
+    setCustomAnswers(nextAnswers);
+    setAnswerIndex(isFollowUp ? 1 : 2);
+    setHistory((items) =>
+      [value, ...items.filter((item) => item !== value)].slice(0, 5),
+    );
+    setHasAnswer(false);
+    setAnswerProgress(0);
+    setFlow("sending");
+    setAutoSend(true);
+    setPrompt("");
+    setShowFollowUps(false);
+    setContext(false);
+    setReplySelection(null);
+    setOpenCitation(null);
+    setActiveMenu(null);
+    setSent("");
+    later(reduceMotion ? 0 : 260, () => {
+      setAutoSend(false);
+      setHasAnswer(true);
+      setFlow("answering");
+      setSent("Writing answer…");
+      setAnswerProgress(1);
+      const chunkDelay = reduceMotion ? 180 : 420;
+      const revealChunk = (progress: number) => {
+        later(chunkDelay, () => {
+          const nextProgress = progress + 1;
+          setAnswerProgress(nextProgress);
+          if (nextProgress < 4) {
+            revealChunk(nextProgress);
+            return;
+          }
+          setFlow("ready");
+          setShowFollowUps(true);
+          setContext(false);
+          setPrompt("/suggest");
+          setSent(isFollowUp ? "Follow-up answered" : "");
+          autoRun.current = false;
+          clearAutoTimers();
+        });
+      };
+      revealChunk(1);
+    });
+  }
+
+  useEffect(() => {
+    clearAutoTimers();
+    setSaved(state === "done");
+    setFlow(
+      state === "done" ? "ready" : state === "running" ? "answering" : "draft",
+    );
+    setHasAnswer(state === "done" || state === "running");
+    setShowFollowUps(state === "done");
+    setAnswerProgress(state === "done" ? 4 : state === "running" ? 1 : 0);
+    setReplySelection(null);
+    setQuestion(INITIAL_QUESTION);
+    setCustomAnswers(null);
+    setAnswerIndex(2);
+    setPrompt(
+      state === "done" || state === "running" ? "/suggest" : INITIAL_QUESTION,
+    );
+    setContext(false);
+    setContextText(ANSWER_PAGES[1].quote);
+    setSpeed(true);
+    setAttachment(false);
+    setSent(state === "running" ? "Writing answer…" : "");
+    setOpenCitation(null);
+    setActiveMenu(null);
+    setSelectedSource("");
+    autoRun.current = state === undefined && !autoCancelled.current;
+    if (autoRun.current) {
+      later(1100, () => submitPrompt(true));
+    }
+    return () => {
+      clearAutoTimers();
+      autoRun.current = false;
+    };
+  }, [state]);
+
+  function copyText(value: string, success: string, failure: string) {
+    if (!navigator.clipboard) {
+      setSent(failure);
+      setActiveMenu(null);
+      return;
+    }
+    void navigator.clipboard
+      .writeText(value)
+      .then(() => setSent(success))
+      .catch(() => setSent(failure));
+    setActiveMenu(null);
+  }
+
+  function applyPromptTool(value: string) {
+    setPrompt(value);
+    setActiveMenu(null);
+    setShowFollowUps(false);
+    composerRef.current?.focus();
+  }
+
+  return (
+    <section
+      ref={cardRef}
+      aria-label="Ask AI answer and follow-up"
+      onPointerDownCapture={stopAutoplay}
+      onKeyDownCapture={stopAutoplay}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setActiveMenu(null);
+          setOpenCitation(null);
+        }
+      }}
+      className="relative mx-auto w-full max-w-[724px] overflow-visible rounded-[18px] border border-zinc-200/90 bg-white text-zinc-900 shadow-[0_20px_55px_rgba(24,24,27,0.12)] dark:border-white/[0.08] dark:bg-[#28282a] dark:text-zinc-100 dark:shadow-[0_20px_55px_rgba(0,0,0,0.34)] [corner-shape:squircle]"
+    >
+      <header className="flex h-10 items-center justify-between border-b border-zinc-100 px-3.5 dark:border-white/[0.07]">
+        <div className="flex items-center gap-2">
+          <Sparkles className="size-4 text-[#FA243E]" strokeWidth={1.7} />
+          <span className="text-[12px] font-semibold tracking-[-0.01em]">
+            Ask AI
+          </span>
+          <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-500 dark:bg-white/[0.07] dark:text-zinc-400">
+            Q&amp;A Beta
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-pressed={saved}
+            disabled={!hasAnswer}
+            onClick={() => setSaved((value) => !value)}
+            className={`flex h-7 items-center gap-1 rounded-lg px-2 text-[12px] transition-colors hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-rose-500/10 ${FOCUS} ${
+              saved
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-[#FA243E]"
+            }`}
+          >
+            <Check className="size-3.5" strokeWidth={2} />
+            {saved ? "Saved" : "Save"}
+          </button>
+          <button
+            type="button"
+            aria-label="Copy answer link"
+            disabled={!hasAnswer}
+            onClick={() =>
+              copyText(
+                window.location.href,
+                "Answer link copied",
+                "Could not copy answer link",
+              )
+            }
+            className={`grid size-7 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-white/[0.08] dark:hover:text-zinc-100 ${FOCUS}`}
+          >
+            <Link2 className="size-3.5" />
+          </button>
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="More answer options"
+              aria-expanded={activeMenu === "more"}
+              disabled={!hasAnswer}
+              onClick={() =>
+                setActiveMenu((value) => (value === "more" ? null : "more"))
+              }
+              className={`grid size-7 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-white/[0.08] dark:hover:text-zinc-100 ${FOCUS}`}
+            >
+              <MoreHorizontal className="size-4" />
+            </button>
+            <AnimatePresence>
+              {activeMenu === "more" && (
+                <motion.div
+                  role="menu"
+                  aria-label="Answer actions"
+                  initial={
+                    reduceMotion ? false : { opacity: 0, y: -4, scale: 0.98 }
+                  }
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -3 }}
+                  transition={spring}
+                  className="absolute top-8 right-0 z-40 w-44 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-white/10 dark:bg-zinc-900"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() =>
+                      copyText(
+                        `${answer.lead}${answer.quote}${answer.tail}`,
+                        "Answer copied",
+                        "Could not copy answer",
+                      )
+                    }
+                    className={`flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs hover:bg-zinc-100 dark:hover:bg-white/[0.08] ${FOCUS}`}
+                  >
+                    <FileText className="size-3.5" /> Copy answer
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setSaved((value) => !value);
+                      setActiveMenu(null);
+                    }}
+                    className={`flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs hover:bg-zinc-100 dark:hover:bg-white/[0.08] ${FOCUS}`}
+                  >
+                    <Check className="size-3.5" />{" "}
+                    {saved ? "Remove saved answer" : "Save answer"}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setShowFollowUps(false);
+                      setActiveMenu(null);
+                    }}
+                    className={`flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-xs hover:bg-zinc-100 dark:hover:bg-white/[0.08] ${FOCUS}`}
+                  >
+                    <X className="size-3.5" /> Hide suggestions
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </header>
+
+      <AnimatePresence>
+        {replySelection && (
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={spring}
+            style={{ left: replySelection.left, top: replySelection.top }}
+            className="absolute z-50"
+          >
+            <div className="-translate-x-1/2">
+              <button
+                type="button"
+                aria-label={`Reply with selected text: ${replySelection.text}`}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setContextText(replySelection.text);
+                  setContext(true);
+                  setReplySelection(null);
+                  window.getSelection()?.removeAllRanges();
+                  composerRef.current?.focus();
+                }}
+                className={`flex h-7 items-center gap-1 rounded-full bg-zinc-100 px-2.5 text-[11px] font-semibold text-zinc-800 shadow-md transition-[transform,background-color] hover:bg-zinc-200 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 dark:bg-zinc-600 dark:text-zinc-50 dark:hover:bg-zinc-500 ${FOCUS}`}
+              >
+                <Quote className="size-3 fill-current" />
+                Reply
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="relative flex flex-col gap-3 p-4 sm:p-[18px]">
+        {hasAnswer && (
+          <>
+            <p className="text-center text-[11px] text-zinc-500 dark:text-zinc-400">
+              Today 4:08 PM
+            </p>
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={spring}
+              className="ml-auto w-fit max-w-[85%] rounded-full bg-zinc-100 px-3.5 py-2 text-[12px] leading-4 text-zinc-800 dark:bg-white/[0.09] dark:text-zinc-100"
+            >
+              {question}
+            </motion.div>
+            <div className="flex items-center gap-1 text-[10px] text-zinc-500 dark:text-zinc-400">
+              <button
+                type="button"
+                aria-label="Previous answer"
+                onClick={() => {
+                  setOpenCitation(null);
+                  setAnswerIndex((value) => Math.max(1, value - 1));
+                }}
+                disabled={answerIndex === 1}
+                className={`grid size-4 place-items-center rounded hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-white/10 ${FOCUS}`}
+              >
+                <ArrowLeft className="size-2.5" />
+              </button>
+              <span className="tabular-nums">{answerIndex} / 2</span>
+              <button
+                type="button"
+                aria-label="Next answer"
+                onClick={() => {
+                  setOpenCitation(null);
+                  setAnswerIndex((value) => Math.min(2, value + 1));
+                }}
+                disabled={answerIndex === 2}
+                className={`grid size-4 place-items-center rounded hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-white/10 ${FOCUS}`}
+              >
+                <ArrowRight className="size-2.5" />
+              </button>
+            </div>
+            <div
+              ref={answerTextRef}
+              className="relative w-full max-w-[558px] rounded-[16px] border border-zinc-200/80 bg-white/95 px-3 py-2 text-[12px] leading-[20px] text-zinc-700 shadow-[0_2px_8px_rgba(24,24,27,0.04)] dark:border-white/[0.08] dark:bg-[#303033] dark:text-zinc-200 [corner-shape:squircle]"
+            >
+              <motion.p
+                key={`${answerIndex}-${question}`}
+                initial={reduceMotion ? false : { opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={spring}
+                tabIndex={0}
+                aria-live="polite"
+                onMouseUp={updateReplySelection}
+                onKeyUp={updateReplySelection}
+              >
+                {answerProgress >= 1 && answer.lead}
+                {answerProgress >= 2 && (
+                  <>
+                    {" "}
+                    <button
+                      type="button"
+                      aria-label="Citation 1"
+                      aria-expanded={openCitation === 1}
+                      aria-describedby={
+                        openCitation === 1 ? sourceDetailsId : undefined
+                      }
+                      onClick={() =>
+                        setOpenCitation((value) => (value === 1 ? null : 1))
+                      }
+                      className={`inline-grid size-4 place-items-center rounded-full bg-[#FA243E] text-[10px] font-semibold leading-none text-white align-[1px] transition-transform active:scale-90 motion-reduce:transition-none ${FOCUS}`}
+                    >
+                      1
+                    </button>{" "}
+                    {answer.quote === ANSWER_PAGES[1].quote
+                      ? "that streamline and standardize the process of creating digital products. At their core, "
+                      : ""}
+                  </>
+                )}
+                {answerProgress >= 3 && (
+                  <button
+                    type="button"
+                    aria-label={`Select quote: ${answer.quote}`}
+                    aria-pressed={context && contextText === answer.quote}
+                    onClick={() => {
+                      setContextText(answer.quote);
+                      setContext(true);
+                    }}
+                    className={`rounded-sm text-[#d81936] underline decoration-[#FA243E]/30 underline-offset-2 hover:decoration-[#FA243E] dark:text-rose-300 ${FOCUS}`}
+                  >
+                    {answer.quote}
+                  </button>
+                )}
+                {answerProgress >= 4 && (
+                  <>
+                    {" "}
+                    {answer.tail}{" "}
+                    <button
+                      type="button"
+                      aria-label="Citation 2"
+                      aria-expanded={openCitation === 2}
+                      aria-describedby={
+                        openCitation === 2 ? sourceDetailsId : undefined
+                      }
+                      onClick={() =>
+                        setOpenCitation((value) => (value === 2 ? null : 2))
+                      }
+                      className={`inline-grid size-4 place-items-center rounded-full bg-zinc-100 text-[10px] text-zinc-600 transition-transform active:scale-90 motion-reduce:transition-none dark:bg-white/10 dark:text-zinc-300 ${FOCUS}`}
+                    >
+                      2
+                    </button>
+                  </>
+                )}
+              </motion.p>
+              <AnimatePresence>
+                {citation && openCitation && (
+                  <motion.div
+                    id={sourceDetailsId}
+                    role="dialog"
+                    aria-label={`Citation ${openCitation}: ${citation.title}`}
+                    initial={
+                      reduceMotion ? false : { opacity: 0, y: 4, scale: 0.98 }
+                    }
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 3 }}
+                    transition={spring}
+                    className="absolute top-full left-3 z-30 mt-2 w-[min(250px,calc(100%-24px))] rounded-xl border border-zinc-200 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-zinc-900"
+                  >
+                    <div className="flex items-start gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-medium">{citation.title}</p>
+                        <p className="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400">
+                          {citation.domain}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Close citation"
+                        onClick={() => setOpenCitation(null)}
+                        className={`grid size-5 place-items-center rounded hover:bg-zinc-100 dark:hover:bg-white/10 ${FOCUS}`}
+                      >
+                        <X className="size-3" />
+                      </button>
+                    </div>
+                    <p className="mt-2 text-[11px] leading-4 text-zinc-600 dark:text-zinc-300">
+                      {citation.excerpt}
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </>
+        )}
+
+        <AnimatePresence>
+          {activeMenu === "tools" && (
+            <motion.div
+              role="menu"
+              aria-label="Prompt tools"
+              initial={reduceMotion ? false : { opacity: 0, y: 4, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 3 }}
+              transition={spring}
+              className="absolute bottom-[55px] left-[75px] z-40 w-48 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-white/10 dark:bg-zinc-900"
+            >
+              {[
+                ["Make clearer", "Explain this answer in simpler language."],
+                ["Summarize", "Summarize this answer in one sentence."],
+                ["Add an example", "Give me a practical example."],
+              ].map(([label, value]) => (
+                <button
+                  key={label}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => applyPromptTool(value)}
+                  className={`flex h-8 w-full items-center rounded-lg px-2 text-left text-xs hover:bg-zinc-100 dark:hover:bg-white/[0.08] ${FOCUS}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </motion.div>
+          )}
+          {activeMenu === "sources" && (
+            <motion.div
+              role="menu"
+              aria-label="Available sources"
+              initial={reduceMotion ? false : { opacity: 0, y: 4, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 3 }}
+              transition={spring}
+              className="absolute bottom-[55px] left-[128px] z-40 w-52 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-white/10 dark:bg-zinc-900"
+            >
+              {SOURCES.map((source) => (
+                <button
+                  key={source}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setSelectedSource(source);
+                    setContext(true);
+                    setActiveMenu(null);
+                  }}
+                  className={`flex h-8 w-full items-center justify-between gap-2 rounded-lg px-2 text-left text-xs hover:bg-zinc-100 dark:hover:bg-white/[0.08] ${FOCUS}`}
+                >
+                  <span className="truncate">{source}</span>
+                  {selectedSource === source && (
+                    <Check className="size-3.5 shrink-0 text-[#FA243E]" />
+                  )}
+                </button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence initial={false}>
+          {hasAnswer && showFollowUps && (
+            <motion.div
+              role="dialog"
+              aria-label="Suggested follow-up questions"
+              aria-describedby={keyboardHintId}
+              initial={reduceMotion ? false : { opacity: 0, y: 7, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 5, scale: 0.99 }
+              }
+              transition={spring}
+              onKeyDown={onFollowUpKeyDown}
+              className="relative z-10 flex w-full flex-col overflow-hidden rounded-[16px] border border-zinc-200/90 bg-white shadow-[0_12px_30px_rgba(24,24,27,0.13)] dark:border-white/[0.08] dark:bg-black dark:shadow-[0_12px_30px_rgba(0,0,0,0.35)] [corner-shape:squircle]"
+            >
+              <div
+                id={keyboardHintId}
+                className="flex h-9 shrink-0 items-center gap-1 px-2.5 text-[10px] text-zinc-500 dark:text-zinc-400"
+              >
+                <kbd className="rounded bg-zinc-100 px-1 py-0.5 text-[9px] text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+                  ▲
+                </kbd>
+                <kbd className="rounded bg-zinc-100 px-1 py-0.5 text-[9px] text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+                  ▼
+                </kbd>
+                <span className="ml-1">to navigate</span>
+                <kbd className="ml-3 rounded bg-zinc-100 px-1 py-0.5 text-[9px] text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+                  ↵
+                </kbd>
+                <span className="ml-1">to select</span>
+                <kbd className="ml-auto rounded bg-zinc-100 px-1 py-0.5 text-[9px] text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+                  esc
+                </kbd>
+                <span className="ml-1">to close</span>
+              </div>
+
+              <div className="flex-1 px-2.5 pb-1">
+                {FOLLOW_UPS.map((question, index) => (
+                  <motion.button
+                    key={question}
+                    type="button"
+                    data-follow-up-item
+                    aria-pressed={selected === index}
+                    whileTap={reduceMotion ? undefined : { scale: 0.992 }}
+                    onMouseEnter={() => setSelected(index)}
+                    onClick={() => chooseFollowUp(index)}
+                    className={`flex h-[29px] w-full items-center gap-2 rounded-full px-1.5 text-left text-[11px] transition-colors duration-150 motion-reduce:transition-none sm:text-[12px] ${FOCUS} ${
+                      selected === index
+                        ? "bg-zinc-100 text-zinc-950 dark:bg-white/[0.1] dark:text-white"
+                        : "text-zinc-800 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-white/[0.05]"
+                    }`}
+                  >
+                    <ArrowRight className="size-3 shrink-0" />
+                    <span className="truncate">{question}</span>
+                  </motion.button>
+                ))}
+              </div>
+
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  submitPrompt();
+                }}
+                className="flex h-[43px] shrink-0 items-center gap-2 border-t border-zinc-100 px-3 dark:border-white/[0.08]"
+              >
+                <input
+                  aria-label="Ask a question about this answer"
+                  placeholder="Ask a question about this answer"
+                  value={prompt === "/suggest" ? "" : prompt}
+                  onChange={(event) => setPrompt(event.target.value)}
+                  className="min-w-0 flex-1 bg-transparent text-[12px] outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+                />
+                <button
+                  type="button"
+                  aria-label="Question history"
+                  aria-expanded={activeMenu === "history"}
+                  onClick={() =>
+                    setActiveMenu((value) =>
+                      value === "history" ? null : "history",
+                    )
+                  }
+                  className={`grid size-7 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/10 ${FOCUS}`}
+                >
+                  <Clock3 className="size-3.5" />
+                </button>
+                <button
+                  type="submit"
+                  aria-label="Ask follow-up"
+                  disabled={
+                    !prompt.trim() ||
+                    prompt === "/suggest" ||
+                    state === "running" ||
+                    flow === "sending" ||
+                    flow === "answering"
+                  }
+                  className={`grid size-7 place-items-center rounded-full border border-zinc-200 transition-[transform,background-color] active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-white/10 ${FOCUS} ${
+                    prompt.trim() && prompt !== "/suggest"
+                      ? "bg-[#FA243E] text-white"
+                      : "text-zinc-500 dark:text-zinc-400"
+                  }`}
+                >
+                  <ArrowUp className="size-3.5" />
+                </button>
+              </form>
+              <AnimatePresence>
+                {activeMenu === "history" && (
+                  <motion.div
+                    role="menu"
+                    aria-label="Recent questions"
+                    initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 3 }}
+                    transition={spring}
+                    className="absolute right-3 bottom-[46px] z-30 w-[min(320px,calc(100%-24px))] rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-white/10 dark:bg-zinc-900"
+                  >
+                    {history.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setPrompt(item);
+                          setActiveMenu(null);
+                          setShowFollowUps(false);
+                          composerRef.current?.focus();
+                        }}
+                        className={`block h-8 w-full truncate rounded-lg px-2 text-left text-xs hover:bg-zinc-100 dark:hover:bg-white/[0.08] ${FOCUS}`}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="relative z-20 min-h-[108px] w-full overflow-hidden rounded-[15px] border border-zinc-200 bg-white dark:border-white/[0.1] dark:bg-[#28282a] [corner-shape:squircle]">
+          <AnimatePresence initial={false}>
+            {(context || attachment || selectedSource) && (
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 25 }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0, height: 0 }
+                    : { opacity: 0, height: 0 }
+                }
+                transition={spring}
+                className="flex items-center gap-2 overflow-hidden border-b border-rose-100 bg-rose-50 px-3 text-[11px] text-[#c41d38] dark:border-rose-300/10 dark:bg-rose-400/[0.09] dark:text-rose-300"
+              >
+                {context && (
+                  <>
+                    <Quote className="size-3 shrink-0 fill-current" />
+                    <span className="min-w-0 flex-1 truncate">
+                      {contextText}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Remove selected text"
+                      onClick={() => setContext(false)}
+                      className={`grid size-5 shrink-0 place-items-center rounded hover:bg-rose-100 dark:hover:bg-white/10 ${FOCUS}`}
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </>
+                )}
+                {selectedSource && (
+                  <span
+                    className={`flex min-w-0 items-center gap-1.5 ${context ? "" : "flex-1"}`}
+                  >
+                    <BookOpen className="size-3 shrink-0" />
+                    <span className="max-w-28 truncate">{selectedSource}</span>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${selectedSource} source`}
+                      onClick={() => setSelectedSource("")}
+                      className={`grid size-5 shrink-0 place-items-center rounded hover:bg-rose-100 dark:hover:bg-white/10 ${FOCUS}`}
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                )}
+                {attachment && (
+                  <span
+                    className={`flex min-w-0 items-center gap-1.5 ${context || selectedSource ? "" : "flex-1"}`}
+                  >
+                    <Paperclip className="size-3 shrink-0" />
+                    <span className="max-w-28 truncate">design-notes.pdf</span>
+                    <button
+                      type="button"
+                      aria-label="Remove design-notes.pdf"
+                      onClick={() => setAttachment(false)}
+                      className={`grid size-5 shrink-0 place-items-center rounded hover:bg-rose-100 dark:hover:bg-white/10 ${FOCUS}`}
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </span>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <textarea
+            ref={composerRef}
+            aria-label={
+              hasAnswer ? "Write a follow-up prompt" : "Ask AI a question"
+            }
+            value={prompt}
+            onChange={(event) => setPrompt(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+                event.preventDefault();
+                submitPrompt();
+              }
+            }}
+            className="block h-[43px] w-full resize-none bg-transparent px-3 py-2 text-[12px] leading-5 outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+          />
+
+          <div className="flex h-9 items-center gap-1 px-2.5">
+            <span className="mr-1 text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
+              Speed
+            </span>
+            <div className="theme-glass-track">
+              <button
+                ref={speedToggleRef}
+                type="button"
+                role="switch"
+                aria-label="Speed mode"
+                aria-checked={speed}
+                aria-valuetext={speed ? "Fast responses" : "Higher quality"}
+                title={speed ? "Fast responses" : "Higher quality"}
+                onPointerDown={onSpeedPointerDown}
+                onPointerMove={onSpeedPointerMove}
+                onPointerUp={onSpeedPointerUp}
+                onPointerCancel={() => {
+                  speedDrag.current = null;
+                  setSpeedDragPosition(null);
+                }}
+                onClick={(event) => {
+                  if (ignoreSpeedClick.current) {
+                    ignoreSpeedClick.current = false;
+                    event.preventDefault();
+                    return;
+                  }
+                  setSpeed((value) => !value);
+                }}
+                style={{
+                  transform:
+                    speedDragPosition === null
+                      ? undefined
+                      : `translateX(${speedDragPosition}px)`,
+                }}
+                className={`theme-glass-thumb ${speed ? "is-dark" : ""} ${speedDragPosition !== null ? "is-dragging" : ""} ${FOCUS}`}
+              >
+                <Gauge
+                  aria-hidden="true"
+                  className="theme-icon theme-icon-sun"
+                />
+                <Zap
+                  aria-hidden="true"
+                  className="theme-icon theme-icon-moon"
+                />
+              </button>
+            </div>
+            <button
+              type="button"
+              aria-label="Prompt tools"
+              aria-expanded={activeMenu === "tools"}
+              onClick={() =>
+                setActiveMenu((value) => (value === "tools" ? null : "tools"))
+              }
+              className={`ml-1 grid size-6 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/10 ${FOCUS}`}
+            >
+              <SquarePen className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label={
+                attachment
+                  ? "Remove design notes attachment"
+                  : "Attach design notes"
+              }
+              aria-pressed={attachment}
+              onClick={() => setAttachment((value) => !value)}
+              className={`grid size-6 place-items-center rounded-md transition-colors hover:bg-zinc-100 dark:hover:bg-white/10 ${attachment ? "text-[#FA243E]" : "text-zinc-500 dark:text-zinc-400"} ${FOCUS}`}
+            >
+              {attachment ? (
+                <Check className="size-3.5" />
+              ) : (
+                <Paperclip className="size-3.5" />
+              )}
+            </button>
+            <button
+              type="button"
+              aria-label="Search sources"
+              aria-expanded={activeMenu === "sources"}
+              onClick={() =>
+                setActiveMenu((value) =>
+                  value === "sources" ? null : "sources",
+                )
+              }
+              className={`grid size-6 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/10 ${FOCUS}`}
+            >
+              <Search className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label={
+                showFollowUps
+                  ? "Close suggested questions"
+                  : "Show suggested questions"
+              }
+              onClick={() => setShowFollowUps((value) => !value)}
+              className={`ml-auto grid size-7 place-items-center rounded-md text-zinc-500 transition-transform hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-white/10 ${showFollowUps ? "" : "rotate-180"} ${FOCUS}`}
+            >
+              <ChevronDown className="size-3.5" />
+            </button>
+            <span className="mx-1 h-5 w-px bg-zinc-200 dark:bg-white/10" />
+            <motion.button
+              type="button"
+              aria-label={
+                flow === "sending" || flow === "answering"
+                  ? "Answering"
+                  : "Send prompt"
+              }
+              onClick={() => submitPrompt()}
+              disabled={
+                !prompt.trim() ||
+                prompt === "/suggest" ||
+                state === "running" ||
+                flow === "sending" ||
+                flow === "answering"
+              }
+              animate={
+                autoSend
+                  ? { scale: [1, 0.88, 1], y: [0, 1, 0] }
+                  : { scale: 1, y: 0 }
+              }
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.26 }}
+              whileTap={reduceMotion ? undefined : { scale: 0.9 }}
+              className={`grid size-7 place-items-center rounded-full transition-[transform,background-color,color] active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS} ${
+                prompt.trim() && prompt !== "/suggest"
+                  ? "bg-[#FA243E] text-white"
+                  : "bg-zinc-100 text-zinc-400 dark:bg-white/[0.08] dark:text-zinc-500"
+              }`}
+            >
+              {flow === "sending" || flow === "answering" ? (
+                <LoaderCircle
+                  className="size-3.5 animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+              ) : (
+                <ArrowUp className="size-3.5" />
+              )}
+            </motion.button>
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {sent && (
+            <motion.div
+              role="status"
+              initial={reduceMotion ? false : { opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 4 }}
+              transition={spring}
+              className="relative z-30 ml-auto w-fit rounded-full bg-zinc-900 px-3 py-1.5 text-[11px] text-white shadow-lg dark:bg-zinc-100 dark:text-zinc-900"
+            >
+              {sent === "Writing answer…" && (
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="mr-1.5 inline size-3 animate-spin align-[-2px] motion-reduce:animate-none"
+                />
+              )}
+              {sent}
+              <button
+                type="button"
+                aria-label="Dismiss message"
+                onClick={() => setSent("")}
+                className="ml-2 inline-grid size-4 place-items-center rounded-full align-middle hover:bg-white/15 dark:hover:bg-black/10"
+              >
+                <X className="size-3" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}
+```
+
+---
+
 # Model & Reasoning Picker
 
 > Compact model dropdown with latency and cost badges and a Low / Med / High reasoning-effort toggle.
@@ -556,7 +3034,7 @@ export default function ModelReasoningPicker({
   const level = EFFORTS[effort] ?? EFFORTS[0]!;
 
   return (
-    <div className="relative mx-auto h-[440px] w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
+    <div className="relative mx-auto  w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       <button
         type="button"
         role="combobox"
@@ -886,7 +3364,7 @@ export default function SlashCommandMenu({
   }
 
   return (
-    <div className="mx-auto flex h-[440px] w-full max-w-none flex-col gap-2 text-left text-zinc-950 dark:text-zinc-50">
+    <div className="mx-auto flex  w-full max-w-none flex-col gap-2 text-left text-zinc-950 dark:text-zinc-50">
       <div className="relative min-h-0 flex-1">
         <AnimatePresence initial={false}>
           {open ? (
@@ -1193,7 +3671,7 @@ export default function ContextWindowMeter({
   };
 
   return (
-    <div className="mx-auto w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-4 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]">
+    <div className="mx-auto w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-4 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       <div className="flex items-end justify-between">
         <div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Context used</p>
@@ -1486,7 +3964,7 @@ export default function ZeroShiftStreamingReply({
   }
 
   return (
-    <div className="mx-auto flex h-[440px] w-full max-w-none flex-col overflow-hidden rounded-[18px] border border-zinc-200 bg-white text-left shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] [corner-shape:squircle]">
+    <div className="mx-auto flex  w-full max-w-none flex-col overflow-hidden rounded-[18px] border border-zinc-200 bg-white text-left shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] [corner-shape:squircle]">
       <div
         ref={body}
         aria-busy={phase === "running"}
@@ -1702,7 +4180,7 @@ export default function CollapsibleThinkingTrace({
   const seconds = `${(elapsed / 1000).toFixed(1)}s`;
 
   return (
-    <div className="mx-auto flex h-[440px] w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
+    <div className="mx-auto flex  w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       {phase === "idle" ? (
         <button
           type="button"
@@ -1748,17 +4226,18 @@ export default function CollapsibleThinkingTrace({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={spring}
-              className="absolute inset-0 overflow-y-auto px-1 [scrollbar-width:none]"
+              className="absolute inset-0 flex flex-col overflow-y-auto px-1 [scrollbar-width:none]"
             >
               {visible.map((step, index) => {
                 const working = phase === "running" && index === visible.length - 1;
                 return (
                   <motion.li
                     key={step.title}
+                    layout={!reduce}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={spring}
-                    className="relative flex h-[39px] gap-2.5"
+                    className={`relative flex min-h-[39px] gap-2.5 ${visible.length >= 3 ? "flex-1" : "h-[39px]"}`}
                   >
                     {index < visible.length - 1 && (
                       <span className="absolute top-5 bottom-0.5 left-[7px] w-px bg-zinc-200 dark:bg-white/12" />
@@ -1961,7 +4440,7 @@ export default function LivePlanChecklist({
   const complete = statuses.filter((status) => status === "done").length;
 
   return (
-    <div className="mx-auto w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-2 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]">
+    <div className="mx-auto w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-2 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] ">
       <div className="flex h-9 items-center justify-between pr-1 pl-2.5">
         <p className="text-[13px] font-semibold tracking-tight">Move billing to v2</p>
         {run.phase === "idle" ? (
@@ -2169,7 +4648,7 @@ export default function StreamingActivityBar({
           };
 
   return (
-    <div className="mx-auto flex h-[440px] w-full max-w-none items-center gap-2.5 rounded-2xl border border-zinc-200 bg-white pr-2 pl-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
+    <div className="mx-auto flex  w-full max-w-none items-center gap-2.5 rounded-2xl border border-zinc-200 bg-white pr-2 pl-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       <span className="relative size-2 shrink-0">
         {phase === "running" && (
           <span className="absolute inset-0 animate-ping rounded-full bg-rose-500/60 motion-reduce:hidden" />
@@ -2371,7 +4850,7 @@ export default function ToolCallAccordion({
   }
 
   return (
-    <div className="flex h-[440px] w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white p-5 text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+    <div className="flex  w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white p-5 text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
       <button
         type="button"
         aria-expanded={open}
@@ -2673,7 +5152,7 @@ export default function InlineCitationPopover({
           setPopover(null);
         }
       }}
-      className="relative mx-auto flex h-[440px] w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white px-4 pt-3.5 pb-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]"
+      className="relative mx-auto flex  w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white px-4 pt-3.5 pb-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]"
     >
       {phase === "idle" ? (
         <>
@@ -2902,7 +5381,7 @@ function Shelf({ state }: { state?: State }) {
   return (
     <section
       aria-label="Sources"
-      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
+      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
     >
       <header className="flex h-6 items-center gap-2 px-0.5">
         <Library aria-hidden className="size-3.5 text-zinc-500 dark:text-zinc-400" />
@@ -3104,7 +5583,7 @@ function RetryCard({ state }: { state?: State }) {
   return (
     <section
       aria-label="Tool call search_web"
-      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
+      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
     >
       <header className="flex h-7 items-center gap-2.5">
         <span className="relative grid size-7 shrink-0 place-items-center">
@@ -3372,7 +5851,7 @@ function ApprovalCard({ state }: { state?: State }) {
         }
       }}
       aria-label="Approve send_email"
-      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
+      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
     >
       <header className="flex h-7 items-center gap-2.5">
         <span className="grid size-7 place-items-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300">
@@ -3576,7 +6055,7 @@ function Queue({ state }: { state?: State }) {
       aria-label="Pending agent actions"
       onPointerEnter={() => setTouched(true)}
       onFocusCapture={() => setTouched(true)}
-      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
+      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
     >
       <header className="flex h-7 items-center gap-2">
         <span className={`size-1.5 rounded-full ${finished ? "bg-emerald-500" : "bg-amber-500"}`} />
@@ -3809,7 +6288,7 @@ export default function AutonomyLevelSwitcher(_props: { state?: State }) {
   }
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] ">
       <h3 id={`${id}-label`} className="text-[13px] font-medium">
         Agent autonomy
       </h3>
@@ -3999,7 +6478,7 @@ function DiffCard({ state }: { state?: State }) {
       aria-label="Proposed change to run-task.ts"
       onPointerEnter={() => setTouched(true)}
       onFocusCapture={() => setTouched(true)}
-      className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
+      className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
     >
       <header className="flex h-10 items-center gap-2 px-3.5">
         <FileCode2 aria-hidden className="size-3.5 text-zinc-500 dark:text-zinc-400" />
@@ -4209,7 +6688,7 @@ function RunTree({ state }: { state?: State }) {
   return (
     <section
       aria-label="Subagent run"
-      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
+      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
     >
       <header className="flex h-10 items-center gap-2.5">
         <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900">
@@ -4433,7 +6912,7 @@ function Waterfall({ state }: { state?: State }) {
   return (
     <section
       aria-label="Run trace"
-      className="flex h-[440px] w-full max-w-none flex-col rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-950 shadow-sm shadow-zinc-900/4 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="flex  w-full max-w-none flex-col rounded-2xl border border-zinc-200 bg-white p-5 text-zinc-950 shadow-sm shadow-zinc-900/4 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
     >
       <header className="flex h-9 shrink-0 items-center gap-2.5">
         <span className="grid size-7 place-items-center rounded-lg bg-rose-50 text-[#FA243E] dark:bg-rose-500/10 dark:text-rose-300">
@@ -4623,11 +7102,11 @@ const FILES: Record<Version, string[]> = {
 };
 const PHASE = { v1: 650, ready1: 1800, prompt2: 2700, v2: 3200, ready2: 4700 };
 
-export default function SplitArtifactDrawer({ state, size = "default" }: { state?: DemoState; size?: "default" | "large" }) {
-  return <SplitDrawer key={state ?? "auto"} state={state} size={size} />;
+export default function SplitArtifactDrawer({ state }: { state?: DemoState; size?: "default" | "large" | "card" }) {
+  return <SplitDrawer key={state ?? "auto"} state={state} />;
 }
 
-function SplitDrawer({ state, size }: { state?: DemoState; size: "default" | "large" }) {
+function SplitDrawer({ state }: { state?: DemoState }) {
   const reduce = useReducedMotion();
   const [status, setStatus] = useState<"idle" | "running" | "done">(state === "idle" ? "idle" : state === "done" ? "done" : "running");
   const [elapsed, setElapsed] = useState(0);
@@ -4675,7 +7154,7 @@ function SplitDrawer({ state, size }: { state?: DemoState; size: "default" | "la
   };
 
   return (
-    <section aria-label="Chat with artifact" className={`relative mx-auto flex w-full overflow-hidden rounded-[18px] border border-zinc-200 bg-white text-zinc-950 shadow-[0_12px_35px_-25px_rgba(0,0,0,.28)] dark:border-white/[0.1] dark:bg-[#111113] dark:text-zinc-50 ${size === "large" ? "h-[520px] max-w-none" : "h-[440px] max-w-none"} [corner-shape:squircle]`}>
+    <section aria-label="Chat with artifact" className="relative mx-auto flex w-full max-w-none overflow-hidden rounded-[18px] border border-zinc-200 bg-white text-zinc-950 shadow-[0_12px_35px_-25px_rgba(0,0,0,.28)] dark:border-white/[0.1] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       <div className={`flex min-w-0 flex-col transition-[width,opacity] duration-300 ${showArtifact ? "w-[43%]" : "w-full"}`}>
         <header className="flex h-9 shrink-0 items-center gap-2 border-b border-zinc-100 px-3 dark:border-white/[0.07]">
           <span className="grid size-5 place-items-center rounded-[7px] bg-zinc-100 dark:bg-white/[0.08]"><span className="size-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100" /></span>
@@ -4851,7 +7330,7 @@ function SpendPill({ state }: { state?: State }) {
   return (
     <section
       aria-label="Agent runs"
-      className="relative h-[440px] w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]"
+      className="relative  w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]"
     >
       <div
         onPointerDown={() => (touched.current = true)}
@@ -5073,7 +7552,7 @@ export default function VoiceWaveformOrb({ state }: { state?: "idle" | "running"
   const color = `rgb(${current.rgb})`;
   const pick = (i: number) => { setAuto(false); setTurn(i); };
   return (
-    <section className="w-full max-w-none rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6 h-[440px]" aria-label="Voice turn state demo">
+    <section className="w-full max-w-none rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6 " aria-label="Voice turn state demo">
       <div className="flex flex-col items-center pb-6 pt-4">
         <div className="relative grid size-32 place-items-center">
           <span ref={glow} aria-hidden className="absolute -inset-3 rounded-full blur-2xl transition-colors duration-700" style={{ backgroundColor: color }} />
@@ -5176,7 +7655,7 @@ export default function LiveTranscriptInterruption({ state }: { state?: "idle" |
   const cut = step > CUT;
   const live = step < END && state !== "idle";
 
-  return <section className="w-full max-w-none rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6 h-[440px]" aria-label="Live transcript demo">
+  return <section className="w-full max-w-none rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6 " aria-label="Live transcript demo">
     <header className="flex items-center justify-between border-b pb-4"><p className="text-sm font-semibold">Product planning</p><span className="flex items-center gap-2 text-xs text-muted-foreground"><span className="relative flex size-2">{live && <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500 motion-reduce:hidden" />}<span className={`relative size-2 rounded-full transition-colors ${live ? "bg-emerald-500" : "bg-border"}`} /></span>{live ? "Live" : state === "idle" ? "Waiting" : "Captured"}</span></header>
     {/* Fixed height, so arriving captions never push the footer. */}
     <div className="h-[18.5rem] space-y-5 overflow-y-auto py-5" aria-live="polite" aria-busy={live}>
@@ -5273,7 +7752,7 @@ export default function VoiceModeSwitcher({ state }: { state?: "idle" | "running
   const finish = (note: string) => { setSent(note); setOn(false); setTicks(0); };
   const time = clock(ticks / 5);
 
-  return <section className="w-full max-w-none rounded-3xl border bg-card p-4 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-5 h-[440px]" aria-label="Voice mode selector">
+  return <section className="w-full max-w-none rounded-3xl border bg-card p-4 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-5 " aria-label="Voice mode selector">
     <div className="relative grid grid-cols-3 rounded-2xl bg-well p-1" role="group" aria-label="Response mode">
       <span aria-hidden className="absolute inset-y-1 left-1 w-[calc((100%-.5rem)/3)] rounded-xl bg-card shadow-sm transition-transform duration-500 ease-[cubic-bezier(.34,1.4,.64,1)] motion-reduce:transition-none" style={{ transform: `translateX(${mode * 100}%)` }} />
       {modes.map(({ name, Icon }, i) => <button key={name} type="button" onClick={() => select(i)} aria-pressed={mode === i} className="relative flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-muted-foreground transition active:scale-95 aria-pressed:text-foreground"><Icon className="size-3.5" />{name}</button>)}
@@ -5395,7 +7874,7 @@ export default function CallSummaryActionCard({ state }: { state?: "idle" | "run
   const transcriptLength = Math.ceil((position / LENGTH) * transcript.length);
   const transcriptStatus = playing ? "Listening" : complete ? "Captured" : position > 0 ? "Paused" : "Ready";
 
-  return <section className="flex min-h-[440px] w-full max-w-none flex-col rounded-3xl border bg-card p-4 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-5" aria-label="Call summary">
+  return <section className="flex min- w-full max-w-none flex-col rounded-3xl border bg-card p-4 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-5" aria-label="Call summary">
     <header><p className="text-sm font-semibold">Product sync</p><p className="mt-1 text-xs text-muted-foreground">Today at 10:32, 2 participants</p></header>
     <div className="mt-3 rounded-2xl border bg-well p-3">
       <div className="flex items-center gap-3">
@@ -5510,7 +7989,7 @@ const press = "transition-[background-color,color,transform,opacity] duration-15
 const pill = "inline-flex h-6 items-center justify-center gap-1 rounded-full px-2.5 text-[11px] leading-none font-medium transition-[background-color,color,transform,opacity] duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100";
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
-export default function VoiceDictationCard({ state }: { state?: State }) {
+export default function VoiceDictationCard({ state, size }: { state?: State; size?: "large" }) {
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<Phase>(state === "done" ? "result" : "listening");
   const [elapsed, setElapsed] = useState(state === "done" ? SPOKEN_MS : 0);
@@ -5716,11 +8195,11 @@ export default function VoiceDictationCard({ state }: { state?: State }) {
   return (
     <section
       aria-label="Voice dictation"
-      className="relative flex h-[440px] w-full max-w-none items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-white px-4 text-zinc-900 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="relative my-4 flex w-full max-w-none items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-white px-4 py-12 text-zinc-900 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
     >
       <span className="sr-only" role="status">{status}</span>
 
-      <div className="relative w-full max-w-[372px]">
+      <div className={`relative w-full ${size === "large" ? "max-w-[372px]" : "max-w-none"}`}>
         {/* Floating record-again button above the result card */}
         <div className="pointer-events-none absolute inset-x-0 -top-[42px] z-10 flex justify-center">
           <AnimatePresence>
@@ -6010,7 +8489,7 @@ export default function MemoryRememberedToast({ state }: { state?: State }) {
   const spring = reduce ? { duration: 0 } : { type: "spring" as const, duration: 0.28, bounce: 0.12 };
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Memory toast demo">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Memory toast demo">
       <p className="rounded-2xl rounded-br-md bg-zinc-900 px-3 py-2 text-[13px] leading-5 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900">
         Remember that I like short answers and metric units.
       </p>
@@ -6187,8 +8666,8 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Knowledge base indexing">
-      <header className="mb-3 flex items-center justify-between">
+    <section className="flex w-full max-w-none flex-col rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Knowledge base indexing">
+      <header className="mb-3 flex shrink-0 items-center justify-between">
         <div>
           <p className="text-[13px] font-semibold">Knowledge base</p>
           <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Indexing 3 sources</p>
@@ -6197,7 +8676,7 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
           {FILES.filter((_, index) => stageOf(index) === "Synced").length}/3
         </span>
       </header>
-      <ul className="space-y-1.5">
+      <ul className="flex min-h-0 flex-1 flex-col justify-between gap-2">
         {FILES.map((file, index) => {
           const stage = stageOf(index);
           const tone =
@@ -6207,7 +8686,7 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
                 ? "text-zinc-500 dark:text-zinc-400"
                 : "text-rose-600 dark:text-rose-400";
           return (
-            <li key={file.name} className="flex h-11 items-center gap-2.5 rounded-xl border border-zinc-200 px-2.5 dark:border-white/[0.08]">
+            <li key={file.name} className="flex min-h-11 flex-1 items-center gap-2.5 rounded-xl border border-zinc-200 px-2.5 dark:border-white/[0.08]">
               <FileText className="size-3.5 shrink-0 text-zinc-500" />
               <span className="min-w-0 flex-1 truncate text-[13px]">{file.name}</span>
               <span className={`font-mono text-[11px] tabular-nums transition-colors duration-200 motion-reduce:transition-none ${tone}`}>
@@ -6291,7 +8770,7 @@ export default function PersonaInstructionSwitcher({ state: _state }: { state?: 
   const current = PERSONAS[persona];
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Persona switcher">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Persona switcher">
       <div className="grid grid-cols-3 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-white/[0.08] dark:bg-[#18181B]" role="group" aria-label="Persona">
         {(Object.keys(PERSONAS) as Persona[]).map((item) => (
           <button
@@ -6384,7 +8863,7 @@ export default function ContextPinningRail({ state }: { state?: State }) {
   const [hover, setHover] = useState<string | null>(null);
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Pinned context rail">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Pinned context rail">
       <div className="mb-2 flex items-center justify-between">
         <p className="flex items-center gap-1.5 text-[13px] font-semibold">
           <Pin className="size-3.5 text-[#FA243E]" /> Session pins
@@ -6518,7 +8997,7 @@ export default function McpToolConnectorPill({ state }: { state?: State }) {
   const connected = tools.filter((tool) => tool.on).length;
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="MCP tool connectors">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="MCP tool connectors">
       <header className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-semibold">MCP tools</p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
@@ -6652,7 +9131,7 @@ export default function ComputerUsePeekCard({ state }: { state?: State }) {
   const current = STEPS[Math.max(step, 0)] ?? STEPS[0];
 
   return (
-    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Computer use preview">
+    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Computer use preview">
       <header className="flex h-9 items-center gap-2 border-b border-zinc-200 px-3 dark:border-white/[0.08]">
         <span className="flex gap-1">
           <span className="size-2 rounded-full bg-rose-400" />
@@ -6756,7 +9235,7 @@ const press = `transition-[background-color,border-color,color,transform] durati
 const muted = "text-zinc-500 dark:text-zinc-400";
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-export default function AgentTaskLog({ state }: { state?: State }) {
+export default function AgentTaskLog({ state, size }: { state?: State; size?: "large" }) {
   const reduce = useReducedMotion();
   const [tasks, setTasks] = useState(TASKS);
   const [tick, setTick] = useState(0);
@@ -6793,8 +9272,8 @@ export default function AgentTaskLog({ state }: { state?: State }) {
   };
 
   return (
-    <section aria-label="Agent task log" className="flex min-h-[440px] w-full max-w-none justify-center rounded-2xl border border-zinc-200 bg-white p-3 text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
-      <div className="flex w-full max-w-[340px] flex-col gap-2 self-start rounded-xl bg-zinc-100 p-2 dark:bg-white/[0.04]">
+    <section aria-label="Agent task log" className="flex min- w-full max-w-none justify-center rounded-2xl border border-zinc-200 bg-white p-3 text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+      <div className={`flex w-full ${size === "large" ? "max-w-[340px]" : "max-w-none"} flex-col gap-2 self-start rounded-xl bg-zinc-100 p-2 dark:bg-white/[0.04]`}>
         <div className="flex items-center gap-2">
           <button type="button" aria-expanded={!folded} onClick={() => setFolded(!folded)} className={`flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg px-1 text-sm font-semibold ${focus}`}>
             <span aria-hidden className={`size-3 shrink-0 rounded-full border-2 ${live ? "border-[#FA243E]" : "border-zinc-400"}`} />
@@ -7019,7 +9498,7 @@ export default function ComputerUseRewind({ state }: { state?: State }) {
     : STEPS[step].intent;
 
   return (
-    <section aria-label="Computer use session with rewind" className="flex min-h-[440px] w-full max-w-none flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+    <section aria-label="Computer use session with rewind" className="flex min- w-full max-w-none flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
       <header className="flex h-11 items-center gap-2 border-b border-zinc-200 px-3 dark:border-white/[0.08]">
         <span aria-hidden className={`size-2 rounded-full ${working || waiting ? "bg-[#FA243E]" : "bg-zinc-300 dark:bg-zinc-600"}`} />
         <span className="truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400">fly.example.com</span>
@@ -7182,7 +9661,7 @@ export default function LiveSqlCodeSandbox({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="SQL sandbox">
+    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="SQL sandbox">
       <header className="flex h-9 items-center justify-between border-b border-zinc-200 px-3 dark:border-white/[0.08]">
         <span className="font-mono text-[12px]">query.sql</span>
         <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${phase === "done" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300" : "bg-rose-50 text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"}`}>
@@ -7282,7 +9761,7 @@ export default function ClarifyingQuestionCard({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Clarifying question">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Clarifying question">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-semibold">Need a detail</p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.min(step + 1, 2)} / 2</span>
@@ -7411,7 +9890,7 @@ export default function MidRunSteeringBar({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Mid-run steering">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Mid-run steering">
       <div className="flex h-9 items-center gap-2">
         <span className={`size-2 rounded-full ${running ? "animate-pulse bg-rose-500 motion-reduce:animate-none" : "bg-emerald-500"}`} />
         <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{note ? `Redirected: ${STEPS[step]}` : STEPS[step]}</span>
@@ -7520,16 +9999,16 @@ export default function AgentSwimlaneTimeline({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Agent swimlanes">
+    <section className="flex w-full max-w-none flex-col rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Agent swimlanes">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-semibold">Run lanes</p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.round(progress * 100)}%</span>
       </div>
-      <div className="space-y-2">
+      <div className="flex min-h-0 flex-1 flex-col justify-between py-2">
         {LANES.map((lane, index) => {
           const local = Math.max(0, Math.min(1, (progress * 100 - lane.start) / lane.width));
           return (
-            <div key={lane.name} className="grid grid-cols-[88px_1fr] items-center gap-2">
+            <div key={lane.name} className="grid min-h-[36px] flex-1 grid-cols-[88px_1fr] items-center gap-2">
               <span className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">{lane.name}</span>
               <div className="relative h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06]">
                 <motion.div
@@ -7617,16 +10096,16 @@ export default function AgentInboxTriage({ state }: { state?: State }) {
   const groups = ["Needs review", "Running", "Done"] as const;
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Agent inbox">
+    <section className="flex w-full max-w-none flex-col rounded-2xl border border-zinc-200 bg-white p-3 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Agent inbox">
       {groups.map((group) => (
-        <div key={group} className="mb-2 last:mb-0">
-          <p className="px-1.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{group}</p>
+        <div key={group} className="mb-2 flex min-h-0 flex-1 flex-col last:mb-0">
+          <p className="shrink-0 px-1.5 pb-1 text-[11px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{group}</p>
           {ITEMS.filter((item) => item.group === group).map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setOpen(item.id)}
-              className={`mb-1 flex w-full flex-col rounded-xl px-2.5 py-2 text-left outline-none focus-visible:outline-2 focus-visible:outline-[#FA243E] ${open === item.id ? "bg-zinc-100 dark:bg-white/[0.08]" : "hover:bg-zinc-50 dark:hover:bg-white/[0.04]"} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}
+              className={`mb-1 flex w-full flex-1 flex-col justify-center rounded-xl px-2.5 py-2 text-left outline-none focus-visible:outline-2 focus-visible:outline-[#FA243E] ${open === item.id ? "bg-zinc-100 dark:bg-white/[0.08]" : "hover:bg-zinc-50 dark:hover:bg-white/[0.04]"} transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100`}
             >
               <span className="flex items-center gap-2 text-[13px] font-medium">
                 <span className={`size-1.5 rounded-full ${group === "Needs review" ? "bg-amber-500" : group === "Running" ? "bg-rose-500" : "bg-emerald-500"}`} />
@@ -7711,7 +10190,7 @@ export default function InlineSelectionAiToolbar({ state }: { state?: State }) {
   const text = applied && action ? DIFF[action] : ORIGINAL;
 
   return (
-    <section className="relative w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Selection toolbar">
+    <section className="relative w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Selection toolbar">
       <p className="text-[13px] leading-6">
         <mark className="rounded bg-rose-100 px-0.5 text-inherit dark:bg-rose-500/20">{text}</mark>
       </p>
@@ -7807,7 +10286,7 @@ export default function ScheduledRoutineCard({ state }: { state?: State }) {
   const status = !on ? "Paused" : state === "running" ? "Running" : "Last run ok";
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Scheduled routine">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Scheduled routine">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold">Weekly digest</p>
@@ -7914,7 +10393,7 @@ export default function GenerativeFormCard({ state }: { state?: State }) {
 
   if (sent) {
     return (
-      <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 animate-in fade-in zoom-in-95 duration-200 motion-reduce:animate-none dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Booking submitted">
+      <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 animate-in fade-in zoom-in-95 duration-200 motion-reduce:animate-none dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Booking submitted">
         <p className="text-[13px] font-semibold">Booking held</p>
         <p className="mt-2 text-[13px] leading-5">{name} · {slot}</p>
         <button type="button" onClick={() => setSent(false)} className="mt-3 h-8 rounded-lg border border-zinc-200 px-3 text-xs font-medium dark:border-white/[0.1] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">Edit</button>
@@ -7923,7 +10402,7 @@ export default function GenerativeFormCard({ state }: { state?: State }) {
   }
 
   return (
-    <form onSubmit={submit} className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Generative booking form">
+    <form onSubmit={submit} className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Generative booking form">
       <p className="text-[13px] font-semibold">Book a review</p>
       <label className="mt-3 block text-[11px] text-zinc-500">
         Name
@@ -8041,7 +10520,7 @@ export default function ModelEvalArena({ state }: { state?: State }) {
   );
 
   return (
-    <section className="grid w-full max-w-none grid-cols-2 gap-2 text-left text-zinc-950 dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Model eval arena">
+    <section className="grid w-full max-w-none grid-cols-2 gap-2 text-left text-zinc-950 dark:text-zinc-50  [corner-shape:squircle]" aria-label="Model eval arena">
       {pane("A", LEFT, left, "0.8s", "$0.01")}
       {pane("B", RIGHT, right, "1.9s", "$0.03")}
     </section>
@@ -8114,7 +10593,7 @@ export default function CanvasHistoryScrubber({ state }: { state?: State }) {
   const current = VERSIONS[version - 1] ?? VERSIONS[0];
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Canvas history">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Canvas history">
       <div className="flex items-center justify-between">
         <p key={`title-${version}`} className="text-[13px] font-semibold animate-in fade-in duration-150 motion-reduce:animate-none">{current.title}</p>
         <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium dark:bg-white/8">{current.badge}</span>
@@ -8206,7 +10685,7 @@ export default function AiOnboardingSuggestions({ state }: { state?: State }) {
   const [value, setValue] = useState(state === "done" ? PROMPTS[0].text : "");
 
   return (
-    <section className="w-full max-w-none text-left text-zinc-950 dark:text-zinc-50 h-[440px] [corner-shape:squircle] rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]" aria-label="Onboarding suggestions">
+    <section className="w-full max-w-none text-left text-zinc-950 dark:text-zinc-50  [corner-shape:squircle] rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]" aria-label="Onboarding suggestions">
       <div className="grid grid-cols-2 gap-2">
         {PROMPTS.map((item) => (
           <button
@@ -8291,7 +10770,7 @@ export default function FeedbackEvalDrawer({ state }: { state?: State }) {
   const [reason, setReason] = useState<string | null>(state === "done" ? "Too long" : null);
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Feedback drawer">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Feedback drawer">
       <p className="text-[13px] leading-5">The rollout can start Friday if QA signs off Thursday afternoon.</p>
       <div className="mt-3 flex gap-2">
         <button type="button" aria-pressed={vote === "up"} onClick={() => { setVote("up"); setReason(null); }} className="grid size-8 place-items-center rounded-lg border border-zinc-200 aria-pressed:border-emerald-500 dark:border-white/[0.1] transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
@@ -8398,7 +10877,7 @@ export default function PromptVariableChips({ state }: { state?: State }) {
     );
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Prompt variables">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Prompt variables">
       <p className="text-[13px] leading-7">
         Summarize {chip("doc", doc, setDoc)} for {chip("audience", audience, setAudience)} in {chip("count", count, setCount)}.
       </p>
@@ -8500,7 +10979,7 @@ export default function MultimodalAttachmentStrip({ state }: { state?: State }) 
   const icon = (kind: Item["kind"]) => (kind === "image" ? FileImage : kind === "pdf" ? FileText : FileAudio);
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-dashed border-zinc-300 bg-white p-3.5 text-left text-zinc-950 dark:border-white/15 dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Attachment strip">
+    <section className="w-full max-w-none rounded-2xl border border-dashed border-zinc-300 bg-white p-3.5 text-left text-zinc-950 dark:border-white/15 dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Attachment strip">
       <button
         type="button"
         onClick={() => setItems(SEED.map((item) => ({ ...item, status: "Uploading" })))}
@@ -8622,7 +11101,7 @@ export default function PromptEnhancerToggle({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Prompt enhancer">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Prompt enhancer">
       <p key={busy ? "busy" : text} className="min-h-12 text-[13px] leading-5 animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none">{busy ? "Enhancing prompt…" : text}</p>
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={enhance} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#FA243E] px-3 text-xs font-medium text-white disabled:opacity-60 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
@@ -8723,7 +11202,7 @@ export default function StreamingStructuredTable({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Streaming table">
+    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Streaming table">
       <table className="w-full text-left text-xs">
         <thead className="text-zinc-500 dark:text-zinc-400">
           <tr>
@@ -8813,7 +11292,7 @@ export default function ConfidenceUncertaintyBadge({ state }: { state?: State })
   const [mode, setMode] = useState<"high" | "low">(state === "done" ? "high" : "high");
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Confidence badge">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Confidence badge">
       <p className="text-[13px] leading-5">Friday is the safest launch window given QA timing and support coverage.</p>
       <div className="mt-3 flex gap-2">
         <button
@@ -8921,7 +11400,7 @@ export default function BranchingReplyNavigator({ state }: { state?: State }) {
   const [index, setIndex] = useState(state === "done" ? 1 : 0);
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Reply variants">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Reply variants">
       <div className="mb-2 flex items-center justify-end gap-1">
         <button type="button" aria-label="Previous variant" onClick={() => setIndex((value) => (value + VARIANTS.length - 1) % VARIANTS.length)} className="grid size-7 place-items-center rounded-md hover:bg-zinc-100 dark:hover:bg-white/8 transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
           <ChevronLeft className="size-3.5" />
@@ -8997,7 +11476,7 @@ export default function GuardrailPolicyNotice({ state }: { state?: State }) {
   const blocked = state !== "done" || !requested;
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-left text-zinc-950 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Guardrail notice">
+    <section className="w-full max-w-none rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-left text-zinc-950 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-zinc-50  [corner-shape:squircle]" aria-label="Guardrail notice">
       <div className="flex items-start gap-2.5">
         <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <div>
@@ -9081,7 +11560,7 @@ export default function IncidentRollbackCard({ state }: { state?: State }) {
   const [rolled, setRolled] = useState(state === "done");
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Incident rollback">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Incident rollback">
       <button type="button" onClick={() => setOpen((value) => !value)} className="w-full text-left transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
         <p className="text-[13px] font-semibold">{rolled ? "Rolled back to v18" : "Error rate spiked after v19"}</p>
         <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{rolled ? "Traffic is healthy again." : "Prompt change landed 12 minutes ago."}</p>

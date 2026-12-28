@@ -59,6 +59,27 @@ export const patterns: PatternMeta[] = [
     "description": "Auto-growing prompt bar with @context file chips, attachment pills, and a Cmd+Enter submit that animates into a sent state."
   },
   {
+    "slug": "multimodal-ai-composer",
+    "name": "Multimodal AI Composer",
+    "category": "prompt-input",
+    "states": ["idle", "running", "done", "error"],
+    "description": "Interactive assistant composer with a searchable model selector, drag-and-drop file uploads, and a simulated voice recording control."
+  },
+  {
+    "slug": "workspace-agent-home",
+    "name": "Workspace Agent Home",
+    "category": "prompt-input",
+    "states": ["idle", "running", "done"],
+    "description": "Centered assistant welcome with a contextual composer, workspace/source/environment pickers, a source-connection prompt, and clickable starter questions."
+  },
+  {
+    "slug": "ask-ai-answer-followup",
+    "name": "Ask AI Answer Follow-Up",
+    "category": "prompt-input",
+    "states": ["idle", "running", "done"],
+    "description": "An autoplaying answer that streams into a growing card, with citations, selection-to-reply context, follow-up suggestions, and a draggable Speed toggle."
+  },
+  {
     "slug": "model-reasoning-picker",
     "name": "Model & Reasoning Picker",
     "category": "prompt-input",

@@ -55,7 +55,7 @@ function DiffCard({ state }: { state?: State }) {
       aria-label="Proposed change to run-task.ts"
       onPointerEnter={() => setTouched(true)}
       onFocusCapture={() => setTouched(true)}
-      className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
+      className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
     >
       <header className="flex h-10 items-center gap-2 px-3.5">
         <FileCode2 aria-hidden className="size-3.5 text-zinc-500 dark:text-zinc-400" />

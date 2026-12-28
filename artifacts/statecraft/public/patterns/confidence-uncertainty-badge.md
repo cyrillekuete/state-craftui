@@ -54,7 +54,7 @@ export default function ConfidenceUncertaintyBadge({ state }: { state?: State })
   const [mode, setMode] = useState<"high" | "low">(state === "done" ? "high" : "high");
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Confidence badge">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Confidence badge">
       <p className="text-[13px] leading-5">Friday is the safest launch window given QA timing and support coverage.</p>
       <div className="mt-3 flex gap-2">
         <button

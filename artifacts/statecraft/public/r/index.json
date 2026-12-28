@@ -24,6 +24,66 @@
       ]
     },
     {
+      "name": "multimodal-ai-composer",
+      "type": "registry:component",
+      "title": "Multimodal AI Composer",
+      "description": "Interactive assistant composer with a searchable model selector, drag-and-drop file uploads, and a simulated voice recording control.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "prompt-input"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/multimodal-ai-composer.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/multimodal-ai-composer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "workspace-agent-home",
+      "type": "registry:component",
+      "title": "Workspace Agent Home",
+      "description": "Centered assistant welcome with a contextual composer, workspace/source/environment pickers, a source-connection prompt, and clickable starter questions.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "prompt-input"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/workspace-agent-home.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/workspace-agent-home.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ask-ai-answer-followup",
+      "type": "registry:component",
+      "title": "Ask AI Answer Follow-Up",
+      "description": "An autoplaying answer that streams into a growing card, with citations, selection-to-reply context, follow-up suggestions, and a draggable Speed toggle.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "categories": [
+        "prompt-input"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/ask-ai-answer-followup.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/ask-ai-answer-followup.tsx"
+        }
+      ]
+    },
+    {
       "name": "model-reasoning-picker",
       "type": "registry:component",
       "title": "Model & Reasoning Picker",

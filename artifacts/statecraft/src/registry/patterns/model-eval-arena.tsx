@@ -48,7 +48,7 @@ export default function ModelEvalArena({ state }: { state?: State }) {
   );
 
   return (
-    <section className="grid w-full max-w-none grid-cols-2 gap-2 text-left text-zinc-950 dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Model eval arena">
+    <section className="grid w-full max-w-none grid-cols-2 gap-2 text-left text-zinc-950 dark:text-zinc-50  [corner-shape:squircle]" aria-label="Model eval arena">
       {pane("A", LEFT, left, "0.8s", "$0.01")}
       {pane("B", RIGHT, right, "1.9s", "$0.03")}
     </section>

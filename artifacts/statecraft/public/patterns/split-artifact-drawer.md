@@ -64,11 +64,11 @@ const FILES: Record<Version, string[]> = {
 };
 const PHASE = { v1: 650, ready1: 1800, prompt2: 2700, v2: 3200, ready2: 4700 };
 
-export default function SplitArtifactDrawer({ state, size = "default" }: { state?: DemoState; size?: "default" | "large" }) {
-  return <SplitDrawer key={state ?? "auto"} state={state} size={size} />;
+export default function SplitArtifactDrawer({ state }: { state?: DemoState; size?: "default" | "large" | "card" }) {
+  return <SplitDrawer key={state ?? "auto"} state={state} />;
 }
 
-function SplitDrawer({ state, size }: { state?: DemoState; size: "default" | "large" }) {
+function SplitDrawer({ state }: { state?: DemoState }) {
   const reduce = useReducedMotion();
   const [status, setStatus] = useState<"idle" | "running" | "done">(state === "idle" ? "idle" : state === "done" ? "done" : "running");
   const [elapsed, setElapsed] = useState(0);
@@ -116,7 +116,7 @@ function SplitDrawer({ state, size }: { state?: DemoState; size: "default" | "la
   };
 
   return (
-    <section aria-label="Chat with artifact" className={`relative mx-auto flex w-full overflow-hidden rounded-[18px] border border-zinc-200 bg-white text-zinc-950 shadow-[0_12px_35px_-25px_rgba(0,0,0,.28)] dark:border-white/[0.1] dark:bg-[#111113] dark:text-zinc-50 ${size === "large" ? "h-[520px] max-w-none" : "h-[440px] max-w-none"} [corner-shape:squircle]`}>
+    <section aria-label="Chat with artifact" className="relative mx-auto flex w-full max-w-none overflow-hidden rounded-[18px] border border-zinc-200 bg-white text-zinc-950 shadow-[0_12px_35px_-25px_rgba(0,0,0,.28)] dark:border-white/[0.1] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       <div className={`flex min-w-0 flex-col transition-[width,opacity] duration-300 ${showArtifact ? "w-[43%]" : "w-full"}`}>
         <header className="flex h-9 shrink-0 items-center gap-2 border-b border-zinc-100 px-3 dark:border-white/[0.07]">
           <span className="grid size-5 place-items-center rounded-[7px] bg-zinc-100 dark:bg-white/[0.08]"><span className="size-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100" /></span>

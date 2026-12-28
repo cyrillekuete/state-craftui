@@ -101,7 +101,7 @@ function RetryCard({ state }: { state?: State }) {
   return (
     <section
       aria-label="Tool call search_web"
-      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]"
+      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
     >
       <header className="flex h-7 items-center gap-2.5">
         <span className="relative grid size-7 shrink-0 place-items-center">

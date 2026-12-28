@@ -203,7 +203,7 @@ export default function SmartAgentComposer({
   }
 
   return (
-    <div className="relative mx-auto flex h-[440px] w-full max-w-none flex-col justify-end gap-2.5 text-left">
+    <div className="relative mx-auto flex  w-full max-w-none flex-col justify-end gap-2.5 text-left">
       <div className="flex min-h-0 flex-1 flex-col items-end justify-end overflow-hidden px-1" aria-live="polite">
         <AnimatePresence initial={false}>
           {sent && (

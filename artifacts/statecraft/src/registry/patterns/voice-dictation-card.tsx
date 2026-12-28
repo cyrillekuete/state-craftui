@@ -23,7 +23,7 @@ const press = "transition-[background-color,color,transform,opacity] duration-15
 const pill = "inline-flex h-6 items-center justify-center gap-1 rounded-full px-2.5 text-[11px] leading-none font-medium transition-[background-color,color,transform,opacity] duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100";
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
-export default function VoiceDictationCard({ state }: { state?: State }) {
+export default function VoiceDictationCard({ state, size }: { state?: State; size?: "large" }) {
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<Phase>(state === "done" ? "result" : "listening");
   const [elapsed, setElapsed] = useState(state === "done" ? SPOKEN_MS : 0);
@@ -229,11 +229,11 @@ export default function VoiceDictationCard({ state }: { state?: State }) {
   return (
     <section
       aria-label="Voice dictation"
-      className="relative flex h-[440px] w-full max-w-none items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-white px-4 text-zinc-900 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="relative my-4 flex w-full max-w-none items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-white px-4 py-12 text-zinc-900 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
     >
       <span className="sr-only" role="status">{status}</span>
 
-      <div className="relative w-full max-w-[372px]">
+      <div className={`relative w-full ${size === "large" ? "max-w-[372px]" : "max-w-none"}`}>
         {/* Floating record-again button above the result card */}
         <div className="pointer-events-none absolute inset-x-0 -top-[42px] z-10 flex justify-center">
           <AnimatePresence>

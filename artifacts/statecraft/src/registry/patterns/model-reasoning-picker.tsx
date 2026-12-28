@@ -101,7 +101,7 @@ export default function ModelReasoningPicker({
   const level = EFFORTS[effort] ?? EFFORTS[0]!;
 
   return (
-    <div className="relative mx-auto h-[440px] w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
+    <div className="relative mx-auto  w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       <button
         type="button"
         role="combobox"

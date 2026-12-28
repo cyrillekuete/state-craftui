@@ -93,8 +93,8 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
   };
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Knowledge base indexing">
-      <header className="mb-3 flex items-center justify-between">
+    <section className="flex w-full max-w-none flex-col rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Knowledge base indexing">
+      <header className="mb-3 flex shrink-0 items-center justify-between">
         <div>
           <p className="text-[13px] font-semibold">Knowledge base</p>
           <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Indexing 3 sources</p>
@@ -103,7 +103,7 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
           {FILES.filter((_, index) => stageOf(index) === "Synced").length}/3
         </span>
       </header>
-      <ul className="space-y-1.5">
+      <ul className="flex min-h-0 flex-1 flex-col justify-between gap-2">
         {FILES.map((file, index) => {
           const stage = stageOf(index);
           const tone =
@@ -113,7 +113,7 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
                 ? "text-zinc-500 dark:text-zinc-400"
                 : "text-rose-600 dark:text-rose-400";
           return (
-            <li key={file.name} className="flex h-11 items-center gap-2.5 rounded-xl border border-zinc-200 px-2.5 dark:border-white/[0.08]">
+            <li key={file.name} className="flex min-h-11 flex-1 items-center gap-2.5 rounded-xl border border-zinc-200 px-2.5 dark:border-white/[0.08]">
               <FileText className="size-3.5 shrink-0 text-zinc-500" />
               <span className="min-w-0 flex-1 truncate text-[13px]">{file.name}</span>
               <span className={`font-mono text-[11px] tabular-nums transition-colors duration-200 motion-reduce:transition-none ${tone}`}>

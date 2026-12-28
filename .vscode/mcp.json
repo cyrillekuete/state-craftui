@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "logoman": {
+      "type": "http",
+      "url": "https://www.logoman.dev/mcp"
+    }
+  }
+}

@@ -61,7 +61,7 @@ function Stage({ pattern }: { pattern: PatternMeta }) {
           <ThemeSegment value={theme} onChange={setOverride} testId="button-stage-theme" />
         </div>
       </div>
-      <div className={cn(theme, "flex min-h-[440px] items-center justify-center rounded-[12px] bg-well px-4 py-12 text-foreground sm:min-h-[520px] sm:px-10")} data-testid="stage-pattern">
+      <div className={cn(theme, "flex items-center justify-center rounded-[12px] bg-well px-4 py-6 text-foreground sm:px-10")} data-testid="stage-pattern">
         <div className="grid w-full max-w-[900px] [&>*]:max-w-full [&>*]:w-full">
           <PatternDemo slug={pattern.slug} state={state === "auto" ? undefined : state} runKey={run} size="large" />
         </div>

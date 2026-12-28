@@ -183,7 +183,7 @@ export default function InlineCitationPopover({
           setPopover(null);
         }
       }}
-      className="relative mx-auto flex h-[440px] w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white px-4 pt-3.5 pb-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]"
+      className="relative mx-auto flex  w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white px-4 pt-3.5 pb-3 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]"
     >
       {phase === "idle" ? (
         <>

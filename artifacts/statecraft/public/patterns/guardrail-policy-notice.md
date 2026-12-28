@@ -56,7 +56,7 @@ export default function GuardrailPolicyNotice({ state }: { state?: State }) {
   const blocked = state !== "done" || !requested;
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-left text-zinc-950 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Guardrail notice">
+    <section className="w-full max-w-none rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-left text-zinc-950 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-zinc-50  [corner-shape:squircle]" aria-label="Guardrail notice">
       <div className="flex items-start gap-2.5">
         <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <div>

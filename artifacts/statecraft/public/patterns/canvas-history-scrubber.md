@@ -61,7 +61,7 @@ export default function CanvasHistoryScrubber({ state }: { state?: State }) {
   const current = VERSIONS[version - 1] ?? VERSIONS[0];
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Canvas history">
+    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Canvas history">
       <div className="flex items-center justify-between">
         <p key={`title-${version}`} className="text-[13px] font-semibold animate-in fade-in duration-150 motion-reduce:animate-none">{current.title}</p>
         <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium dark:bg-white/8">{current.badge}</span>

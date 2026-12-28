@@ -35,16 +35,16 @@ export default function AgentSwimlaneTimeline({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 h-[440px] [corner-shape:squircle]" aria-label="Agent swimlanes">
+    <section className="flex w-full max-w-none flex-col rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Agent swimlanes">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-semibold">Run lanes</p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.round(progress * 100)}%</span>
       </div>
-      <div className="space-y-2">
+      <div className="flex min-h-0 flex-1 flex-col justify-between py-2">
         {LANES.map((lane, index) => {
           const local = Math.max(0, Math.min(1, (progress * 100 - lane.start) / lane.width));
           return (
-            <div key={lane.name} className="grid grid-cols-[88px_1fr] items-center gap-2">
+            <div key={lane.name} className="grid min-h-[36px] flex-1 grid-cols-[88px_1fr] items-center gap-2">
               <span className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">{lane.name}</span>
               <div className="relative h-7 rounded-lg bg-zinc-100 dark:bg-white/[0.06]">
                 <motion.div

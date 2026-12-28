@@ -18,12 +18,12 @@ function PreviewFallback({ resetError }: ErrorFallbackProps) {
   );
 }
 
-export function PatternDemo({ slug, state, runKey, size }: { slug: string; state?: PatternState; runKey: string | number; size?: "default" | "large" }) {
+export function PatternDemo({ slug, state, runKey, size }: { slug: string; state?: PatternState; runKey: string | number; size?: "default" | "large" | "card" }) {
   const Demo = getPatternComponent(slug);
   if (!Demo) return <p className="text-center text-sm text-muted-foreground">This demo is not available right now.</p>;
   return (
     <ErrorBoundary FallbackComponent={PreviewFallback} resetKey={runKey}>
-      <div className={size === "large" ? "w-full" : undefined} style={{ zoom: size === "large" && slug !== "split-artifact-drawer" ? 1.2 : undefined }}>
+      <div className={size ? "w-full" : undefined} style={{ zoom: size === "large" && slug !== "split-artifact-drawer" ? 1.2 : undefined }}>
         <Demo key={runKey} state={state} size={size} />
       </div>
     </ErrorBoundary>
@@ -59,8 +59,8 @@ function FitToWell({ children }: { children: ReactNode }) {
     <div ref={outer} className="absolute inset-x-4 bottom-4 top-12 flex items-center justify-center">
       <div
         ref={inner}
-        className="grid w-full max-w-[380px] shrink-0 justify-items-center transition-transform duration-200 [&>*]:max-w-full"
-        style={{ transform: `scale(${scale})` }}
+        className="grid shrink-0 justify-items-center transition-[transform,width] duration-200 motion-reduce:transition-none [&>*]:max-w-full"
+        style={{ transform: `scale(${scale})`, width: `${100 / scale}%` }}
       >
         {children}
       </div>
@@ -94,7 +94,7 @@ export function PatternCard({ pattern }: { pattern: PatternMeta }) {
       <div ref={well} className="relative aspect-[4/3] overflow-hidden rounded-[12px] bg-well text-foreground">
         {near && (
           <FitToWell>
-            <PatternDemo slug={pattern.slug} runKey={run} />
+            <PatternDemo slug={pattern.slug} runKey={run} size={pattern.slug === "split-artifact-drawer" ? "card" : undefined} />
           </FitToWell>
         )}
         <ReplayButton

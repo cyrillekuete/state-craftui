@@ -72,7 +72,7 @@ export default function CollapsibleThinkingTrace({
   const seconds = `${(elapsed / 1000).toFixed(1)}s`;
 
   return (
-    <div className="mx-auto flex h-[440px] w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
+    <div className="mx-auto flex  w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       {phase === "idle" ? (
         <button
           type="button"
@@ -118,17 +118,18 @@ export default function CollapsibleThinkingTrace({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={spring}
-              className="absolute inset-0 overflow-y-auto px-1 [scrollbar-width:none]"
+              className="absolute inset-0 flex flex-col overflow-y-auto px-1 [scrollbar-width:none]"
             >
               {visible.map((step, index) => {
                 const working = phase === "running" && index === visible.length - 1;
                 return (
                   <motion.li
                     key={step.title}
+                    layout={!reduce}
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={spring}
-                    className="relative flex h-[39px] gap-2.5"
+                    className={`relative flex min-h-[39px] gap-2.5 ${visible.length >= 3 ? "flex-1" : "h-[39px]"}`}
                   >
                     {index < visible.length - 1 && (
                       <span className="absolute top-5 bottom-0.5 left-[7px] w-px bg-zinc-200 dark:bg-white/12" />

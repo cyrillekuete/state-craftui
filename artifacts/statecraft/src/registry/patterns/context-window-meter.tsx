@@ -121,7 +121,7 @@ export default function ContextWindowMeter({
   };
 
   return (
-    <div className="mx-auto w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-4 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] h-[440px]">
+    <div className="mx-auto w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-4 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       <div className="flex items-end justify-between">
         <div>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Context used</p>

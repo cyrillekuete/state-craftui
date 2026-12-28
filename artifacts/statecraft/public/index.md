@@ -2,7 +2,7 @@
 
 > Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.
 
-Statecraft is a free gallery and shadcn registry of 51 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
+Statecraft is a free gallery and shadcn registry of 52 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
 
 - Site: https://statecraft.dev
 - llms.txt: https://statecraft.dev/llms.txt
@@ -17,7 +17,7 @@ Statecraft is a free gallery and shadcn registry of 51 live React UI patterns fo
 
 ### What is Statecraft?
 
-Statecraft is a free gallery and shadcn-compatible registry of 51 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
+Statecraft is a free gallery and shadcn-compatible registry of 52 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 
 ### Are Statecraft patterns free?
 
@@ -63,6 +63,7 @@ Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-
 - [Tool Error & Retry Card](https://statecraft.dev/patterns/tool-error-retry-card.md): Failure state showing a 429 rate limit with a Retry button that transitions to success.
 - [MCP Server & Tool Connector Pill](https://statecraft.dev/patterns/mcp-tool-connector-pill.md): Compact live bar of connected tools with toggle switches and a simulated Needs Auth amber state.
 - [Web Browser / Computer-Use Peek Card](https://statecraft.dev/patterns/computer-use-peek-card.md): Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer.
+- [Rewindable Computer-Use Session](https://statecraft.dev/patterns/computer-use-rewind.md): Agent session with a previewed next click, a scrubbable action timeline, take-over controls and hold-to-approve before money moves.
 - [Live SQL & Code Execution Sandbox](https://statecraft.dev/patterns/live-sql-code-sandbox.md): Inline block showing a streamed SQL snippet, a Running latency pill and a crisp rendered result table.
 
 ## Approvals & Control

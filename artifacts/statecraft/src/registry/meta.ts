@@ -339,6 +339,13 @@ export const patterns: PatternMeta[] = [
     "description": "Miniature browser viewport animating a cursor through checkout, form fill and verification with step captions and a live timer."
   },
   {
+    "slug": "computer-use-rewind",
+    "name": "Rewindable Computer-Use Session",
+    "category": "tool-calls-citations",
+    "states": ["idle", "running", "done"],
+    "description": "Agent session with a previewed next click, a scrubbable action timeline, take-over controls and hold-to-approve before money moves."
+  },
+  {
     "slug": "live-sql-code-sandbox",
     "name": "Live SQL & Code Execution Sandbox",
     "category": "tool-calls-citations",

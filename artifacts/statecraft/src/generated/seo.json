@@ -74,7 +74,7 @@
               "position": 1,
               "url": "https://statecraft.dev/patterns/credit-pulse-card",
               "name": "Credit Pulse Card",
-              "description": "Interactive AI credit dashboard with period tabs, category filters, a daily usage scrubber, top ups, and a light or dark theme."
+              "description": "AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, sound, and a circular dark mode reveal."
             },
             {
               "@type": "ListItem",
@@ -551,9 +551,9 @@
   "patterns": {
     "credit-pulse-card": {
       "title": "Credit Pulse Card: React UI for AI agents | Statecraft",
-      "description": "Interactive AI credit dashboard with period tabs, category filters, a daily usage scrubber, top ups, and a light or dark theme. Free single-file React and Tailwind component with a shadcn install command.",
+      "description": "AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, sound, and a circular dark mode reveal. Free single-file React and Tailwind component with a shadcn install command.",
       "answers": {
-        "what": "Credit Pulse Card is a free Statecraft pattern in Usage & Billing. Interactive AI credit dashboard with period tabs, category filters, a daily usage scrubber, top ups, and a light or dark theme.",
+        "what": "Credit Pulse Card is a free Statecraft pattern in Usage & Billing. AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, sound, and a circular dark mode reveal.",
         "when": "Use Credit Pulse Card when a workflow, canvas, eval, or generative UI needs a compact interactive control.",
         "install": "Install Credit Pulse Card with the shadcn CLI: npx shadcn@latest add https://statecraft.dev/r/credit-pulse-card.json. The command adds one React and Tailwind file. Coding agents can also read https://statecraft.dev/patterns/credit-pulse-card.md or call https://statecraft.dev/api/patterns/credit-pulse-card."
       },
@@ -563,7 +563,7 @@
           {
             "@type": "SoftwareSourceCode",
             "name": "Credit Pulse Card",
-            "description": "Interactive AI credit dashboard with period tabs, category filters, a daily usage scrubber, top ups, and a light or dark theme.",
+            "description": "AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, sound, and a circular dark mode reveal.",
             "url": "https://statecraft.dev/patterns/credit-pulse-card",
             "programmingLanguage": "TypeScript",
             "runtimePlatform": "React",
@@ -578,13 +578,13 @@
           {
             "@type": "TechArticle",
             "headline": "Credit Pulse Card",
-            "description": "Interactive AI credit dashboard with period tabs, category filters, a daily usage scrubber, top ups, and a light or dark theme.",
+            "description": "AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, sound, and a circular dark mode reveal.",
             "url": "https://statecraft.dev/patterns/credit-pulse-card",
             "author": {
               "@type": "Organization",
               "name": "Statecraft"
             },
-            "about": "Credit Pulse Card is a free Statecraft pattern in Usage & Billing. Interactive AI credit dashboard with period tabs, category filters, a daily usage scrubber, top ups, and a light or dark theme."
+            "about": "Credit Pulse Card is a free Statecraft pattern in Usage & Billing. AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, sound, and a circular dark mode reveal."
           },
           {
             "@type": "HowTo",

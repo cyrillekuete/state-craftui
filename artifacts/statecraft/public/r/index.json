@@ -4,6 +4,61 @@
   "homepage": "https://statecraft.dev",
   "items": [
     {
+      "name": "credit-pulse-card",
+      "type": "registry:component",
+      "title": "Credit Pulse Card",
+      "description": "Interactive AI credit dashboard with period tabs, category filters, a daily usage scrubber, top ups, and a light or dark theme.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "usage-billing"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/credit-pulse-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/credit-pulse-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stay-filter",
+      "type": "registry:component",
+      "title": "Stay Filter",
+      "description": "Tabbed stay search filter with editable price bounds, an interactive distribution slider, reset, and live result count.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "categories": [
+        "workflows-canvas"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/stay-filter.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/stay-filter.tsx"
+        }
+      ]
+    },
+    {
+      "name": "plan-selector",
+      "type": "registry:component",
+      "title": "Plan Selector",
+      "description": "Selectable pricing tiers with monthly or yearly billing, expanded benefits for the popular plan, and a continue confirmation.",
+      "dependencies": [],
+      "categories": [
+        "approvals-control"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/plan-selector.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/plan-selector.tsx"
+        }
+      ]
+    },
+    {
       "name": "smart-agent-composer",
       "type": "registry:component",
       "title": "Smart Agent Composer",

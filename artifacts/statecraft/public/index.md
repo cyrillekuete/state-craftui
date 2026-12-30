@@ -2,7 +2,7 @@
 
 > Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.
 
-Statecraft is a free gallery and shadcn registry of 56 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
+Statecraft is a free gallery and shadcn registry of 59 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
 
 - Site: https://statecraft.dev
 - llms.txt: https://statecraft.dev/llms.txt
@@ -17,7 +17,7 @@ Statecraft is a free gallery and shadcn registry of 56 live React UI patterns fo
 
 ### What is Statecraft?
 
-Statecraft is a free gallery and shadcn-compatible registry of 56 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
+Statecraft is a free gallery and shadcn-compatible registry of 59 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 
 ### Are Statecraft patterns free?
 
@@ -71,6 +71,7 @@ Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-
 
 ## Approvals & Control
 
+- [Plan Selector](https://statecraft.dev/patterns/plan-selector.md): Selectable pricing tiers with monthly or yearly billing, expanded benefits for the popular plan, and a continue confirmation.
 - [Action Approval Card](https://statecraft.dev/patterns/action-approval-card.md): Human-in-the-loop gate showing exact tool parameters with Approve, Edit and Deny.
 - [Batch Permission Queue](https://statecraft.dev/patterns/batch-permission-queue.md): Stacked deck of three pending agent actions to approve or reject one by one, or all at once.
 - [Autonomy Level Switcher](https://statecraft.dev/patterns/autonomy-level-switcher.md): Segmented control for Ask every time, Safe auto and Full auto with risk-level helper text.
@@ -107,6 +108,7 @@ Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-
 
 ## Workflows & Canvas
 
+- [Stay Filter](https://statecraft.dev/patterns/stay-filter.md): Tabbed stay search filter with editable price bounds, an interactive distribution slider, reset, and live result count.
 - [Inline Text Selection AI Toolbar](https://statecraft.dev/patterns/inline-selection-ai-toolbar.md): Highlighted paragraph with a floating Shorten, Rewrite, Explain and Cite toolbar that previews an inline diff with Replace and Discard.
 - [Scheduled Routine & Trigger Card](https://statecraft.dev/patterns/scheduled-routine-card.md): Automation card with a cron trigger, last-run status, active toggle and expandable run log.
 - [Generative Form / Action Card](https://statecraft.dev/patterns/generative-form-card.md): Structured mini-form rendered inside a chat turn with validation and a submitted summary state.
@@ -114,3 +116,7 @@ Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-
 - [Canvas Version Diff & History Scrubber](https://statecraft.dev/patterns/canvas-history-scrubber.md): Compact timeline slider that scrubs through AI-generated document revisions with live change badges.
 - [AI Onboarding & Suggestion Grid](https://statecraft.dev/patterns/ai-onboarding-suggestions.md): Two-by-two starter-prompt grid with tool icons that populates a mini composer on click.
 - [Feedback & Eval Thumbs Drawer](https://statecraft.dev/patterns/feedback-eval-drawer.md): Thumbs-up and thumbs-down row that unfolds into reason chips and logs a saved evaluation.
+
+## Usage & Billing
+
+- [Credit Pulse Card](https://statecraft.dev/patterns/credit-pulse-card.md): Interactive AI credit dashboard with period tabs, category filters, a daily usage scrubber, top ups, and a light or dark theme.

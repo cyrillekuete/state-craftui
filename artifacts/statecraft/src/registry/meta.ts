@@ -33,6 +33,10 @@ export const categories = [
   {
     "slug": "workflows-canvas",
     "name": "Workflows & Canvas"
+  },
+  {
+    "slug": "usage-billing",
+    "name": "Usage & Billing"
   }
 ] as const;
 
@@ -47,6 +51,20 @@ export interface PatternMeta {
 }
 
 export const patterns: PatternMeta[] = [
+  {
+    "slug": "credit-pulse-card",
+    "name": "Credit Pulse Card",
+    "category": "usage-billing",
+    "states": ["idle", "done"],
+    "description": "Interactive AI credit dashboard with period tabs, category filters, a daily usage scrubber, top ups, and a light or dark theme."
+  },
+  {
+    "slug": "stay-filter",
+    "name": "Stay Filter",
+    "category": "workflows-canvas",
+    "states": ["idle", "done"],
+    "description": "Tabbed stay search filter with editable price bounds, an interactive distribution slider, reset, and live result count."
+  },
   {
     "slug": "plan-selector",
     "name": "Plan Selector",

@@ -66,16 +66,22 @@ import {
 } from "lucide-react";
 
 type State = "idle" | "running" | "done" | "error";
-type Model = { name: string; vendor: string; mark: string; tone: string };
+type Model = { name: string; vendor: string; logo: keyof typeof MODEL_LOGOS };
 type Attachment = { id: number; name: string; size: string; audio?: boolean; previewUrl?: string };
 type Phase = "idle" | "running" | "done" | "error";
 
+const MODEL_LOGOS = {
+  gemini: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.616 10.835a14.147 14.147 0 0 1-4.45-3.001 14.111 14.111 0 0 1-3.678-6.452.503.503 0 0 0-.975 0 14.134 14.134 0 0 1-3.679 6.452 14.155 14.155 0 0 1-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 0 0 0 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 0 1 4.45 3.001 14.112 14.112 0 0 1 3.679 6.453.502.502 0 0 0 .975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 0 1 3.001-4.45 14.113 14.113 0 0 1 6.453-3.678.503.503 0 0 0 0-.975 13.245 13.245 0 0 1-2.003-.678z" fill="#3186FF"/><path d="M20.616 10.835a14.147 14.147 0 0 1-4.45-3.001 14.111 14.111 0 0 1-3.678-6.452.503.503 0 0 0-.975 0 14.134 14.134 0 0 1-3.679 6.452 14.155 14.155 0 0 1-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 0 0 0 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 0 1 4.45 3.001 14.112 14.112 0 0 1 3.679 6.453.502.502 0 0 0 .975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 0 1 3.001-4.45 14.113 14.113 0 0 1 6.453-3.678.503.503 0 0 0 0-.975 13.245 13.245 0 0 1-2.003-.678z" fill="url(#g)"/><path d="M20.616 10.835a14.147 14.147 0 0 1-4.45-3.001 14.111 14.111 0 0 1-3.678-6.452.503.503 0 0 0-.975 0 14.134 14.134 0 0 1-3.679 6.452 14.155 14.155 0 0 1-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 0 0 0 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 0 1 4.45 3.001 14.112 14.112 0 0 1 3.679 6.453.502.502 0 0 0 .975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 0 1 3.001-4.45 14.113 14.113 0 0 1 6.453-3.678.503.503 0 0 0 0-.975 13.245 13.245 0 0 1-2.003-.678z" fill="url(#r)"/><path d="M20.616 10.835a14.147 14.147 0 0 1-4.45-3.001 14.111 14.111 0 0 1-3.678-6.452.503.503 0 0 0-.975 0 14.134 14.134 0 0 1-3.679 6.452 14.155 14.155 0 0 1-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 0 0 0 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 0 1 4.45 3.001 14.112 14.112 0 0 1 3.679 6.453.502.502 0 0 0 .975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 0 1 3.001-4.45 14.113 14.113 0 0 1 6.453-3.678.503.503 0 0 0 0-.975 13.245 13.245 0 0 1-2.003-.678z" fill="url(#y)"/><defs><linearGradient id="g" x1="7" x2="11" y1="15.5" y2="12" gradientUnits="userSpaceOnUse"><stop stop-color="#08B962"/><stop offset="1" stop-color="#08B962" stop-opacity="0"/></linearGradient><linearGradient id="r" x1="8" x2="11.5" y1="5.5" y2="11" gradientUnits="userSpaceOnUse"><stop stop-color="#F94543"/><stop offset="1" stop-color="#F94543" stop-opacity="0"/></linearGradient><linearGradient id="y" x1="3.5" x2="17.5" y1="13.5" y2="12" gradientUnits="userSpaceOnUse"><stop stop-color="#FABC12"/><stop offset=".46" stop-color="#FABC12" stop-opacity="0"/></linearGradient></defs></svg>`)}`,
+  anthropic: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92.2 65"><path fill="#181818" d="M66.5 0H52.4l25.7 65h14.1L66.5 0zM25.7 0 0 65h14.4l5.3-13.6h26.9L51.8 65h14.4L40.5 0H25.7zm-1.4 39.3 8.8-22.8 8.8 22.8H24.3z"/></svg>`)}`,
+  openai: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="118.557 119.958 484.139 480.3"><path fill="#181818" d="M304.246 294.611v-45.583c0-3.839 1.441-6.719 4.798-8.636l91.648-52.78c12.475-7.197 27.35-10.554 42.702-10.554 57.577 0 94.046 44.624 94.046 92.124 0 3.358 0 7.197-.481 11.036l-95.005-55.66c-5.757-3.357-11.517-3.357-17.274 0l-120.434 70.053zm213.999 177.534V363.224c0-6.719-2.881-11.517-8.637-14.875l-120.434-70.053 39.345-22.553c3.358-1.917 6.238-1.917 9.596 0l91.647 52.78c26.392 15.356 44.143 47.982 44.143 79.648 0 36.465-21.59 70.054-55.66 83.97v.001zM275.937 376.182l-39.345-23.03c-3.357-1.917-4.798-4.798-4.798-8.637V238.956c0-51.339 39.345-90.207 92.606-90.207 20.155 0 38.864 6.72 54.702 18.714l-94.524 54.701c-5.756 3.357-8.636 8.155-8.636 14.875v139.143l-.005-.003zm84.689 48.94-56.38-31.667v-67.172l56.38-31.667 56.376 31.667v67.172l-56.376 31.667zm36.226 145.867c-20.154 0-38.863-6.719-54.701-18.713l94.523-54.702c5.757-3.357 8.637-8.155 8.637-14.875V343.552l39.827 23.03c3.357 1.917 4.798 4.797 4.798 8.637v105.559c0 51.339-39.827 90.207-93.084 90.207zm-113.718-106.999-91.648-52.779c-26.392-15.357-44.143-47.982-44.143-79.649 0-36.946 22.072-70.053 56.137-83.969v109.398c0 6.719 2.881 11.517 8.637 14.875l119.957 69.571-39.345 22.553c-3.357 1.917-6.238 1.917-9.595 0zm-5.275 78.69c-54.22 0-94.046-40.785-94.046-91.166 0-3.839.481-7.678.958-11.517l94.524 54.701c5.756 3.358 11.517 3.358 17.273 0l120.434-69.571v45.583c0 3.839-1.44 6.719-4.798 8.636l-91.647 52.78c-12.476 7.197-27.351 10.554-42.703 10.554zm118.993 57.096c58.059 0 106.518-41.263 117.558-95.964 53.739-13.916 88.286-64.297 88.286-115.636 0-33.589-14.393-66.214-40.304-89.726 2.399-10.077 3.839-20.154 3.839-30.226 0-68.613-55.66-119.957-119.957-119.957-12.952 0-25.428 1.917-37.904 6.238-21.595-21.113-51.344-34.547-83.97-34.547-58.058 0-106.517 41.262-117.557 95.963-53.739 13.916-88.286 64.297-88.286 115.636 0 33.589 14.393 66.214 40.304 89.726-2.399 10.077-3.839 20.154-3.839 30.073 0 68.613 55.66 119.957 119.956 119.957 12.953 0 25.429-1.917 37.905-6.238 21.59 21.113 51.339 34.548 83.965 34.548z"/></svg>`)}`,
+} as const;
+
 const MODELS: Model[] = [
-  { name: "Gemini 3 Pro", vendor: "Google", mark: "G", tone: "text-blue-600" },
-  { name: "Claude Opus 4.1", vendor: "Anthropic", mark: "✳", tone: "text-orange-600" },
-  { name: "GPT-5.1", vendor: "OpenAI", mark: "◎", tone: "text-zinc-700 dark:text-zinc-200" },
-  { name: "GPT-5 Thinking", vendor: "OpenAI", mark: "◎", tone: "text-zinc-700 dark:text-zinc-200" },
-  { name: "Gemini 2.5 Flash", vendor: "Google", mark: "G", tone: "text-blue-600" },
+  { name: "Gemini 3 Pro", vendor: "Google", logo: "gemini" },
+  { name: "Claude Opus 4.1", vendor: "Anthropic", logo: "anthropic" },
+  { name: "GPT-5.1", vendor: "OpenAI", logo: "openai" },
+  { name: "GPT-5 Thinking", vendor: "OpenAI", logo: "openai" },
+  { name: "Gemini 2.5 Flash", vendor: "Google", logo: "gemini" },
 ];
 
 const FOCUS =
@@ -397,9 +403,14 @@ export default function MultimodalAiComposer({ state }: { state?: State }) {
                           : "text-zinc-700 dark:text-zinc-300"
                       }`}
                     >
-                      <span className={`grid size-5 place-items-center text-sm font-semibold ${entry.tone}`}>
-                        {entry.mark}
-                      </span>
+                      <img
+                        src={MODEL_LOGOS[entry.logo]}
+                        alt=""
+                        aria-hidden="true"
+                        className={`size-4 shrink-0 object-contain ${
+                          entry.logo === "gemini" ? "" : "dark:invert"
+                        }`}
+                      />
                       <span className="flex-1">{entry.name}</span>
                       {(multipleModels
                         ? selectedModels.some((selected) => selected.name === entry.name)
@@ -562,7 +573,14 @@ export default function MultimodalAiComposer({ state }: { state?: State }) {
               onClick={() => setModelMenuOpen((open) => !open)}
               className={`flex h-8 max-w-[190px] items-center gap-1.5 rounded-full bg-emerald-50/80 px-2.5 text-[11px] font-medium text-emerald-900 transition-[background-color,transform] hover:bg-emerald-100 active:scale-[.98] dark:bg-emerald-400/10 dark:text-emerald-200 dark:hover:bg-emerald-400/15 ${FOCUS}`}
             >
-              <span className={`text-sm font-bold ${model.tone}`}>{model.mark}</span>
+              <img
+                src={MODEL_LOGOS[model.logo]}
+                alt=""
+                aria-hidden="true"
+                className={`size-4 shrink-0 object-contain ${
+                  model.logo === "gemini" ? "" : "dark:invert"
+                }`}
+              />
               <span className="truncate">
                 {autoModel
                   ? "Auto"

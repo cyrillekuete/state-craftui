@@ -230,6 +230,6 @@ Statecraft is a shadcn-compatible registry of 59 single-file React patterns. Pat
 
 ## Usage & Billing
 
-- [Credit Pulse Card](https://statecraft.dev/patterns/credit-pulse-card): AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, sound, and a circular dark mode reveal.
+- [Credit Pulse Card](https://statecraft.dev/patterns/credit-pulse-card): AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, and light and dark themes.
   Install: npx shadcn@latest add https://statecraft.dev/r/credit-pulse-card.json
   Markdown: https://statecraft.dev/patterns/credit-pulse-card.md

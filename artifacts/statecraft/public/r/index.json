@@ -7,7 +7,7 @@
       "name": "credit-pulse-card",
       "type": "registry:component",
       "title": "Credit Pulse Card",
-      "description": "AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, sound, and a circular dark mode reveal.",
+      "description": "AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, and light and dark themes.",
       "dependencies": [],
       "categories": [
         "usage-billing"

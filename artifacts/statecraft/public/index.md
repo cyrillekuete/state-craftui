@@ -119,4 +119,4 @@ Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-
 
 ## Usage & Billing
 
-- [Credit Pulse Card](https://statecraft.dev/patterns/credit-pulse-card.md): AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, sound, and a circular dark mode reveal.
+- [Credit Pulse Card](https://statecraft.dev/patterns/credit-pulse-card.md): AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, and light and dark themes.

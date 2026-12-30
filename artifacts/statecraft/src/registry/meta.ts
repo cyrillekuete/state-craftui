@@ -56,7 +56,7 @@ export const patterns: PatternMeta[] = [
     "name": "Credit Pulse Card",
     "category": "usage-billing",
     "states": ["idle", "done"],
-    "description": "AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, sound, and a circular dark mode reveal."
+    "description": "AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, and light and dark themes."
   },
   {
     "slug": "stay-filter",

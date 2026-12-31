@@ -4,6 +4,23 @@
   "homepage": "https://statecraft.dev",
   "items": [
     {
+      "name": "payments-funnel-card",
+      "type": "registry:component",
+      "title": "Payments Funnel Card",
+      "description": "Payments funnel with hatched bars, stage selection showing conversion and drop-off, period switching and a follow-up question panel.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/payments-funnel-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/payments-funnel-card.tsx"
+        }
+      ]
+    },
+    {
       "name": "signal-strength-card",
       "type": "registry:component",
       "title": "Signal Strength Card",

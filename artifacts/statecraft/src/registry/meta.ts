@@ -56,6 +56,15 @@ export interface PatternMeta {
 
 export const patterns: PatternMeta[] = [
   {
+    "slug": "payments-funnel-card",
+    "name": "Payments Funnel Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "Payments funnel with hatched bars, stage selection showing conversion and drop-off, period switching and a follow-up question panel."
+  },
+  {
     "slug": "signal-strength-card",
     "name": "Signal Strength Card",
     "category": "monitoring-dashboards",

@@ -23,7 +23,7 @@ export function PatternDemo({ slug, state, runKey, size }: { slug: string; state
   if (!Demo) return <p className="text-center text-sm text-muted-foreground">This demo is not available right now.</p>;
   return (
     <ErrorBoundary FallbackComponent={PreviewFallback} resetKey={runKey}>
-      <div className={size ? "w-full" : undefined} style={{ zoom: size === "large" && slug !== "split-artifact-drawer" ? 1.2 : undefined }}>
+      <div className={size ? "w-full" : undefined}>
         <Demo key={runKey} state={state} size={size} />
       </div>
     </ErrorBoundary>

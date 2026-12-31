@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { ArrowUpRight } from "lucide-react";
 import { Link, useParams } from "wouter";
@@ -29,11 +29,41 @@ function Stage({ pattern }: { pattern: PatternMeta }) {
   const [override, setOverride] = useState<Theme | null>(null);
   const [state, setState] = useState<PatternState | "auto">("auto");
   const [run, setRun] = useState(0);
+  const [scale, setScale] = useState(1);
+  const [contentHeight, setContentHeight] = useState(0);
+  const [scrollable, setScrollable] = useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const demoRef = useRef<HTMLDivElement>(null);
   const theme = override ?? siteTheme;
 
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const demo = demoRef.current;
+    if (!viewport || !demo) return;
+
+    const fit = () => {
+      const availableWidth = Math.max(0, viewport.clientWidth - 16);
+      const availableHeight = Math.max(0, viewport.clientHeight - 16);
+      const naturalWidth = demo.scrollWidth;
+      const naturalHeight = demo.scrollHeight;
+      if (!naturalWidth || !naturalHeight) return;
+
+      const next = Math.max(0.55, Math.min(1, availableWidth / naturalWidth, availableHeight / naturalHeight));
+      setContentHeight((current) => (current === naturalHeight ? current : naturalHeight));
+      setScrollable(naturalHeight * next > availableHeight + 1);
+      setScale((current) => (Math.abs(current - next) < 0.01 ? current : next));
+    };
+
+    const observer = new ResizeObserver(fit);
+    observer.observe(viewport);
+    observer.observe(demo);
+    fit();
+    return () => observer.disconnect();
+  }, [pattern.slug, run]);
+
   return (
-    <div className="surface p-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 p-2 pb-3">
+    <div className="surface p-1.5 sm:p-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-1.5 pb-2">
         {pattern.states.length > 1 ? (
           <Segmented
             label="Pattern state"
@@ -50,7 +80,7 @@ function Stage({ pattern }: { pattern: PatternMeta }) {
         )}
         <div className="flex items-center gap-2">
           <ReplayButton
-            className="h-9 px-3 text-[13px]"
+            className="h-8 px-2.5 text-xs"
             testId="button-replay-stage"
             onClick={() => {
               setState("auto");
@@ -61,8 +91,17 @@ function Stage({ pattern }: { pattern: PatternMeta }) {
           <ThemeSegment value={theme} onChange={setOverride} testId="button-stage-theme" />
         </div>
       </div>
-      <div className={cn(theme, "flex items-center justify-center rounded-[12px] bg-well px-4 py-6 text-foreground sm:px-10")} data-testid="stage-pattern">
-        <div className="grid w-full max-w-[900px] [&>*]:max-w-full [&>*]:w-full">
+      <div
+        ref={viewportRef}
+        className={cn(theme, "relative flex justify-center overflow-y-auto overflow-x-hidden rounded-[12px] bg-well px-2 py-3 text-foreground sm:px-6", scrollable ? "items-start" : "items-center")}
+        data-testid="stage-pattern"
+        style={{ height: "clamp(320px, calc(100dvh - 350px), 560px)" }}
+      >
+        <div
+          ref={demoRef}
+          className="grid w-full max-w-[900px] justify-items-center transition-transform duration-200 motion-reduce:transition-none [&>*]:max-w-full [&>*]:w-full"
+          style={{ transform: `scale(${scale})`, transformOrigin: "center", marginBottom: contentHeight ? `${(scale - 1) * contentHeight}px` : undefined }}
+        >
           <PatternDemo slug={pattern.slug} state={state === "auto" ? undefined : state} runKey={run} size="large" />
         </div>
       </div>
@@ -90,7 +129,7 @@ function PatternPage({ pattern }: { pattern: PatternMeta }) {
 
   return (
     <div className={container}>
-      <nav aria-label="Breadcrumb" className="pt-8">
+      <nav aria-label="Breadcrumb" className="pt-4 sm:pt-5">
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
           <li><Link href="/#patterns" className="hover:text-foreground" data-testid="link-breadcrumb-patterns">Patterns</Link></li>
           <li aria-hidden="true" className="text-faint">/</li>
@@ -100,9 +139,9 @@ function PatternPage({ pattern }: { pattern: PatternMeta }) {
         </ol>
       </nav>
 
-      <header className="grid gap-4 pb-8 pt-8 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-12">
-        <h1 className="text-[clamp(2.25rem,4.6vw,3.75rem)] font-semibold leading-[1.02]">{pattern.name}</h1>
-        <p className="max-w-[56ch] text-pretty leading-7 text-muted-foreground lg:pb-1.5" data-testid="text-description">{pattern.description}</p>
+      <header className="grid gap-2 pb-4 pt-5 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-8">
+        <h1 className="text-[clamp(1.875rem,3.4vw,2.75rem)] font-semibold leading-[1.05]">{pattern.name}</h1>
+        <p className="max-w-[56ch] text-pretty text-sm leading-6 text-muted-foreground lg:pb-1" data-testid="text-description">{pattern.description}</p>
       </header>
 
       <Stage pattern={pattern} />

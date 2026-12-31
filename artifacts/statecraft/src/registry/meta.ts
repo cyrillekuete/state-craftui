@@ -37,6 +37,10 @@ export const categories = [
   {
     "slug": "usage-billing",
     "name": "Usage & Billing"
+  },
+  {
+    "slug": "monitoring-dashboards",
+    "name": "Monitoring & Dashboards"
   }
 ] as const;
 
@@ -51,6 +55,78 @@ export interface PatternMeta {
 }
 
 export const patterns: PatternMeta[] = [
+  {
+    "slug": "signal-strength-card",
+    "name": "Signal Strength Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "Signal and noise meter with rolling digits, input channels you can switch on and off, and a draggable threshold."
+  },
+  {
+    "slug": "ev-charger-card",
+    "name": "EV Charger Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "Overnight charging plan with a draggable charge window, price comparison and charge target."
+  },
+  {
+    "slug": "grid-price-card",
+    "name": "Grid Price Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "Hourly electricity price chart you can scrub, with rolling price and difference from average."
+  },
+  {
+    "slug": "self-sufficiency-card",
+    "name": "Self-Sufficiency Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "Seven day bar chart with a draggable target line and a days on target count."
+  },
+  {
+    "slug": "solar-output-card",
+    "name": "Solar Output Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "Solar production curve you can scrub, with clear and cloudy sky modes."
+  },
+  {
+    "slug": "heat-pump-card",
+    "name": "Heat Pump Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "Heat pump efficiency chart with defrost markers and a draggable target band."
+  },
+  {
+    "slug": "battery-reserve-card",
+    "name": "Battery Reserve Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "Battery charge history and forecast with a draggable backup reserve line."
+  },
+  {
+    "slug": "system-pulse-card",
+    "name": "System Pulse Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "System monitor popover with segmented CPU, memory and GPU meters, process list and a keep awake timer."
+  },
   {
     "slug": "credit-pulse-card",
     "name": "Credit Pulse Card",

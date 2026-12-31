@@ -2,7 +2,7 @@
 
 > Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.
 
-Statecraft is a free gallery and shadcn registry of 59 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
+Statecraft is a free gallery and shadcn registry of 67 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
 
 - Site: https://statecraft.dev
 - llms.txt: https://statecraft.dev/llms.txt
@@ -17,7 +17,7 @@ Statecraft is a free gallery and shadcn registry of 59 live React UI patterns fo
 
 ### What is Statecraft?
 
-Statecraft is a free gallery and shadcn-compatible registry of 59 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
+Statecraft is a free gallery and shadcn-compatible registry of 67 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 
 ### Are Statecraft patterns free?
 
@@ -120,3 +120,14 @@ Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-
 ## Usage & Billing
 
 - [Credit Pulse Card](https://statecraft.dev/patterns/credit-pulse-card.md): AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, and light and dark themes.
+
+## Monitoring & Dashboards
+
+- [Signal Strength Card](https://statecraft.dev/patterns/signal-strength-card.md): Signal and noise meter with rolling digits, input channels you can switch on and off, and a draggable threshold.
+- [EV Charger Card](https://statecraft.dev/patterns/ev-charger-card.md): Overnight charging plan with a draggable charge window, price comparison and charge target.
+- [Grid Price Card](https://statecraft.dev/patterns/grid-price-card.md): Hourly electricity price chart you can scrub, with rolling price and difference from average.
+- [Self-Sufficiency Card](https://statecraft.dev/patterns/self-sufficiency-card.md): Seven day bar chart with a draggable target line and a days on target count.
+- [Solar Output Card](https://statecraft.dev/patterns/solar-output-card.md): Solar production curve you can scrub, with clear and cloudy sky modes.
+- [Heat Pump Card](https://statecraft.dev/patterns/heat-pump-card.md): Heat pump efficiency chart with defrost markers and a draggable target band.
+- [Battery Reserve Card](https://statecraft.dev/patterns/battery-reserve-card.md): Battery charge history and forecast with a draggable backup reserve line.
+- [System Pulse Card](https://statecraft.dev/patterns/system-pulse-card.md): System monitor popover with segmented CPU, memory and GPU meters, process list and a keep awake timer.

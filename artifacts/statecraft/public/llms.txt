@@ -2,7 +2,7 @@
 
 > Live React UI patterns for AI agents: streaming, tool calls, reasoning and approvals. Free to copy, light and dark.
 
-Statecraft is a shadcn-compatible registry of 59 single-file React patterns. Patterns are free, MIT licensed, and built with React and Tailwind for light and dark mode. Fetch this file for the index, [llms-full.txt](https://statecraft.dev/llms-full.txt) for props, states, and source, or query the catalog API.
+Statecraft is a shadcn-compatible registry of 67 single-file React patterns. Patterns are free, MIT licensed, and built with React and Tailwind for light and dark mode. Fetch this file for the index, [llms-full.txt](https://statecraft.dev/llms-full.txt) for props, states, and source, or query the catalog API.
 
 ## Install
 
@@ -24,7 +24,7 @@ Statecraft is a shadcn-compatible registry of 59 single-file React patterns. Pat
 
 ## Questions
 
-- What is Statecraft? Statecraft is a free gallery and shadcn-compatible registry of 59 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
+- What is Statecraft? Statecraft is a free gallery and shadcn-compatible registry of 67 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 - Are Statecraft patterns free? Yes. Every Statecraft pattern is free to copy and install. The source is MIT licensed. Sponsorships are optional and do not lock the patterns.
 - How do I install a Statecraft pattern with shadcn? Run npx shadcn@latest add https://statecraft.dev/r/<slug>.json. Each pattern is one React and Tailwind file. Coding agents can also read https://statecraft.dev/llms.txt or call the MCP endpoint at https://statecraft.dev/api/mcp.
 - Do Statecraft patterns support Tailwind and dark mode? Yes. Patterns are single-file React and Tailwind components built for light and dark mode.
@@ -233,3 +233,30 @@ Statecraft is a shadcn-compatible registry of 59 single-file React patterns. Pat
 - [Credit Pulse Card](https://statecraft.dev/patterns/credit-pulse-card): AI usage meter with rolling digits, springy period tabs, category filters, a daily scrubber with forecast, spark top ups, and light and dark themes.
   Install: npx shadcn@latest add https://statecraft.dev/r/credit-pulse-card.json
   Markdown: https://statecraft.dev/patterns/credit-pulse-card.md
+
+## Monitoring & Dashboards
+
+- [Signal Strength Card](https://statecraft.dev/patterns/signal-strength-card): Signal and noise meter with rolling digits, input channels you can switch on and off, and a draggable threshold.
+  Install: npx shadcn@latest add https://statecraft.dev/r/signal-strength-card.json
+  Markdown: https://statecraft.dev/patterns/signal-strength-card.md
+- [EV Charger Card](https://statecraft.dev/patterns/ev-charger-card): Overnight charging plan with a draggable charge window, price comparison and charge target.
+  Install: npx shadcn@latest add https://statecraft.dev/r/ev-charger-card.json
+  Markdown: https://statecraft.dev/patterns/ev-charger-card.md
+- [Grid Price Card](https://statecraft.dev/patterns/grid-price-card): Hourly electricity price chart you can scrub, with rolling price and difference from average.
+  Install: npx shadcn@latest add https://statecraft.dev/r/grid-price-card.json
+  Markdown: https://statecraft.dev/patterns/grid-price-card.md
+- [Self-Sufficiency Card](https://statecraft.dev/patterns/self-sufficiency-card): Seven day bar chart with a draggable target line and a days on target count.
+  Install: npx shadcn@latest add https://statecraft.dev/r/self-sufficiency-card.json
+  Markdown: https://statecraft.dev/patterns/self-sufficiency-card.md
+- [Solar Output Card](https://statecraft.dev/patterns/solar-output-card): Solar production curve you can scrub, with clear and cloudy sky modes.
+  Install: npx shadcn@latest add https://statecraft.dev/r/solar-output-card.json
+  Markdown: https://statecraft.dev/patterns/solar-output-card.md
+- [Heat Pump Card](https://statecraft.dev/patterns/heat-pump-card): Heat pump efficiency chart with defrost markers and a draggable target band.
+  Install: npx shadcn@latest add https://statecraft.dev/r/heat-pump-card.json
+  Markdown: https://statecraft.dev/patterns/heat-pump-card.md
+- [Battery Reserve Card](https://statecraft.dev/patterns/battery-reserve-card): Battery charge history and forecast with a draggable backup reserve line.
+  Install: npx shadcn@latest add https://statecraft.dev/r/battery-reserve-card.json
+  Markdown: https://statecraft.dev/patterns/battery-reserve-card.md
+- [System Pulse Card](https://statecraft.dev/patterns/system-pulse-card): System monitor popover with segmented CPU, memory and GPU meters, process list and a keep awake timer.
+  Install: npx shadcn@latest add https://statecraft.dev/r/system-pulse-card.json
+  Markdown: https://statecraft.dev/patterns/system-pulse-card.md

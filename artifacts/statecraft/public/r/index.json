@@ -4,6 +4,142 @@
   "homepage": "https://statecraft.dev",
   "items": [
     {
+      "name": "signal-strength-card",
+      "type": "registry:component",
+      "title": "Signal Strength Card",
+      "description": "Signal and noise meter with rolling digits, input channels you can switch on and off, and a draggable threshold.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/signal-strength-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/signal-strength-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ev-charger-card",
+      "type": "registry:component",
+      "title": "EV Charger Card",
+      "description": "Overnight charging plan with a draggable charge window, price comparison and charge target.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/ev-charger-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/ev-charger-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "grid-price-card",
+      "type": "registry:component",
+      "title": "Grid Price Card",
+      "description": "Hourly electricity price chart you can scrub, with rolling price and difference from average.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/grid-price-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/grid-price-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "self-sufficiency-card",
+      "type": "registry:component",
+      "title": "Self-Sufficiency Card",
+      "description": "Seven day bar chart with a draggable target line and a days on target count.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/self-sufficiency-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/self-sufficiency-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "solar-output-card",
+      "type": "registry:component",
+      "title": "Solar Output Card",
+      "description": "Solar production curve you can scrub, with clear and cloudy sky modes.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/solar-output-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/solar-output-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "heat-pump-card",
+      "type": "registry:component",
+      "title": "Heat Pump Card",
+      "description": "Heat pump efficiency chart with defrost markers and a draggable target band.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/heat-pump-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/heat-pump-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "battery-reserve-card",
+      "type": "registry:component",
+      "title": "Battery Reserve Card",
+      "description": "Battery charge history and forecast with a draggable backup reserve line.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/battery-reserve-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/battery-reserve-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "system-pulse-card",
+      "type": "registry:component",
+      "title": "System Pulse Card",
+      "description": "System monitor popover with segmented CPU, memory and GPU meters, process list and a keep awake timer.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/system-pulse-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/system-pulse-card.tsx"
+        }
+      ]
+    },
+    {
       "name": "credit-pulse-card",
       "type": "registry:component",
       "title": "Credit Pulse Card",

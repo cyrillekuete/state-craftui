@@ -35,7 +35,7 @@ export default function ModelEvalArena({ state }: { state?: State }) {
   }, [state]);
 
   const pane = (label: "A" | "B", text: string, shown: number, latency: string, cost: string) => (
-    <div className={`rounded-xl border p-2.5 ${winner === label ? "border-[#FA243E]" : "border-zinc-200 dark:border-white/[0.08]"} rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]`}>
+    <div className={`rounded-[19px] border p-2.5 ${winner === label ? "border-[#FA243E]" : "border-zinc-200 dark:border-white/[0.08]"} rounded-[19px] border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]`}>
       <div className="mb-2 flex items-center justify-between text-[11px]">
         <span className="font-medium">Model {label}</span>
         <span className="font-mono tabular-nums text-zinc-500">{latency} · {cost}</span>

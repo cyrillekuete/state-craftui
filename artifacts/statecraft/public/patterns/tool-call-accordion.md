@@ -158,7 +158,7 @@ export default function ToolCallAccordion({
   }
 
   return (
-    <div className="flex  w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white p-5 text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+    <div className="flex  w-full max-w-none flex-col rounded-[19px] border border-zinc-200 bg-white p-5 text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
       <button
         type="button"
         aria-expanded={open}

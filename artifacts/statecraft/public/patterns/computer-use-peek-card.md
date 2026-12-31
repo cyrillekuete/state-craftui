@@ -89,7 +89,7 @@ export default function ComputerUsePeekCard({ state }: { state?: State }) {
   const current = STEPS[Math.max(step, 0)] ?? STEPS[0];
 
   return (
-    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Computer use preview">
+    <section className="w-full max-w-none overflow-hidden rounded-[19px] border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Computer use preview">
       <header className="flex h-9 items-center gap-2 border-b border-zinc-200 px-3 dark:border-white/[0.08]">
         <span className="flex gap-1">
           <span className="size-2 rounded-full bg-rose-400" />

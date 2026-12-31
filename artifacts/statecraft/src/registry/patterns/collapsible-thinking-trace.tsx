@@ -72,7 +72,7 @@ export default function CollapsibleThinkingTrace({
   const seconds = `${(elapsed / 1000).toFixed(1)}s`;
 
   return (
-    <div className="mx-auto flex  w-full max-w-none flex-col rounded-[18px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
+    <div className="mx-auto flex  w-full max-w-none flex-col rounded-[19px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       {phase === "idle" ? (
         <button
           type="button"

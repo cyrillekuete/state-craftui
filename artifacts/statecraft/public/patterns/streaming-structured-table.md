@@ -80,7 +80,7 @@ export default function StreamingStructuredTable({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Streaming table">
+    <section className="w-full max-w-none overflow-hidden rounded-[19px] border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Streaming table">
       <table className="w-full text-left text-xs">
         <thead className="text-zinc-500 dark:text-zinc-400">
           <tr>

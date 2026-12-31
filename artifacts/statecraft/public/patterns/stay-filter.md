@@ -217,9 +217,9 @@ export default function StayFilter() {
     setSubmitted(false);
   };
 
-  if (!open) return <div className="flex w-full justify-center"><button onClick={() => setOpen(true)} className="rounded-[16px] border border-border bg-card px-5 py-3 text-sm font-medium shadow-sm transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [corner-shape:squircle]">Open filters</button></div>;
+  if (!open) return <div className="flex w-full justify-center"><button onClick={() => setOpen(true)} className="rounded-[19px] border border-border bg-card px-5 py-3 text-sm font-medium shadow-sm transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [corner-shape:squircle]">Open filters</button></div>;
 
-  return <section aria-label="Stay filters" className="mx-auto w-full max-w-[706px] overflow-hidden rounded-[18px] border border-border bg-card text-card-foreground shadow-[0_2px_5px_rgba(0,0,0,.08)] [corner-shape:squircle]">
+  return <section aria-label="Stay filters" className="mx-auto w-full max-w-[706px] overflow-hidden rounded-[19px] border border-border bg-card text-card-foreground shadow-[0_2px_5px_rgba(0,0,0,.08)] [corner-shape:squircle]">
     <header className="flex h-[58px] items-center justify-between border-b border-border px-6">
       <h2 className="flex items-center gap-2 text-[15px] font-medium"><SlidersHorizontal aria-hidden="true" className="size-[17px] stroke-[1.6]" />Filter</h2>
       <button onClick={() => setOpen(false)} aria-label="Close filters" className="grid size-9 place-items-center rounded-[12px] text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [corner-shape:squircle]"><X aria-hidden="true" className="size-[17px]" /></button>

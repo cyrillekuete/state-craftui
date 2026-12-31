@@ -149,7 +149,7 @@ export default function SlashCommandMenu({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.98 }}
               transition={spring}
-              className="absolute inset-x-0 bottom-0 flex max-h-full origin-bottom flex-col overflow-hidden rounded-[18px] border border-zinc-200 bg-white shadow-lg shadow-zinc-900/6 dark:border-white/[0.08] dark:bg-[#111113] dark:shadow-black/30 [corner-shape:squircle]"
+              className="absolute inset-x-0 bottom-0 flex max-h-full origin-bottom flex-col overflow-hidden rounded-[19px] border border-zinc-200 bg-white shadow-lg shadow-zinc-900/6 dark:border-white/[0.08] dark:bg-[#111113] dark:shadow-black/30 [corner-shape:squircle]"
             >
               <div
                 ref={list}

@@ -57,7 +57,7 @@ export default function IncidentRollbackCard({ state }: { state?: State }) {
   const [rolled, setRolled] = useState(state === "done");
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Incident rollback">
+    <section className="w-full max-w-none rounded-[19px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Incident rollback">
       <button type="button" onClick={() => setOpen((value) => !value)} className="w-full text-left transition-[background-color,border-color,transform,opacity] duration-150 active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FA243E]">
         <p className="text-[13px] font-semibold">{rolled ? "Rolled back to v18" : "Error rate spiked after v19"}</p>
         <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{rolled ? "Traffic is healthy again." : "Prompt change landed 12 minutes ago."}</p>

@@ -47,7 +47,7 @@ export default function KnowledgeBaseIndexing({ state }: { state?: State }) {
   };
 
   return (
-    <section className="flex w-full max-w-none flex-col rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Knowledge base indexing">
+    <section className="flex w-full max-w-none flex-col rounded-[19px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Knowledge base indexing">
       <header className="mb-3 flex shrink-0 items-center justify-between">
         <div>
           <p className="text-[13px] font-semibold">Knowledge base</p>

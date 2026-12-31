@@ -55,7 +55,7 @@ function SpendPill({ state }: { state?: State }) {
   return (
     <section
       aria-label="Agent runs"
-      className="relative  w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]"
+      className="relative  w-full max-w-none overflow-hidden rounded-[19px] border border-zinc-200 bg-white text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]"
     >
       <div
         onPointerDown={() => (touched.current = true)}

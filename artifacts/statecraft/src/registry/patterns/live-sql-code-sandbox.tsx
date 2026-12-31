@@ -54,7 +54,7 @@ export default function LiveSqlCodeSandbox({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="w-full max-w-none overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="SQL sandbox">
+    <section className="w-full max-w-none overflow-hidden rounded-[19px] border border-zinc-200 bg-white text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="SQL sandbox">
       <header className="flex h-9 items-center justify-between border-b border-zinc-200 px-3 dark:border-white/[0.08]">
         <span className="font-mono text-[12px]">query.sql</span>
         <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums ${phase === "done" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300" : "bg-rose-50 text-rose-700 dark:bg-rose-500/12 dark:text-rose-300"}`}>

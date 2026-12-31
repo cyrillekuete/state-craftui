@@ -523,7 +523,7 @@ export default function AskAiAnswerFollowup({
           setOpenCitation(null);
         }
       }}
-      className="relative mx-auto w-full max-w-[724px] overflow-visible rounded-[18px] border border-zinc-200/90 bg-white text-zinc-900 shadow-[0_20px_55px_rgba(24,24,27,0.12)] dark:border-white/[0.08] dark:bg-[#28282a] dark:text-zinc-100 dark:shadow-[0_20px_55px_rgba(0,0,0,0.34)] [corner-shape:squircle]"
+      className="relative mx-auto w-full max-w-[724px] overflow-visible rounded-[19px] border border-zinc-200/90 bg-white text-zinc-900 shadow-[0_20px_55px_rgba(24,24,27,0.12)] dark:border-white/[0.08] dark:bg-[#28282a] dark:text-zinc-100 dark:shadow-[0_20px_55px_rgba(0,0,0,0.34)] [corner-shape:squircle]"
     >
       <header className="flex h-10 items-center justify-between border-b border-zinc-100 px-3.5 dark:border-white/[0.07]">
         <div className="flex items-center gap-2">

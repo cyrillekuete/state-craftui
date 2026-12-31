@@ -19,7 +19,7 @@ export default function InlineSelectionAiToolbar({ state }: { state?: State }) {
   const text = applied && action ? DIFF[action] : ORIGINAL;
 
   return (
-    <section className="relative w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Selection toolbar">
+    <section className="relative w-full max-w-none rounded-[19px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Selection toolbar">
       <p className="text-[13px] leading-6">
         <mark className="rounded bg-rose-100 px-0.5 text-inherit dark:bg-rose-500/20">{text}</mark>
       </p>

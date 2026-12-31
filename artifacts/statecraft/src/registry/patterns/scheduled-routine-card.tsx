@@ -12,7 +12,7 @@ export default function ScheduledRoutineCard({ state }: { state?: State }) {
   const status = !on ? "Paused" : state === "running" ? "Running" : "Last run ok";
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Scheduled routine">
+    <section className="w-full max-w-none rounded-[19px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Scheduled routine">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold">Weekly digest</p>

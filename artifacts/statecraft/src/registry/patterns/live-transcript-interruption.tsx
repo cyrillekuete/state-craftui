@@ -24,7 +24,7 @@ export default function LiveTranscriptInterruption({ state }: { state?: "idle" |
   const cut = step > CUT;
   const live = step < END && state !== "idle";
 
-  return <section className="w-full max-w-none rounded-3xl border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6 " aria-label="Live transcript demo">
+  return <section className="w-full max-w-none rounded-[19px] border bg-card p-5 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-6 " aria-label="Live transcript demo">
     <header className="flex items-center justify-between border-b pb-4"><p className="text-sm font-semibold">Product planning</p><span className="flex items-center gap-2 text-xs text-muted-foreground"><span className="relative flex size-2">{live && <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500 motion-reduce:hidden" />}<span className={`relative size-2 rounded-full transition-colors ${live ? "bg-emerald-500" : "bg-border"}`} /></span>{live ? "Live" : state === "idle" ? "Waiting" : "Captured"}</span></header>
     {/* Fixed height, so arriving captions never push the footer. */}
     <div className="h-[18.5rem] space-y-5 overflow-y-auto py-5" aria-live="polite" aria-busy={live}>

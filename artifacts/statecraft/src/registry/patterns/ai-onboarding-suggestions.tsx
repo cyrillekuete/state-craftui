@@ -16,7 +16,7 @@ export default function AiOnboardingSuggestions({ state }: { state?: State }) {
   const [value, setValue] = useState(state === "done" ? PROMPTS[0].text : "");
 
   return (
-    <section className="w-full max-w-none text-left text-zinc-950 dark:text-zinc-50  [corner-shape:squircle] rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]" aria-label="Onboarding suggestions">
+    <section className="w-full max-w-none text-left text-zinc-950 dark:text-zinc-50  [corner-shape:squircle] rounded-[19px] border border-zinc-200 bg-white p-4 dark:border-white/[0.08] dark:bg-[#111113]" aria-label="Onboarding suggestions">
       <div className="grid grid-cols-2 gap-2">
         {PROMPTS.map((item) => (
           <button

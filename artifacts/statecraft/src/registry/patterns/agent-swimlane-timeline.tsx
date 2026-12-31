@@ -35,7 +35,7 @@ export default function AgentSwimlaneTimeline({ state }: { state?: State }) {
   }, [state]);
 
   return (
-    <section className="flex w-full max-w-none flex-col rounded-2xl border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Agent swimlanes">
+    <section className="flex w-full max-w-none flex-col rounded-[19px] border border-zinc-200 bg-white p-3.5 text-left text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50  [corner-shape:squircle]" aria-label="Agent swimlanes">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[13px] font-semibold">Run lanes</p>
         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{Math.round(progress * 100)}%</span>

@@ -78,7 +78,7 @@ function RunTree({ state }: { state?: State }) {
   return (
     <section
       aria-label="Subagent run"
-      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
+      className="w-full max-w-none rounded-[19px] border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
     >
       <header className="flex h-10 items-center gap-2.5">
         <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900">

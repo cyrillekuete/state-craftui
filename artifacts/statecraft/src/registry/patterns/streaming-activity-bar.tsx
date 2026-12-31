@@ -75,7 +75,7 @@ export default function StreamingActivityBar({
           };
 
   return (
-    <div className="mx-auto flex  w-full max-w-none items-center gap-2.5 rounded-2xl border border-zinc-200 bg-white pr-2 pl-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
+    <div className="mx-auto flex  w-full max-w-none items-center gap-2.5 rounded-[19px] border border-zinc-200 bg-white pr-2 pl-3.5 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle]">
       <span className="relative size-2 shrink-0">
         {phase === "running" && (
           <span className="absolute inset-0 animate-ping rounded-full bg-rose-500/60 motion-reduce:hidden" />

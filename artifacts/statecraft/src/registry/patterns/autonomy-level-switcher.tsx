@@ -54,7 +54,7 @@ export default function AutonomyLevelSwitcher(_props: { state?: State }) {
   }
 
   return (
-    <section className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] ">
+    <section className="w-full max-w-none rounded-[19px] border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] ">
       <h3 id={`${id}-label`} className="text-[13px] font-medium">
         Agent autonomy
       </h3>

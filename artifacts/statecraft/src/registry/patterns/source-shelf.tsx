@@ -72,7 +72,7 @@ function Shelf({ state }: { state?: State }) {
   return (
     <section
       aria-label="Sources"
-      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
+      className="w-full max-w-none rounded-[19px] border border-zinc-200 bg-white p-3 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
     >
       <header className="flex h-6 items-center gap-2 px-0.5">
         <Library aria-hidden className="size-3.5 text-zinc-500 dark:text-zinc-400" />

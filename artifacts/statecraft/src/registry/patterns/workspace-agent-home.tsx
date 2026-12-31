@@ -208,7 +208,7 @@ export default function WorkspaceAgentHome({ state }: { state?: State }) {
       </header>
 
       <div className="mt-6 w-full max-w-[900px]">
-        <div className="rounded-[18px] border border-zinc-200 bg-white p-3.5 shadow-[0_2px_8px_rgba(24,24,27,0.06)] focus-within:border-[#FA243E]/35 focus-within:shadow-[0_0_0_3px_rgba(250,36,62,0.06)] dark:border-white/[0.09] dark:bg-[#111113] dark:shadow-black/20">
+        <div className="rounded-[19px] border border-zinc-200 bg-white p-3.5 shadow-[0_2px_8px_rgba(24,24,27,0.06)] focus-within:border-[#FA243E]/35 focus-within:shadow-[0_0_0_3px_rgba(250,36,62,0.06)] dark:border-white/[0.09] dark:bg-[#111113] dark:shadow-black/20">
           <AnimatePresence initial={false}>
             {attachment && (
               <motion.div
@@ -371,7 +371,7 @@ export default function WorkspaceAgentHome({ state }: { state?: State }) {
               transition={spring}
               className="overflow-hidden"
             >
-              <div className="flex min-h-11 items-center gap-2.5 rounded-b-[18px] bg-zinc-50 px-3.5 dark:bg-white/[0.035]">
+              <div className="flex min-h-11 items-center gap-2.5 rounded-b-[19px] bg-zinc-50 px-3.5 dark:bg-white/[0.035]">
                 <Link2 className="size-3.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
                 <span className="min-w-0 flex-1 truncate text-[12px] text-zinc-600 dark:text-zinc-300">
                   Connect a source to Nook

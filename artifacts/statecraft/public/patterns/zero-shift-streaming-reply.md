@@ -209,7 +209,7 @@ export default function ZeroShiftStreamingReply({
   }
 
   return (
-    <div className="mx-auto flex  w-full max-w-none flex-col overflow-hidden rounded-[18px] border border-zinc-200 bg-white text-left shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] [corner-shape:squircle]">
+    <div className="mx-auto flex  w-full max-w-none flex-col overflow-hidden rounded-[19px] border border-zinc-200 bg-white text-left shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] [corner-shape:squircle]">
       <div
         ref={body}
         aria-busy={phase === "running"}

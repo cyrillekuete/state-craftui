@@ -90,7 +90,7 @@ export default function CallSummaryActionCard({ state }: { state?: "idle" | "run
   const transcriptLength = Math.ceil((position / LENGTH) * transcript.length);
   const transcriptStatus = playing ? "Listening" : complete ? "Captured" : position > 0 ? "Paused" : "Ready";
 
-  return <section className="flex min- w-full max-w-none flex-col rounded-3xl border bg-card p-4 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-5" aria-label="Call summary">
+  return <section className="flex min- w-full max-w-none flex-col rounded-[19px] border bg-card p-4 text-card-foreground shadow-sm [corner-shape:squircle] sm:p-5" aria-label="Call summary">
     <header><p className="text-sm font-semibold">Product sync</p><p className="mt-1 text-xs text-muted-foreground">Today at 10:32, 2 participants</p></header>
     <div className="mt-3 rounded-2xl border bg-well p-3">
       <div className="flex items-center gap-3">

@@ -145,7 +145,7 @@ export default function LivePlanChecklist({
   const complete = statuses.filter((status) => status === "done").length;
 
   return (
-    <div className="mx-auto w-full max-w-none rounded-[18px] border border-zinc-200 bg-white p-2 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] ">
+    <div className="mx-auto w-full max-w-none rounded-[19px] border border-zinc-200 bg-white p-2 text-left text-zinc-950 shadow-sm shadow-zinc-900/4 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] ">
       <div className="flex h-9 items-center justify-between pr-1 pl-2.5">
         <p className="text-[13px] font-semibold tracking-tight">Move billing to v2</p>
         {run.phase === "idle" ? (

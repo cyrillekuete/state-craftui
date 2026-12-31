@@ -166,7 +166,7 @@ export default function ComputerUseRewind({ state }: { state?: State }) {
     : STEPS[step].intent;
 
   return (
-    <section aria-label="Computer use session with rewind" className="flex min- w-full max-w-none flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+    <section aria-label="Computer use session with rewind" className="flex min- w-full max-w-none flex-col overflow-hidden rounded-[19px] border border-zinc-200 bg-white text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
       <header className="flex h-11 items-center gap-2 border-b border-zinc-200 px-3 dark:border-white/[0.08]">
         <span aria-hidden className={`size-2 rounded-full ${working || waiting ? "bg-[#FA243E]" : "bg-zinc-300 dark:bg-zinc-600"}`} />
         <span className="truncate font-mono text-[11px] text-zinc-500 dark:text-zinc-400">fly.example.com</span>

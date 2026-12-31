@@ -78,7 +78,7 @@ function ApprovalCard({ state }: { state?: State }) {
         }
       }}
       aria-label="Approve send_email"
-      className="w-full max-w-none rounded-2xl border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
+      className="w-full max-w-none rounded-[19px] border border-zinc-200 bg-white p-3.5 text-zinc-950 dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50 [corner-shape:squircle] "
     >
       <header className="flex h-7 items-center gap-2.5">
         <span className="grid size-7 place-items-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300">

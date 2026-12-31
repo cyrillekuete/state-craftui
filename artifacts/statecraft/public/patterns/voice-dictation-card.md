@@ -275,7 +275,7 @@ export default function VoiceDictationCard({ state, size }: { state?: State; siz
   return (
     <section
       aria-label="Voice dictation"
-      className="relative my-4 flex w-full max-w-none items-center justify-center overflow-hidden rounded-2xl border border-zinc-200 bg-white px-4 py-12 text-zinc-900 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
+      className="relative my-4 flex w-full max-w-none items-center justify-center overflow-hidden rounded-[19px] border border-zinc-200 bg-white px-4 py-12 text-zinc-900 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50"
     >
       <span className="sr-only" role="status">{status}</span>
 

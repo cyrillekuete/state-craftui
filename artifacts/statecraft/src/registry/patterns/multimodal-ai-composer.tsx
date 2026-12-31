@@ -246,7 +246,7 @@ export default function MultimodalAiComposer({ state }: { state?: State }) {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
       }}
       onDrop={onDrop}
-      className="relative flex h-[440px] w-full max-w-none items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#101012] dark:text-zinc-50 sm:p-6"
+      className="relative flex h-[440px] w-full max-w-none items-center justify-center rounded-[19px] border border-zinc-200 bg-zinc-50/70 p-4 text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#101012] dark:text-zinc-50 sm:p-6"
     >
       <div className="relative w-full max-w-[560px]">
         <div

@@ -101,7 +101,7 @@ export default function AgentTaskLog({ state, size }: { state?: State; size?: "l
   };
 
   return (
-    <section aria-label="Agent task log" className="flex min- w-full max-w-none justify-center rounded-2xl border border-zinc-200 bg-white p-3 text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
+    <section aria-label="Agent task log" className="flex min- w-full max-w-none justify-center rounded-[19px] border border-zinc-200 bg-white p-3 text-left text-zinc-950 [corner-shape:squircle] dark:border-white/[0.08] dark:bg-[#111113] dark:text-zinc-50">
       <div className={`flex w-full ${size === "large" ? "max-w-[340px]" : "max-w-none"} flex-col gap-2 self-start rounded-xl bg-zinc-100 p-2 dark:bg-white/[0.04]`}>
         <div className="flex items-center gap-2">
           <button type="button" aria-expanded={!folded} onClick={() => setFolded(!folded)} className={`flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg px-1 text-sm font-semibold ${focus}`}>

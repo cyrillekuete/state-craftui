@@ -267,7 +267,7 @@ export default function SmartAgentComposer({
         )}
       </AnimatePresence>
 
-      <div className="group flex min-h-0 flex-1 flex-col rounded-[18px] border border-zinc-200 bg-white p-4 shadow-sm shadow-zinc-900/4 focus-within:border-[#FA243E]/50 focus-within:shadow-[0_0_0_3px_rgba(250,36,62,0.08)] dark:border-white/[0.08] dark:bg-[#111113] dark:focus-within:border-rose-400/50">
+      <div className="group flex min-h-0 flex-1 flex-col rounded-[19px] border border-zinc-200 bg-white p-4 shadow-sm shadow-zinc-900/4 focus-within:border-[#FA243E]/50 focus-within:shadow-[0_0_0_3px_rgba(250,36,62,0.08)] dark:border-white/[0.08] dark:bg-[#111113] dark:focus-within:border-rose-400/50">
         <div className="mb-2 flex h-6 gap-1.5 overflow-x-auto [scrollbar-width:none]">
           <AnimatePresence initial={false}>
             {chips.map((chip) => (

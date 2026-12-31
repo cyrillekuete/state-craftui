@@ -56,6 +56,15 @@ export interface PatternMeta {
 
 export const patterns: PatternMeta[] = [
   {
+    "slug": "value-locked-card",
+    "name": "Value Locked Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "Total value locked chart with a scrubbable tooltip, flow figures, period tabs and a transactions meter."
+  },
+  {
     "slug": "payments-funnel-card",
     "name": "Payments Funnel Card",
     "category": "monitoring-dashboards",

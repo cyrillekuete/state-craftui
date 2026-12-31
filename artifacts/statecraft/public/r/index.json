@@ -4,6 +4,23 @@
   "homepage": "https://statecraft.dev",
   "items": [
     {
+      "name": "value-locked-card",
+      "type": "registry:component",
+      "title": "Value Locked Card",
+      "description": "Total value locked chart with a scrubbable tooltip, flow figures, period tabs and a transactions meter.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/value-locked-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/value-locked-card.tsx"
+        }
+      ]
+    },
+    {
       "name": "payments-funnel-card",
       "type": "registry:component",
       "title": "Payments Funnel Card",

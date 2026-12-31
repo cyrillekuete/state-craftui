@@ -2,7 +2,7 @@
 
 > Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.
 
-Statecraft is a free gallery and shadcn registry of 68 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
+Statecraft is a free gallery and shadcn registry of 69 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
 
 - Site: https://statecraft.dev
 - llms.txt: https://statecraft.dev/llms.txt
@@ -17,7 +17,7 @@ Statecraft is a free gallery and shadcn registry of 68 live React UI patterns fo
 
 ### What is Statecraft?
 
-Statecraft is a free gallery and shadcn-compatible registry of 68 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
+Statecraft is a free gallery and shadcn-compatible registry of 69 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 
 ### Are Statecraft patterns free?
 
@@ -123,6 +123,7 @@ Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-
 
 ## Monitoring & Dashboards
 
+- [Value Locked Card](https://statecraft.dev/patterns/value-locked-card.md): Total value locked chart with a scrubbable tooltip, flow figures, period tabs and a transactions meter.
 - [Payments Funnel Card](https://statecraft.dev/patterns/payments-funnel-card.md): Payments funnel with hatched bars, stage selection showing conversion and drop-off, period switching and a follow-up question panel.
 - [Signal Strength Card](https://statecraft.dev/patterns/signal-strength-card.md): Signal and noise meter with rolling digits, input channels you can switch on and off, and a draggable threshold.
 - [EV Charger Card](https://statecraft.dev/patterns/ev-charger-card.md): Overnight charging plan with a draggable charge window, price comparison and charge target.

@@ -32,6 +32,7 @@ function Stage({ pattern }: { pattern: PatternMeta }) {
   const [scale, setScale] = useState(1);
   const [contentHeight, setContentHeight] = useState(0);
   const [scrollable, setScrollable] = useState(false);
+  const compactPreview = pattern.slug === "payments-funnel-card";
   const viewportRef = useRef<HTMLDivElement>(null);
   const demoRef = useRef<HTMLDivElement>(null);
   const theme = override ?? siteTheme;
@@ -48,9 +49,9 @@ function Stage({ pattern }: { pattern: PatternMeta }) {
       const naturalHeight = demo.scrollHeight;
       if (!naturalWidth || !naturalHeight) return;
 
-      const next = Math.max(0.55, Math.min(1, availableWidth / naturalWidth, availableHeight / naturalHeight));
+      const next = Math.max(compactPreview ? 0.3 : 0.55, Math.min(1, availableWidth / naturalWidth, availableHeight / naturalHeight));
       setContentHeight((current) => (current === naturalHeight ? current : naturalHeight));
-      setScrollable(naturalHeight * next > availableHeight + 1);
+      setScrollable(!compactPreview && naturalHeight * next > availableHeight + 1);
       setScale((current) => (Math.abs(current - next) < 0.01 ? current : next));
     };
 
@@ -59,7 +60,7 @@ function Stage({ pattern }: { pattern: PatternMeta }) {
     observer.observe(demo);
     fit();
     return () => observer.disconnect();
-  }, [pattern.slug, run]);
+  }, [compactPreview, pattern.slug, run]);
 
   return (
     <div className="surface p-1.5 sm:p-2">
@@ -93,7 +94,7 @@ function Stage({ pattern }: { pattern: PatternMeta }) {
       </div>
       <div
         ref={viewportRef}
-        className={cn(theme, "relative flex justify-center overflow-y-auto overflow-x-hidden rounded-[12px] bg-well px-2 py-3 text-foreground sm:px-6", scrollable ? "items-start" : "items-center")}
+        className={cn(theme, "relative flex justify-center overflow-x-hidden rounded-[12px] bg-well px-2 py-3 text-foreground sm:px-6", compactPreview ? "overflow-y-hidden" : "overflow-y-auto", scrollable ? "items-start" : "items-center")}
         data-testid="stage-pattern"
         style={{ height: "clamp(320px, calc(100dvh - 350px), 560px)" }}
       >

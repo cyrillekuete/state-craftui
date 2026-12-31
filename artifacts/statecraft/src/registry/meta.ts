@@ -62,7 +62,7 @@ export const patterns: PatternMeta[] = [
     "states": [
       "idle"
     ],
-    "description": "Follow payment volume from initiation to completion, compare conversion at each stage, and explore drop-offs by period."
+    "description": "Payments funnel with hatched bars, stage selection showing conversion and drop-off, period switching and a follow-up question panel."
   },
   {
     "slug": "signal-strength-card",

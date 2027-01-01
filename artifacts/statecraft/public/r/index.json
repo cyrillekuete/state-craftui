@@ -4,6 +4,23 @@
   "homepage": "https://statecraft.dev",
   "items": [
     {
+      "name": "campaign-opens-card",
+      "type": "registry:component",
+      "title": "Campaign Opens Card",
+      "description": "Email open rate over the first hours against your usual send, with a scrubbable tooltip, range tabs and series toggles.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/campaign-opens-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/campaign-opens-card.tsx"
+        }
+      ]
+    },
+    {
       "name": "value-locked-card",
       "type": "registry:component",
       "title": "Value Locked Card",

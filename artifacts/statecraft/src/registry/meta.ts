@@ -56,6 +56,15 @@ export interface PatternMeta {
 
 export const patterns: PatternMeta[] = [
   {
+    "slug": "campaign-opens-card",
+    "name": "Campaign Opens Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "Email open rate over the first hours against your usual send, with a scrubbable tooltip, range tabs and series toggles."
+  },
+  {
     "slug": "value-locked-card",
     "name": "Value Locked Card",
     "category": "monitoring-dashboards",

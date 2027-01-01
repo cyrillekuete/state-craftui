@@ -4,6 +4,23 @@
   "homepage": "https://statecraft.dev",
   "items": [
     {
+      "name": "age-group-card",
+      "type": "registry:component",
+      "title": "Age Group Card",
+      "description": "3D bar chart of users by age band with birth years, rolling percentages and a year comparison.",
+      "dependencies": [],
+      "categories": [
+        "monitoring-dashboards"
+      ],
+      "files": [
+        {
+          "path": "registry/statecraft/age-group-card.tsx",
+          "type": "registry:component",
+          "target": "components/statecraft/age-group-card.tsx"
+        }
+      ]
+    },
+    {
       "name": "campaign-opens-card",
       "type": "registry:component",
       "title": "Campaign Opens Card",

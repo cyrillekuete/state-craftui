@@ -2,7 +2,7 @@
 
 > Interactive React and shadcn blocks for streaming, tool calls, reasoning, and approvals. Free to copy, built for light and dark mode.
 
-Statecraft is a free gallery and shadcn registry of 70 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
+Statecraft is a free gallery and shadcn registry of 71 live React UI patterns for AI agents. Patterns are MIT licensed, free to copy, and built with React and Tailwind for light and dark mode.
 
 - Site: https://statecraft.dev
 - llms.txt: https://statecraft.dev/llms.txt
@@ -17,7 +17,7 @@ Statecraft is a free gallery and shadcn registry of 70 live React UI patterns fo
 
 ### What is Statecraft?
 
-Statecraft is a free gallery and shadcn-compatible registry of 70 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
+Statecraft is a free gallery and shadcn-compatible registry of 71 live React UI patterns for AI agents, covering prompt input, streaming, tool calls, approvals, multi-agent runs, voice, memory, and workflows.
 
 ### Are Statecraft patterns free?
 
@@ -123,6 +123,7 @@ Agents can read https://statecraft.dev/llms.txt and https://statecraft.dev/llms-
 
 ## Monitoring & Dashboards
 
+- [Age Group Card](https://statecraft.dev/patterns/age-group-card.md): 3D bar chart of users by age band with birth years, rolling percentages and a year comparison.
 - [Campaign Opens Card](https://statecraft.dev/patterns/campaign-opens-card.md): Email open rate over the first hours against your usual send, with a scrubbable tooltip, range tabs and series toggles.
 - [Value Locked Card](https://statecraft.dev/patterns/value-locked-card.md): Total value locked chart with a scrubbable tooltip, flow figures, period tabs and a transactions meter.
 - [Payments Funnel Card](https://statecraft.dev/patterns/payments-funnel-card.md): Payments funnel with hatched bars, stage selection showing conversion and drop-off, period switching and a follow-up question panel.

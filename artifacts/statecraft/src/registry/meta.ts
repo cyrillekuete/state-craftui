@@ -56,6 +56,15 @@ export interface PatternMeta {
 
 export const patterns: PatternMeta[] = [
   {
+    "slug": "age-group-card",
+    "name": "Age Group Card",
+    "category": "monitoring-dashboards",
+    "states": [
+      "idle"
+    ],
+    "description": "3D bar chart of users by age band with birth years, rolling percentages and a year comparison."
+  },
+  {
     "slug": "campaign-opens-card",
     "name": "Campaign Opens Card",
     "category": "monitoring-dashboards",
